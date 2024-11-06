@@ -2,5 +2,5 @@
 FROM openjdk:21-jdk-slim
 COPY ./dependency-track-master/target/dependency-track-apiserver.jar /app/backend.jar
 WORKDIR /app
-EXPOSE 8081
+EXPOSE 8080
 CMD ["java", "-jar", "backend.jar"]
