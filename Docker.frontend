@@ -1,0 +1,5 @@
+# Docker.frontend
+FROM nginx:alpine
+COPY frontend-master/dist /usr/share/nginx/html
+EXPOSE 8080
+
