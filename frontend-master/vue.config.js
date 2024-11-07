@@ -8,7 +8,7 @@ module.exports = {
   publicPath: '.',
   devServer: {
     proxy: { '/api': { target: process.env.VUE_APP_SERVER_URL } },
-    port: 80
+    port: 80,
   },
   configureWebpack: {
     devtool: 'source-map',
