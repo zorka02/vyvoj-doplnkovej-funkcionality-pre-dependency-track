@@ -41,4 +41,4 @@ services:
 
 networks:
   app-network:
-    driver: bridgel
+    driver: bridge
