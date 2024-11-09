@@ -57,6 +57,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    container_name: backend
     deploy:
       resources:
         limits:
@@ -70,15 +71,23 @@ services:
     volumes:
       - 'dependency-track:/data'
     restart: unless-stopped
+    networks:
+      app-network:
 
   frontend:
     build:
         context: .
         dockerfile: Docker.frontend
+    container_name: frontend
     depends_on:
       - backend
     environment:
-      - API_BASE_URL=http://backend:8080
+      - API_BASE_URL=http://localhost:8081
     ports:
       - "8080:80"
     restart: unless-stopped
+    networks:
+      app-network:
+
+networks:
+  app-network:
