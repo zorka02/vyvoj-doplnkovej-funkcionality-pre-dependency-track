@@ -73,6 +73,8 @@ services:
     restart: unless-stopped
     networks:
       app-network:
+    expose:
+      - "3000"
 
   frontend:
     build:
