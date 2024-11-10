@@ -33,7 +33,7 @@ RUN mkdir /etc/nginx/templates
 # Setup entrypoint
 COPY --chown=101:0 ./etc/nginx/templates/default.conf.template /etc/nginx/templates/default.conf.template
 
-COPY --chmod=755 ./docker-entrypoint.d/ /docker-entrypoint.d/
+COPY --chmod=755 ./docker-entrypoint.d/ ./docker-entrypoint.d /
 
 
 # Specify the container working directory
