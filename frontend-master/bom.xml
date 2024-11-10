@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<bom xmlns="http://cyclonedx.org/schema/bom/1.3" serialNumber="urn:uuid:26174023-b116-4557-b3aa-81906b7c2bed" version="1">
+<bom xmlns="http://cyclonedx.org/schema/bom/1.3" serialNumber="urn:uuid:7ab9fd1e-c901-4f03-883b-df3cba0efeaa" version="1">
   <metadata>
-    <timestamp>2024-11-09T15:53:39.283Z</timestamp>
+    <timestamp>2024-11-09T19:43:42.431Z</timestamp>
     <tools>
       <tool>
         <vendor>CycloneDX</vendor>
@@ -1121,6 +1121,7 @@
     </dependency>
     <dependency ref="pkg:npm/axios@1.7.4">
       <dependency ref="pkg:npm/buffer@4.9.2"/>
+      <dependency ref="pkg:npm/process@0.11.10"/>
     </dependency>
     <dependency ref="pkg:npm/buffer@4.9.2">
       <dependency ref="pkg:npm/base64-js@1.5.1"/>
@@ -1133,8 +1134,6 @@
     <dependency ref="pkg:npm/vue-loader@15.10.1"/>
     <dependency ref="pkg:npm/bootstrap-vue@2.23.1">
       <dependency ref="pkg:npm/portal-vue@2.1.7"/>
-      <dependency ref="pkg:npm/popper.js@1.16.1"/>
-      <dependency ref="pkg:npm/process@0.11.10"/>
     </dependency>
     <dependency ref="pkg:npm/portal-vue@2.1.7"/>
     <dependency ref="pkg:npm/vue-chartjs@3.5.1">
@@ -1146,7 +1145,9 @@
     <dependency ref="pkg:npm/showdown@2.1.0"/>
     <dependency ref="pkg:npm/%40coreui/coreui@2.1.16"/>
     <dependency ref="pkg:npm/webpack@4.46.0"/>
-    <dependency ref="pkg:npm/bootstrap@4.6.2"/>
+    <dependency ref="pkg:npm/bootstrap@4.6.2">
+      <dependency ref="pkg:npm/popper.js@1.16.1"/>
+    </dependency>
     <dependency ref="pkg:npm/vee-validate@3.4.15"/>
     <dependency ref="pkg:npm/moment@2.29.4">
       <dependency ref="pkg:npm/webpack@4.46.0"/>

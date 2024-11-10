@@ -1,93 +1,27 @@
-#version: '3'
-#
-#volumes:
-#  dependency-track:
-#
-#services:
-#  backend:
-#    build:
-#      context: .
-#      dockerfile: Dockerfile
-#    container_name: backend
-#    deploy:
-#      resources:
-#        limits:
-#          memory: 12288m
-#        reservations:
-#          memory: 8192m
-#      restart_policy:
-#        condition: on-failure
-#    ports:
-#      - "8080:8080"
-#    volumes:
-#      - 'dependency-track:/data'
-#    networks:
-#      - app-network
-#    restart: unless-stopped
-#
-#  frontend:
-#    build:
-#      context: .
-#      dockerfile: Docker.frontend
-#    container_name: frontend
-#    environment:
-#      - VUE_APP_SERVER_URL=http://backend:8080
-#      - VUE_APP_API_BASEURL=http://backend:8080/api/v1
-#    ports:
-#      - "8081:80"
-#    networks:
-#      - app-network
-#    restart: unless-stopped
-#
-#networks:
-#  app-network:
-
-
-#####################################################
-# This Docker Compose file contains two services
-#    Dependency-Track API Server
-#    Dependency-Track FrontEnd
-#####################################################
+version: "3"
 
 volumes:
-  dependency-track:
+  dependency-track-data:
 
 services:
-  backend:
+  dtrack-apiserver:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: backend
-    deploy:
-      resources:
-        limits:
-          memory: 12288m
-        reservations:
-          memory: 8192m
-      restart_policy:
-        condition: on-failure
     ports:
-      - '8081:8080'
+      - "8081:8080"
     volumes:
-      - 'dependency-track:/data'
+      - "dependency-track-data:/data"
     restart: unless-stopped
-    networks:
-      app-network:
 
-  frontend:
+  dtrack-frontend:
     build:
-        context: .
-        dockerfile: Docker.frontend
-    container_name: frontend
+      context: .
+      dockerfile: Docker.alpine
     depends_on:
-      - backend
+      - dtrack-apiserver
     environment:
-      - API_BASE_URL=http://backend:3000
+      - "API_BASE_URL=http://localhost:8081"
     ports:
-      - "8080:80"
+      - "8080:8080"
     restart: unless-stopped
-    networks:
-      app-network:
-
-networks:
-  app-network:
