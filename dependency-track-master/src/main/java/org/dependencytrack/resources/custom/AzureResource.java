@@ -59,7 +59,7 @@ public class AzureResource extends AlpineResource {
         fmList.add(new FieldValueMapper("Custom.DetailsDT", details));
         fmList.add(new FieldValueMapper("Custom.CVSSVECTOR", CVSSValue));
 
-        createAzureDevOpsIssue("jurajmolcan","Test","g544qgilh6xdmiw6ltifiidmhrk7vutz2oys5nagisztxxwp4cya",workItem,fmList);
+        createAzureDevOpsIssue("jurajmolcan","Test","",workItem,fmList);
 
         return Response.ok("Pohoda").build();
     }
