@@ -11,7 +11,9 @@ import org.dependencytrack.resources.custom.common.AnalysisObject;
 import org.dependencytrack.resources.custom.common.FieldValueMapper;
 import org.dependencytrack.resources.custom.common.Severity;
 import org.dependencytrack.resources.custom.exceptions.ConnectionException;
+import org.dependencytrack.resources.custom.resources.DatabaseResource;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -37,15 +39,13 @@ public class AzureResource extends AlpineResource {
         String title = "Issue for vulnerability: '" + analysisObject.vulnerability() + "'";
         String description = "This issue refers to component '" + analysisObject.component() + "' for project " + analysisObject.project() + "'";
 
-
         List<FieldValueMapper> fmList = getFieldValueMappers(analysisObject, title, description);
 
-        // # Add your PAT
-        String PAT = "";
         try{
+            String PAT = DatabaseResource.getPAT();
             createAzureDevOpsIssue("jurajmolcan", "Test", PAT, workItem, fmList);
-        } catch (ConnectionException e) {
-            return Response.status(Response.Status.OK).entity(e.getMessage()).build();
+        } catch (ConnectionException | SQLException e) {
+            return Response.status(Response.Status.NOT_ACCEPTABLE).entity(e.getMessage()).build();
         }
 
         return Response.status(Response.Status.OK).entity("Bug created successfully").build();
@@ -55,9 +55,6 @@ public class AzureResource extends AlpineResource {
         String comment = analysisObject.comment();
         String details = analysisObject.analysisDetails();
 
-
-        String CVSSValue = "CVSS:3.0/AV:L/AC:H/PR:H/UI:R/S:C/C:L/I:L/A:H";
-
         List<FieldValueMapper> fmList = new ArrayList<>();
         fmList.add(new FieldValueMapper("System.Title", title));
         fmList.add(new FieldValueMapper("System.Description", description));
@@ -65,7 +62,7 @@ public class AzureResource extends AlpineResource {
         fmList.add(new FieldValueMapper("Custom.SeverityDT", Severity.UNDEFINED.toString()));
         fmList.add(new FieldValueMapper("Custom.CommentDT", comment));
         fmList.add(new FieldValueMapper("Custom.DetailsDT", details));
-        fmList.add(new FieldValueMapper("Custom.CVSSVECTOR", CVSSValue));
+        fmList.add(new FieldValueMapper("Custom.CVSSVECTOR", analysisObject.cvssV3Vector()));
 
         return fmList;
     }
