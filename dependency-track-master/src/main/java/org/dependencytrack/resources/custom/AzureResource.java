@@ -44,8 +44,10 @@ public class AzureResource extends AlpineResource {
         try{
             String PAT = DatabaseResource.getPAT();
             createAzureDevOpsIssue("jurajmolcan", "Test", PAT, workItem, fmList);
-        } catch (ConnectionException | SQLException e) {
-            return Response.status(Response.Status.NOT_ACCEPTABLE).entity(e.getMessage()).build();
+        } catch (ConnectionException e) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
+        }catch (SQLException e){
+            return Response.status(Response.Status.EXPECTATION_FAILED).entity(e.getMessage()).build();
         }
 
         return Response.status(Response.Status.OK).entity("Bug created successfully").build();

@@ -36,31 +36,44 @@ public class DatabaseResource {
     }
 
     @POST
+    @Path("/getPAT")
+    @AuthenticationNotRequired
+    public static Response getPatTest()   {
+        String query = "SELECT PAT FROM PAT LIMIT 1";
+        String pat;
+
+        try {
+            Connection con = getConnection();
+
+            Statement st = con.createStatement();
+            ResultSet count = st.executeQuery(query);
+
+            count.next();
+
+            pat = count.getString("PAT");
+
+            count.close();
+            con.close();
+
+        }catch (SQLException e) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
+        }
+
+        return Response.status(Response.Status.OK).entity(pat).build();
+    }
+
+    @POST
     @Path("/savePAT")
     @AuthenticationNotRequired
     public Response savePAT() throws SQLException {
         String query = "INSERT INTO PAT (PAT) VALUES (?)";
-        /*
-        Connection con = getConnection();
 
-        Statement st = con.createStatement();
-        ResultSet count = st.executeQuery(query);
-
-        count.next();
-
-        String pat = count.getString("PAT");
-
-        count.close();
-        con.close();
-        */
-
-        return Response.status(Response.Status.OK).entity("Not yet implemented").build();
+        return Response.status(Response.Status.NOT_IMPLEMENTED).entity("Not yet implemented").build();
     }
 
     private static Connection getConnection() throws SQLException {
-        // # Removed password and username before pushing
-        String password = "";
-        String username = "";
+        String password = "dtrack";
+        String username = "dtrack";
         String url = "jdbc:postgresql://localhost:5432/dt_postgres";
 
         return DriverManager.getConnection(url, username, password);
