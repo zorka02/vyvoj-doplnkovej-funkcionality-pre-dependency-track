@@ -1,18 +1,14 @@
 package org.dependencytrack.resources.custom;
 
+import alpine.server.auth.AuthenticationNotRequired;
 import alpine.server.resources.AlpineResource;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.ws.rs.GET;
-import jakarta.ws.rs.Path;
+
+import jakarta.ws.rs.*;
+
 import jakarta.ws.rs.core.Response;
 import org.dependencytrack.resources.custom.common.FieldValueMapper;
 import org.dependencytrack.resources.custom.common.Severity;
-import us.springett.cvss.Score;
+import org.dependencytrack.resources.custom.exceptions.ConnectionException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,24 +23,15 @@ import static org.dependencytrack.resources.custom.core.AzureDevopsIssueCreator.
  * @author Juraj Molčan
  */
 @Path("/custom/azure")
-@Tag(name = "azure")
 public class AzureResource extends AlpineResource {
 
-    @GET
+    @POST
     @Path("/createBug")
-    @Operation(summary = "Creates a Azure devops issue")
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "The Azure Devops issue",
-                    content = @Content(schema = @Schema(implementation = Score.class))
-            ),
-            @ApiResponse(responseCode = "401", description = "Unauthorized")
-    })
+    @AuthenticationNotRequired
     public Response createAzureBug() {
 
         String workItem = "BUG_DT";
-        String title = "Test bug from Dependency Track";
+        String title = "Bug from Dependency Track with PAT from a file";
         String description = "This Bug was created by Dependency Track with code written in java";
         String comment = "Comment related to assessment made in Dependency track";
         String details = "Details necessary to for making a new assessment";
@@ -59,11 +46,15 @@ public class AzureResource extends AlpineResource {
         fmList.add(new FieldValueMapper("Custom.DetailsDT", details));
         fmList.add(new FieldValueMapper("Custom.CVSSVECTOR", CVSSValue));
 
-        createAzureDevOpsIssue("jurajmolcan","Test","",workItem,fmList);
+        // # Add your PAT
+        String PAT = null;
+        try{
+            createAzureDevOpsIssue("jurajmolcan", "Test", PAT, workItem, fmList);
+        } catch (ConnectionException e) {
+            return Response.status(Response.Status.OK).entity(e.getMessage()).build();
+        }
 
-        return Response.ok("Pohoda").build();
+        return Response.status(Response.Status.OK).entity("Bug created successfully").build();
     }
-
-
 
 }

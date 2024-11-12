@@ -23,3 +23,5 @@ target/
 # nix 
 .direnv
 .pre-commit-config.yaml
+
+/src/main/java/org/dependencytrack/resources/custom/key.txt

@@ -24,7 +24,7 @@ public class AzureDevopsIssueCreator {
         return String.format("https://dev.azure.com/%s/%s/_apis/wit/workitems/$" + workItem + "?api-version=7.0", organization, project);
     }
 
-    public static boolean projectExists(String organization, String project, String pat) {
+    public static boolean projectExists(String organization, String project, String pat) throws ConnectionException {
 
         String url = buildProjectUrl(organization);
         HttpURLConnection connection = initializeConnection(pat, url, "GET");
@@ -43,7 +43,7 @@ public class AzureDevopsIssueCreator {
         return false;
     }
 
-    public static void createAzureDevOpsIssue(String organization, String project, String pat, String workItem, List<FieldValueMapper> fieldValueMapperList) {
+    public static void createAzureDevOpsIssue(String organization, String project, String pat, String workItem, List<FieldValueMapper> fieldValueMapperList) throws ConnectionException {
 
         String url = buildWorkItemUrl(organization, project, workItem);
         HttpURLConnection connection = initializeConnection(pat, url, "POST");
@@ -62,13 +62,13 @@ public class AzureDevopsIssueCreator {
             else
                 throw new ConnectionException("Failed to create bug. Response code: " + responseCode);
 
-        } catch (IOException e) {
+        } catch (IOException | ConnectionException e) {
             throw new ConnectionException("Unable to establish connection to Azure DevOps API", e);
         }
 
     }
 
-    private static HttpURLConnection initializeConnection(String pat, String url, String method) {
+    private static HttpURLConnection initializeConnection(String pat, String url, String method) throws ConnectionException {
 
         try {
 
@@ -96,7 +96,7 @@ public class AzureDevopsIssueCreator {
         return Base64.getEncoder().encodeToString(pat.getBytes(StandardCharsets.UTF_8));
     }
 
-    private static void sendPayload(HttpURLConnection connection, String jsonPayload) {
+    private static void sendPayload(HttpURLConnection connection, String jsonPayload) throws ConnectionException {
 
         try (OutputStream os = connection.getOutputStream()) {
 
@@ -108,7 +108,7 @@ public class AzureDevopsIssueCreator {
         }
     }
 
-    private static String getResponse(HttpURLConnection connection) {
+    private static String getResponse(HttpURLConnection connection) throws ConnectionException {
 
         StringBuilder response = new StringBuilder();
         String inputLine;
