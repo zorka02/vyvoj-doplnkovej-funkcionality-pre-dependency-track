@@ -474,8 +474,8 @@ export default {
       this.axios
         .post(url, {
           project: this.projectUuid,
-          component: this.finding.component.uuid,
-          vulnerability: this.finding.vulnerability.uuid,
+          component: this.finding.component.name,
+          vulnerability: this.finding.vulnerability.vulnId,
           analysisDetails: this.analysisDetails,
           comment: this.comment,
         })
@@ -485,10 +485,14 @@ export default {
         .catch(() => {
           this.$toastr.w(this.$t('condition.unsuccessful_action'));
         });
+
+     this.comment = null;
+     this.analysisDetails = null;
     },
   },
   beforeMount() {
     this.finding && this.getAnalysis();
+    console.log(this.finding)
   },
   components: {
     BootstrapToggle,
