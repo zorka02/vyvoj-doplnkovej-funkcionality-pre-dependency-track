@@ -112,6 +112,10 @@
           trim
         />
       </b-form-group>
+      <b-button class="pull-right" variant="outline-primary" @click="createAssessment">
+        Create Assessment
+        <img alt="GitHub logo" src="@/assets/img/azure_logo.png" width="25" />
+      </b-button>
     </b-col>
     <b-col sm="6">
       <b-form-group
@@ -461,6 +465,23 @@ export default {
           this.$toastr.w(this.$t('condition.unsuccessful_action'));
         });
     },
+    createAssessment: function () {
+      let url = `${this.$api.BASE_URL}/${this.$api.URL_CREATE_ASSESSMENT}`;
+      this.axios
+        .post(url, {
+          project: this.projectUuid,
+          component: this.finding.component.uuid,
+          vulnerability: this.finding.vulnerability.uuid,
+          analysisDetails: this.analysisDetails,
+          comment: this.comment,
+        })
+        .then(() => {
+          this.$toastr.s(this.$t('message.updated'));
+        })
+        .catch(() => {
+          this.$toastr.w(this.$t('condition.unsuccessful_action'));
+        });
+    }
   },
   beforeMount() {
     this.finding && this.getAnalysis();
