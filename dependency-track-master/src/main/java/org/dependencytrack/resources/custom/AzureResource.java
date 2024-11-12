@@ -5,7 +5,9 @@ import alpine.server.resources.AlpineResource;
 
 import jakarta.ws.rs.*;
 
+import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.dependencytrack.resources.custom.common.AnalysisObject;
 import org.dependencytrack.resources.custom.common.FieldValueMapper;
 import org.dependencytrack.resources.custom.common.Severity;
 import org.dependencytrack.resources.custom.exceptions.ConnectionException;
@@ -27,14 +29,33 @@ public class AzureResource extends AlpineResource {
 
     @POST
     @Path("/createBug")
+    @Consumes(MediaType.APPLICATION_JSON)
     @AuthenticationNotRequired
-    public Response createAzureBug() {
+    public Response createAzureBug(AnalysisObject analysisObject) {
 
         String workItem = "BUG_DT";
-        String title = "Bug from Dependency Track with PAT from a file";
-        String description = "This Bug was created by Dependency Track with code written in java";
-        String comment = "Comment related to assessment made in Dependency track";
-        String details = "Details necessary to for making a new assessment";
+        String title = "Issue for vulnerability: '" + analysisObject.vulnerability() + "'";
+        String description = "This issue refers to component '" + analysisObject.component() + "' for project " + analysisObject.project() + "'";
+
+
+        List<FieldValueMapper> fmList = getFieldValueMappers(analysisObject, title, description);
+
+        // # Add your PAT
+        String PAT = "";
+        try{
+            createAzureDevOpsIssue("jurajmolcan", "Test", PAT, workItem, fmList);
+        } catch (ConnectionException e) {
+            return Response.status(Response.Status.OK).entity(e.getMessage()).build();
+        }
+
+        return Response.status(Response.Status.OK).entity("Bug created successfully").build();
+    }
+
+    private static List<FieldValueMapper> getFieldValueMappers(AnalysisObject analysisObject, String title, String description) {
+        String comment = analysisObject.comment();
+        String details = analysisObject.analysisDetails();
+
+
         String CVSSValue = "CVSS:3.0/AV:L/AC:H/PR:H/UI:R/S:C/C:L/I:L/A:H";
 
         List<FieldValueMapper> fmList = new ArrayList<>();
@@ -46,15 +67,7 @@ public class AzureResource extends AlpineResource {
         fmList.add(new FieldValueMapper("Custom.DetailsDT", details));
         fmList.add(new FieldValueMapper("Custom.CVSSVECTOR", CVSSValue));
 
-        // # Add your PAT
-        String PAT = null;
-        try{
-            createAzureDevOpsIssue("jurajmolcan", "Test", PAT, workItem, fmList);
-        } catch (ConnectionException e) {
-            return Response.status(Response.Status.OK).entity(e.getMessage()).build();
-        }
-
-        return Response.status(Response.Status.OK).entity("Bug created successfully").build();
+        return fmList;
     }
 
 }
