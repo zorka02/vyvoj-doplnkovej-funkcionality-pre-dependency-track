@@ -112,7 +112,11 @@
           trim
         />
       </b-form-group>
-      <b-button class="pull-right" variant="outline-primary" @click="createAssessment">
+      <b-button
+        class="pull-right"
+        variant="outline-primary"
+        @click="createAssessment"
+      >
         Create Assessment
         <img alt="GitHub logo" src="@/assets/img/azure_logo.png" width="25" />
       </b-button>
@@ -481,7 +485,7 @@ export default {
         .catch(() => {
           this.$toastr.w(this.$t('condition.unsuccessful_action'));
         });
-    }
+    },
   },
   beforeMount() {
     this.finding && this.getAnalysis();
