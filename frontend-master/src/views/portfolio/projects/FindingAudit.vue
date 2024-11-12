@@ -473,11 +473,12 @@ export default {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_CREATE_ASSESSMENT}`;
       this.axios
         .post(url, {
-          project: this.projectUuid,
-          component: this.finding.component.uuid,
-          vulnerability: this.finding.vulnerability.uuid,
+          project: this.finding.title,
+          component: this.finding.component.title,
+          vulnerability: this.finding.vulnerability.title,
           analysisDetails: this.analysisDetails,
           comment: this.comment,
+          cvssV3Vector: this.finding.vulnerability.cvssV3Vector,
         })
         .then(() => {
           this.$toastr.s(this.$t('message.updated'));
