@@ -1,6 +1,5 @@
-package org.dependencytrack.resources.custom;
+package org.dependencytrack.resources.custom.resources;
 
-import alpine.server.auth.AuthenticationNotRequired;
 import alpine.server.resources.AlpineResource;
 
 import jakarta.ws.rs.*;
