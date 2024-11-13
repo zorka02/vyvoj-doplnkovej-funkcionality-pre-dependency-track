@@ -41,7 +41,7 @@ public class AzureResource extends AlpineResource {
         List<FieldValueMapper> fmList = getFieldValueMappers(analysisObject, title, description);
 
         try{
-            String PAT = DatabaseResource.getPAT("JurajMolcan");
+            String PAT = DatabaseResource.getPAT("Juraj Molčan");
             createAzureDevOpsIssue("jurajmolcan", "Test", PAT, workItem, fmList);
         } catch (ConnectionException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
@@ -60,7 +60,7 @@ public class AzureResource extends AlpineResource {
         fmList.add(new FieldValueMapper("System.Title", title));
         fmList.add(new FieldValueMapper("System.Description", description));
         fmList.add(new FieldValueMapper("Microsoft.VSTS.Common.Severity", Severity.getSeverityStringByInt(1)));
-        fmList.add(new FieldValueMapper("Custom.SeverityDT", Severity.UNDEFINED.toString()));
+        fmList.add(new FieldValueMapper("Custom.SeverityDT", analysisObject.severity()));
         fmList.add(new FieldValueMapper("Custom.CommentDT", comment));
         fmList.add(new FieldValueMapper("Custom.DetailsDT", details));
         fmList.add(new FieldValueMapper("Custom.CVSSVECTOR", analysisObject.cvssV3Vector()));

@@ -39,7 +39,8 @@ public record AnalysisObject(
         @NotNull @Pattern(regexp = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", message = "The vulnerability must be a valid 36 character UUID") String vulnerability,
         @JsonDeserialize(using = TrimmedStringDeserializer.class) @Pattern(regexp = RegexSequence.Definition.PRINTABLE_CHARS_PLUS, message = "The comment may only contain printable characters") String analysisDetails,
         @JsonDeserialize(using = TrimmedStringDeserializer.class) @Pattern(regexp = RegexSequence.Definition.PRINTABLE_CHARS_PLUS, message = "The comment may only contain printable characters") String comment,
-        String cvssV3Vector) {
+        String cvssV3Vector,
+        String severity) {
 
 
     @JsonCreator
@@ -48,12 +49,14 @@ public record AnalysisObject(
                           @JsonProperty(value = "vulnerability", required = true) String vulnerability,
                           @JsonProperty(value = "analysisDetails") String analysisDetails,
                           @JsonProperty(value = "comment") String comment,
-                          @JsonProperty(value = "cvssV3Vector") String cvssV3Vector) {
+                          @JsonProperty(value = "cvssV3Vector") String cvssV3Vector,
+                          @JsonProperty(value = "severity") String severity) {
         this.project = project;
         this.component = component;
         this.vulnerability = vulnerability;
         this.analysisDetails = analysisDetails;
         this.comment = comment;
         this.cvssV3Vector = cvssV3Vector;
+        this.severity = severity;
     }
 }

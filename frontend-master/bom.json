@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.3",
-  "serialNumber": "urn:uuid:e980bfd7-0cc6-4211-8138-9f6f8a6a2294",
+  "serialNumber": "urn:uuid:f2840593-cc9c-416a-9ca6-a78c0c75d56e",
   "version": 1,
   "metadata": {
-    "timestamp": "2024-11-12T17:11:53.619Z",
+    "timestamp": "2024-11-13T20:25:32.483Z",
     "tools": [
       {
         "vendor": "CycloneDX",
@@ -1465,8 +1465,7 @@
     {
       "ref": "pkg:npm/axios@1.7.4",
       "dependsOn": [
-        "pkg:npm/buffer@4.9.2",
-        "pkg:npm/process@0.11.10"
+        "pkg:npm/buffer@4.9.2"
       ]
     },
     {
@@ -1492,7 +1491,9 @@
     {
       "ref": "pkg:npm/bootstrap-vue@2.23.1",
       "dependsOn": [
-        "pkg:npm/portal-vue@2.1.7"
+        "pkg:npm/portal-vue@2.1.7",
+        "pkg:npm/popper.js@1.16.1",
+        "pkg:npm/process@0.11.10"
       ]
     },
     {
@@ -1520,10 +1521,7 @@
       "ref": "pkg:npm/webpack@4.46.0"
     },
     {
-      "ref": "pkg:npm/bootstrap@4.6.2",
-      "dependsOn": [
-        "pkg:npm/popper.js@1.16.1"
-      ]
+      "ref": "pkg:npm/bootstrap@4.6.2"
     },
     {
       "ref": "pkg:npm/vee-validate@3.4.15"

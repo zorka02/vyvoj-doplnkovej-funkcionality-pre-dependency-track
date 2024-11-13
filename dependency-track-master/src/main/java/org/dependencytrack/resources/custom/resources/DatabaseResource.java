@@ -133,8 +133,6 @@ public class DatabaseResource {
     }
 
 
-
-
     private static void createTable() throws SQLException {
 
         if(tableExists) return;
