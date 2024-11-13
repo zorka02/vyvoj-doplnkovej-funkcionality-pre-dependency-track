@@ -475,8 +475,6 @@ export default {
 
       const jwt = getToken();
 
-      console.log(jwt);
-
       this.axios
         .post(
           url,
