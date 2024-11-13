@@ -17,6 +17,7 @@
       </main>
     </div>
     <DefaultFooter />
+    <azure-settings-modal/>
     <profile-edit-modal />
     <snapshot-modal />
   </div>
@@ -38,6 +39,7 @@ import DefaultHeader from './DefaultHeader';
 import DefaultFooter from './DefaultFooter';
 import EventBus from '../shared/eventbus';
 import ProfileEditModal from '../views/components/ProfileEditModal';
+import AzureSettingsModal from '../views/components/AzureSettingsModal';
 import SnapshotModal from '../views/components/SnapshotModal';
 import * as permissions from '../shared/permissions';
 
@@ -45,6 +47,7 @@ export default {
   name: 'DefaultContainer',
   components: {
     ProfileEditModal,
+    AzureSettingsModal,
     SnapshotModal,
     AppSidebar,
     AppAside,

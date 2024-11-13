@@ -1,6 +1,7 @@
 <template>
   <b-row class="expanded-row">
     <b-col sm="6">
+      <h1>{{finding.vulnerability.cvssV3Vector}}</h1>
       <div
         v-if="
           finding.vulnerability.aliases &&
