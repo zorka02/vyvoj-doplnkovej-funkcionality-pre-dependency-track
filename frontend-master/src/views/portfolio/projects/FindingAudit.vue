@@ -152,8 +152,8 @@
         <div class="pull-right">
           <b-button size="sm" variant="outline-primary" @click="addComment"
             ><span class="fa fa-comment-o"></span>
-            {{ this.$t('message.add_comment') }}
-          </b-button>
+            {{ this.$t('message.add_comment') }}</b-button
+          >
         </div>
       </b-form-group>
       <b-form-group
@@ -249,8 +249,8 @@
             variant="outline-primary"
             @click="makeAnalysis"
             ><span class="fa fa-comment-o"></span>
-            {{ this.$t('message.update_details') }}
-          </b-button>
+            {{ this.$t('message.update_details') }}</b-button
+          >
         </div>
       </b-form-group>
     </b-col>
@@ -349,6 +349,9 @@ export default {
           currentValue,
         );
       }
+    },
+    $route() {
+      this.getVulnerabilityObject();
     },
   },
   mixins: [permissionsMixin],
@@ -470,27 +473,32 @@ export default {
           this.$toastr.w(this.$t('condition.unsuccessful_action'));
         });
     },
+    getVulnerabilityObject: async function () {
+      let url = `${this.$api.BASE_URL}/${this.$api.URL_VULNERABILITY}/source/${this.finding.vulnerability.source}/vuln/${this.finding.vulnerability.vulnId}`;
+      this.axios.get(url).then((response) => {
+        this.vulnerability = response.data;
+      });
+    },
     createAssessment: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_CREATE_ASSESSMENT}`;
 
       const jwt = getToken();
 
       this.axios
-        .post(
-          url,
-          {
-            project: this.projectUuid,
-            component: this.finding.component.name,
-            vulnerability: this.finding.vulnerability.vulnId,
-            analysisDetails: this.analysisDetails,
-            comment: this.comment,
-          },
-          {
-            headers: {
-              Authorization: `Bearer ${jwt}`,
-            },
-          },
-        )
+        .post(url, {
+          project: this.projectUuid,
+          component: this.finding.component.name,
+          vulnerability: this.finding.vulnerability.vulnId,
+          analysisDetails: this.analysisDetails,
+          comment: this.comment,
+          cvssV3Vector: this.vulnerability.cvssV3Vector,
+          severity: this.vulnerability.severity
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${jwt}`
+          }
+        })
         .then(() => {
           this.$toastr.s(this.$t('message.updated'));
         })
@@ -504,7 +512,7 @@ export default {
   },
   beforeMount() {
     this.finding && this.getAnalysis();
-    console.log(this.finding);
+    this.getVulnerabilityObject();
   },
   components: {
     BootstrapToggle,

@@ -7,11 +7,10 @@ import jakarta.ws.rs.*;
 
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import org.dependencytrack.resources.custom.common.AnalysisObject;
+import org.dependencytrack.resources.custom.dataObjects.AnalysisObject;
 import org.dependencytrack.resources.custom.common.FieldValueMapper;
 import org.dependencytrack.resources.custom.common.Severity;
 import org.dependencytrack.resources.custom.exceptions.ConnectionException;
-import org.dependencytrack.resources.custom.resources.DatabaseResource;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -41,8 +40,8 @@ public class AzureResource extends AlpineResource {
         List<FieldValueMapper> fmList = getFieldValueMappers(analysisObject, title, description);
 
         try{
-            String PAT = DatabaseResource.getPAT();
-            createAzureDevOpsIssue("martinmormak", "Test", PAT, workItem, fmList);
+            String PAT = DatabaseResource.getPAT("Juraj Molčan");
+            createAzureDevOpsIssue("jurajmolcan", "Test", PAT, workItem, fmList);
         } catch (ConnectionException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }catch (SQLException e){
@@ -60,7 +59,7 @@ public class AzureResource extends AlpineResource {
         fmList.add(new FieldValueMapper("System.Title", title));
         fmList.add(new FieldValueMapper("System.Description", description));
         fmList.add(new FieldValueMapper("Microsoft.VSTS.Common.Severity", Severity.getSeverityStringByInt(1)));
-        fmList.add(new FieldValueMapper("Custom.SeverityDT", Severity.UNDEFINED.toString()));
+        fmList.add(new FieldValueMapper("Custom.SeverityDT", analysisObject.severity()));
         fmList.add(new FieldValueMapper("Custom.CommentDT", comment));
         fmList.add(new FieldValueMapper("Custom.DetailsDT", details));
         fmList.add(new FieldValueMapper("Custom.CVSSVECTOR", analysisObject.cvssV3Vector()));

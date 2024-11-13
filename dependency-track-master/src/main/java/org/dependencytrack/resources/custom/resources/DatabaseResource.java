@@ -3,10 +3,13 @@ package org.dependencytrack.resources.custom.resources;
 import alpine.server.auth.AuthenticationNotRequired;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Response;
+import org.dependencytrack.resources.custom.dataObjects.PATObject;
 
 
 import java.sql.*;
+import java.util.regex.Pattern;
 
 /**
  * JAX-RS resources for database connectivity operations.
@@ -16,50 +19,60 @@ import java.sql.*;
 @Path("/custom/postgres")
 public class DatabaseResource {
 
+    //TODO: Before full release update the No authentication needed
+
     private static boolean tableExists = false;
 
-    public static String getPAT() throws SQLException {
+    public static String getPAT(String username) throws SQLException {
         try{
             createTable();
-        }catch(SQLException e){
-            return "";
-        }
+        }catch(SQLException e){ return "";}
 
-        String query = "SELECT PAT FROM PAT LIMIT 1";
+        if(hasUnsafeCharacters(username)) return "";
+
+        String query = "SELECT PAT FROM PAT WHERE username = ? LIMIT 1";
 
         Connection con = getConnection();
+        PreparedStatement statement = con.prepareStatement(query);
 
-        Statement st = con.createStatement();
-        ResultSet count = st.executeQuery(query);
+        statement.setString(1, username);
 
-        count.next();
+        ResultSet rs = statement.executeQuery();
 
-        String pat = count.getString("PAT");
+        rs.next();
 
-        count.close();
+        String pat = rs.getString("PAT");
+
+        rs.close();
         con.close();
 
         return pat;
     }
 
+    // TODO: Remove before full release, intended for testing only
     @POST
-    @Path("/getPAT")
+    @Path("/getPAT/{username}")
     @AuthenticationNotRequired
-    public static Response getPatTest(){
+    public static Response getPatTest(@PathParam("username") String username){
+
         try{
             createTable();
         }catch(SQLException e){
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
 
-        String query = "SELECT PAT FROM PAT LIMIT 1";
-        String pat;
+        if(hasUnsafeCharacters(username)) return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("Missing or potentially dangerous payload").build();
 
+        String query = "SELECT PAT FROM PAT WHERE username = ? LIMIT 1";
+
+        String pat;
         try {
             Connection con = getConnection();
+            PreparedStatement statement = con.prepareStatement(query);
 
-            Statement st = con.createStatement();
-            ResultSet rs = st.executeQuery(query);
+            statement.setString(1, username);
+
+            ResultSet rs = statement.executeQuery();
 
             rs.next();
 
@@ -78,18 +91,37 @@ public class DatabaseResource {
     @POST
     @Path("/savePAT")
     @AuthenticationNotRequired
-    public Response savePAT() {
+    public Response savePAT(PATObject patObject) {
+
         try{
             createTable();
         }catch(SQLException e){
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
 
+        if(invalidValues(patObject)) return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("Missing or potentially dangerous payload").build();
 
+        String query = "INSERT INTO PAT(pat,username,organization) VALUES (?,?,?)";
 
-        String query = "INSERT INTO PAT (PAT) VALUES (?)";
+        int rows;
+        try {
+            Connection con = getConnection();
 
-        return Response.status(Response.Status.NOT_IMPLEMENTED).entity("Not yet implemented").build();
+            PreparedStatement statement = con.prepareStatement(query);
+            statement.setString(1, patObject.pat());
+            statement.setString(2, patObject.username());
+            statement.setString(3, patObject.organization());
+
+            rows = statement.executeUpdate(query);
+
+            con.close();
+
+        }catch (SQLException e) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
+        }
+
+        if(rows == 1) return Response.status(Response.Status.OK).entity("Pat saved").build();
+        return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("Error while saving PAT, number of rows modified: " + rows).build();
     }
 
     private static Connection getConnection() throws SQLException {
@@ -110,10 +142,11 @@ public class DatabaseResource {
                 "   WHERE  table_schema = 'public'" +
                 "   AND    table_name   = 'pat'" +
                 "   );";
+
         String CREATE_TABLE = "CREATE TABLE PAT("
                 + "PAT CHAR(52) PRIMARY KEY NOT NULL,"
-                + "name VARCHAR(50) NOT NULL,"
-                + "surname VARCHAR(50) NOT NULL)";
+                + "username VARCHAR(50) NOT NULL,"
+                + "organization VARCHAR(50) NOT NULL)";
 
 
         Connection con = getConnection();
@@ -129,6 +162,19 @@ public class DatabaseResource {
 
         con.close();
         tableExists = true;
+    }
+
+    private static boolean invalidValues(PATObject patObject) {
+        if(hasUnsafeCharacters(patObject.pat())) return false;
+        else if(hasUnsafeCharacters(patObject.username())) return false;
+        else return !hasUnsafeCharacters(patObject.organization());
+    }
+
+    private static boolean hasUnsafeCharacters(String stringToVerify){
+        if(stringToVerify == null || stringToVerify.isEmpty()) return false;
+
+        String regex = "[,<>;/'-]";
+        return Pattern.compile(regex).matcher(stringToVerify).find();
     }
 
 
