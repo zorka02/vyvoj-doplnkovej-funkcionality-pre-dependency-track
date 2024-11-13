@@ -36,7 +36,7 @@ services:
   postgres:
     image: postgres:14-alpine
     environment:
-      POSTGRES_DB: "dtrack"
+      POSTGRES_DB: "dt_postgres"
       POSTGRES_USER: "dtrack"
       POSTGRES_PASSWORD: "dtrack"
     ports:
