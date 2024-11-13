@@ -16,8 +16,15 @@ import java.sql.*;
 @Path("/custom/postgres")
 public class DatabaseResource {
 
+    private static boolean tableExists = false;
 
     public static String getPAT() throws SQLException {
+        try{
+            createTable();
+        }catch(SQLException e){
+            return "";
+        }
+
         String query = "SELECT PAT FROM PAT LIMIT 1";
 
         Connection con = getConnection();
@@ -38,7 +45,13 @@ public class DatabaseResource {
     @POST
     @Path("/getPAT")
     @AuthenticationNotRequired
-    public static Response getPatTest()   {
+    public static Response getPatTest(){
+        try{
+            createTable();
+        }catch(SQLException e){
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
+        }
+
         String query = "SELECT PAT FROM PAT LIMIT 1";
         String pat;
 
@@ -46,13 +59,13 @@ public class DatabaseResource {
             Connection con = getConnection();
 
             Statement st = con.createStatement();
-            ResultSet count = st.executeQuery(query);
+            ResultSet rs = st.executeQuery(query);
 
-            count.next();
+            rs.next();
 
-            pat = count.getString("PAT");
+            pat = rs.getString("PAT");
 
-            count.close();
+            rs.close();
             con.close();
 
         }catch (SQLException e) {
@@ -65,7 +78,15 @@ public class DatabaseResource {
     @POST
     @Path("/savePAT")
     @AuthenticationNotRequired
-    public Response savePAT() throws SQLException {
+    public Response savePAT() {
+        try{
+            createTable();
+        }catch(SQLException e){
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
+        }
+
+
+
         String query = "INSERT INTO PAT (PAT) VALUES (?)";
 
         return Response.status(Response.Status.NOT_IMPLEMENTED).entity("Not yet implemented").build();
@@ -74,9 +95,41 @@ public class DatabaseResource {
     private static Connection getConnection() throws SQLException {
         String password = "dtrack";
         String username = "dtrack";
-        String url = "jdbc:postgresql://localhost:5432/dt_postgres";
+        String url = "jdbc:postgresql://postgres:5432/dt_postgres";
 
         return DriverManager.getConnection(url, username, password);
     }
+
+
+    private static void createTable() throws SQLException {
+
+        if(tableExists) return;
+
+        String TABLE_EXISTS = "SELECT EXISTS (" +
+                "   SELECT FROM information_schema.tables " +
+                "   WHERE  table_schema = 'public'" +
+                "   AND    table_name   = 'pat'" +
+                "   );";
+        String CREATE_TABLE = "CREATE TABLE PAT("
+                + "PAT CHAR(52) PRIMARY KEY NOT NULL,"
+                + "name VARCHAR(50) NOT NULL,"
+                + "surname VARCHAR(50) NOT NULL)";
+
+
+        Connection con = getConnection();
+
+        Statement st = con.createStatement();
+        ResultSet rs = st.executeQuery(TABLE_EXISTS);
+
+        rs.next();
+        boolean exists = rs.getBoolean(1);
+        rs.close();
+
+        if(!exists) st.executeQuery(CREATE_TABLE);
+
+        con.close();
+        tableExists = true;
+    }
+
 
 }

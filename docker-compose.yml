@@ -11,7 +11,7 @@ services:
         - postgres
     environment:
         ALPINE_DATABASE_MODE: "external"
-        ALPINE_DATABASE_URL: "jdbc:postgresql://postgres:5432/dtrack"
+        ALPINE_DATABASE_URL: "jdbc:postgresql://postgres:5432/dt_postgres"
         ALPINE_DATABASE_DRIVER: "org.postgresql.Driver"
         ALPINE_DATABASE_USERNAME: "dtrack"
         ALPINE_DATABASE_PASSWORD: "dtrack"
