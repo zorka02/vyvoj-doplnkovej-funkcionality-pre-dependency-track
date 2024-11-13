@@ -32,7 +32,6 @@ public class AzureResource extends AlpineResource {
     @POST
     @Path("/createBug")
     @Consumes(MediaType.APPLICATION_JSON)
-    @AuthenticationNotRequired
     public Response createAzureBug(AnalysisObject analysisObject) {
 
         String workItem = "BUG_DT";
@@ -43,7 +42,7 @@ public class AzureResource extends AlpineResource {
 
         try{
             String PAT = DatabaseResource.getPAT();
-            createAzureDevOpsIssue("jurajmolcan", "Test", PAT, workItem, fmList);
+            createAzureDevOpsIssue("martinmormak", "Test", PAT, workItem, fmList);
         } catch (ConnectionException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }catch (SQLException e){
