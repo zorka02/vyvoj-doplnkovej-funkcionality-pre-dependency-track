@@ -16,7 +16,7 @@
  * SPDX-License-Identifier: Apache-2.0
  * Copyright (c) OWASP Foundation. All Rights Reserved.
  */
-package org.dependencytrack.resources.custom.common;
+package org.dependencytrack.resources.custom.dataObjects;
 
 import alpine.common.validation.RegexSequence;
 import alpine.server.json.TrimmedStringDeserializer;
@@ -32,6 +32,7 @@ import jakarta.validation.constraints.Pattern;
  *
  * @author Juraj Molčan
  */
+//TODO: Change the requirements for valid project,component and vulnerability regex.
 public record AnalysisObject(
         @Pattern(regexp = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", message = "The project must be a valid 36 character UUID") String project,
         @NotNull @Pattern(regexp = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", message = "The component must be a valid 36 character UUID") String component,
@@ -54,35 +55,5 @@ public record AnalysisObject(
         this.analysisDetails = analysisDetails;
         this.comment = comment;
         this.cvssV3Vector = cvssV3Vector;
-    }
-
-    @Override
-    public String project() {
-        return project;
-    }
-
-    @Override
-    public String component() {
-        return component;
-    }
-
-    @Override
-    public String vulnerability() {
-        return vulnerability;
-    }
-
-    @Override
-    public String analysisDetails() {
-        return analysisDetails;
-    }
-
-    @Override
-    public String comment() {
-        return comment;
-    }
-
-    @Override
-    public String cvssV3Vector() {
-        return cvssV3Vector;
     }
 }

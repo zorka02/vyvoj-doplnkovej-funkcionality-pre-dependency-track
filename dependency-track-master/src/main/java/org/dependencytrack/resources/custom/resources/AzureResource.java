@@ -1,4 +1,4 @@
-package org.dependencytrack.resources.custom;
+package org.dependencytrack.resources.custom.resources;
 
 import alpine.server.auth.AuthenticationNotRequired;
 import alpine.server.resources.AlpineResource;
@@ -7,11 +7,10 @@ import jakarta.ws.rs.*;
 
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import org.dependencytrack.resources.custom.common.AnalysisObject;
+import org.dependencytrack.resources.custom.dataObjects.AnalysisObject;
 import org.dependencytrack.resources.custom.common.FieldValueMapper;
 import org.dependencytrack.resources.custom.common.Severity;
 import org.dependencytrack.resources.custom.exceptions.ConnectionException;
-import org.dependencytrack.resources.custom.resources.DatabaseResource;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -42,7 +41,7 @@ public class AzureResource extends AlpineResource {
         List<FieldValueMapper> fmList = getFieldValueMappers(analysisObject, title, description);
 
         try{
-            String PAT = DatabaseResource.getPAT();
+            String PAT = DatabaseResource.getPAT("JurajMolcan");
             createAzureDevOpsIssue("jurajmolcan", "Test", PAT, workItem, fmList);
         } catch (ConnectionException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
