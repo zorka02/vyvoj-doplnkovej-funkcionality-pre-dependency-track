@@ -1,7 +1,6 @@
 <template>
   <b-row class="expanded-row">
     <b-col sm="6">
-      <h1>{{finding.vulnerability.cvssV3Vector}}</h1>
       <div
         v-if="
           finding.vulnerability.aliases &&
@@ -273,6 +272,7 @@ export default {
       auditTrail: null,
       comment: null,
       isSuppressed: !!this.finding?.analysis?.isSuppressed,
+      vulnerability: null,
       analysisChoices: [
         { value: 'NOT_SET', text: this.$t('message.not_set') },
         { value: 'EXPLOITABLE', text: this.$t('message.exploitable') },
@@ -349,6 +349,9 @@ export default {
           currentValue,
         );
       }
+    },
+    $route() {
+      this.getVulnerabilityObject();
     },
   },
   mixins: [permissionsMixin],
@@ -470,6 +473,12 @@ export default {
           this.$toastr.w(this.$t('condition.unsuccessful_action'));
         });
     },
+    getVulnerabilityObject: async function () {
+      let url = `${this.$api.BASE_URL}/${this.$api.URL_VULNERABILITY}/source/${this.finding.vulnerability.source}/vuln/${this.finding.vulnerability.vulnId}`;
+      this.axios.get(url).then((response) => {
+        this.vulnerability = response.data;
+      });
+    },
     createAssessment: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_CREATE_ASSESSMENT}`;
       this.axios
@@ -479,6 +488,8 @@ export default {
           vulnerability: this.finding.vulnerability.vulnId,
           analysisDetails: this.analysisDetails,
           comment: this.comment,
+          cvssV3Vector: this.vulnerability.cvssV3Vector,
+          severity: this.vulnerability.severity
         })
         .then(() => {
           this.$toastr.s(this.$t('message.updated'));
@@ -493,7 +504,7 @@ export default {
   },
   beforeMount() {
     this.finding && this.getAnalysis();
-    console.log(this.finding)
+    this.getVulnerabilityObject();
   },
   components: {
     BootstrapToggle,
