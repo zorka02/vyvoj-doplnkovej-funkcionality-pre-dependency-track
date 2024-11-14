@@ -55,5 +55,7 @@
   "URL_VEX": "api/v1/vex",
   "URL_VULNERABILITY": "api/v1/vulnerability",
   "WITH_CREDENTIALS": "",
-  "URL_CREATE_ASSESSMENT": "api/custom/azure/createBug"
+
+  "URL_CREATE_ASSESSMENT": "api/custom/azure/createBug",
+  "URL_SAVE_PAT": "api/custom/postgres/savePAT"
 }

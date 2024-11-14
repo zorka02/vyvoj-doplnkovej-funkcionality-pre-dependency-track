@@ -2,7 +2,6 @@
   <b-modal
     id="azureSettingsModal"
     size="md"
-    @show="getSelf"
     @hidden="resetValues"
     hide-header-close
     no-stacking
@@ -34,13 +33,11 @@
       :feedback-text="$t('admin.required_api_key')"
     />
 
-
-
     <template v-slot:modal-footer="{ cancel }">
       <b-button size="md" variant="secondary" @click="cancel()">{{
         $t('message.close')
       }}</b-button>
-      <b-button size="md" variant="primary" @click="updateUser()">{{
+      <b-button size="md" variant="primary" @click="updateAzureSettings()">{{
         $t('message.update')
       }}</b-button>
     </template>
@@ -50,7 +47,6 @@
 <script>
 import BInputGroupFormInput from '../../forms/BInputGroupFormInput';
 import globalVarsMixin from '@/mixins/globalVarsMixin';
-import EventBus from '@/shared/eventbus';
 
 export default {
   name: 'AzureSettingsModal',
@@ -61,33 +57,29 @@ export default {
   data: () => {
     return {
       organization: null,
+      api_key: null,
     };
   },
   methods: {
-    getSelf: function () {
-    },
-    updateUser: function () {
-      let url = `${this.$api.BASE_URL}/${this.$api.URL_USER_MANAGED}`;
+    updateAzureSettings: function () {
+      let url = `${this.$api.BASE_URL}/${this.$api.URL_SAVE_PAT}`;
       this.axios
         .post(url, {
-          username: this.username,
-          fullname: this.fullname,
-          email: this.email,
+          username: this.currentUser.username,
+          organization: this.organization,
+          pat: this.api_key,
         })
-        .then((response) => {
-          EventBus.$emit('profileUpdated');
-          this.$emit('refreshTable');
-          this.$toastr.s(this.$t('message.profile_updated'));
+        .then(() => {
+          this.$toastr.s(this.$t('message.api_key_updated'));
         })
-        .catch((error) => {
+        .catch(() => {
           this.$toastr.w(this.$t('condition.unsuccessful_action'));
         });
       this.$root.$emit('bv::hide::modal', 'azureSettingsModal');
     },
     resetValues: function () {
-      this.username = null;
-      this.fullname = null;
-      this.email = null;
+      this.organization = null;
+      this.api_key = null;
     },
   },
 };
