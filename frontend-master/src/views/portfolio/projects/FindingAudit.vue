@@ -1,6 +1,7 @@
 <template>
   <b-row class="expanded-row">
     <b-col sm="6">
+<!--      <h1>{{vulnerability}}</h1>-->
       <div
         v-if="
           finding.vulnerability.aliases &&
@@ -112,14 +113,25 @@
           trim
         />
       </b-form-group>
-      <b-button
-        class="pull-right"
+      <div class="pull-right">
+        <b-button
+          variant="outline-primary"
+          @click="createAssessment"
+          style="margin-left: 1rem"
+        >
+          Create Assessment
+          <img alt="GitHub logo" src="@/assets/img/azure_logo.png" width="25" />
+        </b-button>
+      </div>
+      <div class="pull-right">
+        <b-button
         variant="outline-primary"
-        @click="createAssessment"
-      >
-        Create Assessment
-        <img alt="GitHub logo" src="@/assets/img/azure_logo.png" width="25" />
-      </b-button>
+        @click="openNewAzureWorkItem"
+        >
+          New Azure work item
+          <img alt="GitHub logo" src="@/assets/img/azure_logo.png" width="25" />
+        </b-button>
+      </div>
     </b-col>
     <b-col sm="6">
       <b-form-group
@@ -478,6 +490,38 @@ export default {
       this.axios.get(url).then((response) => {
         this.vulnerability = response.data;
       });
+    },
+    openNewAzureWorkItem: function() {
+      let organizationName = "zoramariamarcinova";
+      let projectName = "test2";
+
+      let comment, details;
+      if (this.comment == null) {
+        comment = "";
+      } else {
+        comment = this.comment;
+      }
+
+      if (this.analysisDetails == null) {
+        details = "";
+      } else {
+        details = this.analysisDetails;
+      }
+      const fields = {
+        "[System.Title]": `${this.finding.component.name} : ${this.finding.vulnerability.vulnId}`,
+        "[System.Description]": this.finding.vulnerability.description,
+       // "[Microsoft.VSTS.Common.Severity]": this.finding.vulnerability.vulnId,
+        "[Custom.Severity]": this.vulnerability.severity,
+        "[Custom.Comment]": comment,
+        "[Custom.Details]": details,
+        "[Custom.CVSS3Vector]": this.vulnerability.cvssV3Vector,
+      };
+
+      const url = `https://dev.azure.com/${organizationName}/${projectName}/_workItems/create/Bug`;
+      const queryParams = new URLSearchParams(fields).toString();
+      const completeUrl = `${url}?${queryParams}`;
+
+      window.open(completeUrl, '_blank');
     },
     createAssessment: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_CREATE_ASSESSMENT}`;

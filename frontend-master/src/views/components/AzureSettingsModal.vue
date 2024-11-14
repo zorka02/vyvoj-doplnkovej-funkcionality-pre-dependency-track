@@ -34,7 +34,7 @@
     />
 
     <template v-slot:modal-footer="{ cancel }">
-      <b-button size="md" variant="secondar y" @click="cancel()">{{
+      <b-button size="md" variant="secondary" @click="cancel()">{{
         $t('message.close')
       }}</b-button>
       <b-button size="md" variant="primary" @click="updateAzureSettings()">{{
