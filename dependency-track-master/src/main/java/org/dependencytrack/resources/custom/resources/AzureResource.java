@@ -1,11 +1,13 @@
 package org.dependencytrack.resources.custom.resources;
 
+import alpine.server.auth.PermissionRequired;
 import alpine.server.resources.AlpineResource;
 
 import jakarta.ws.rs.*;
 
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.dependencytrack.auth.Permissions;
 import org.dependencytrack.resources.custom.dataObjects.AnalysisObject;
 import org.dependencytrack.resources.custom.common.FieldValueMapper;
 import org.dependencytrack.resources.custom.common.Severity;
@@ -30,6 +32,7 @@ public class AzureResource extends AlpineResource {
     @POST
     @Path("/createBug")
     @Consumes(MediaType.APPLICATION_JSON)
+    @PermissionRequired(Permissions.Constants.VULNERABILITY_ANALYSIS)
     public Response createAzureBug(AnalysisObject analysisObject) {
 
         String workItem = "BUG_DT";
@@ -39,7 +42,7 @@ public class AzureResource extends AlpineResource {
         List<FieldValueMapper> fmList = getFieldValueMappers(analysisObject, title, description);
 
         try{
-            String PAT = DatabaseResource.getPAT("Juraj Molčan");
+            String PAT = DatabaseResource.getPAT("admin");
             createAzureDevOpsIssue("jurajmolcan", "Test", PAT, workItem, fmList);
         } catch (ConnectionException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();

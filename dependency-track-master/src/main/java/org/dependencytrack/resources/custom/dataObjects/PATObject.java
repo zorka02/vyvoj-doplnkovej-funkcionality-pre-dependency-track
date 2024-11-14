@@ -36,8 +36,8 @@ public record PATObject(
         @NotNull @Pattern(regexp = "^[a-zA-Z0-9]{1,50}$", message = "Organization must be a valid combination of latin characters up to 50 symbols") String organization) {
 
     @JsonCreator
-    public PATObject(@JsonProperty(value = "PAT") String pat,
-                          @JsonProperty(value = "name", required = true) String username,
+    public PATObject(@JsonProperty(value = "pat") String pat,
+                          @JsonProperty(value = "username", required = true) String username,
                           @JsonProperty(value = "organization", required = true) String organization) {
         this.pat = pat;
         this.username = username;

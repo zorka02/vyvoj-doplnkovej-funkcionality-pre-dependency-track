@@ -96,12 +96,15 @@ public class DatabaseResource {
         try{
             createTable();
         }catch(SQLException e){
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
+            return Response.status(Response.Status.EXPECTATION_FAILED).entity(e.getMessage()).build();
         }
 
-        if(invalidValues(patObject)) return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("Missing or potentially dangerous payload").build();
+        if(invalidValues(patObject)) return Response.status(Response.Status.FORBIDDEN).entity("Missing or potentially dangerous payload").build();
 
-        String query = "INSERT INTO PAT(pat,username,organization) VALUES (?,?,?)";
+        String query;
+
+        if(patExists(patObject)) query = "UPDATE PAT SET PAT = ? WHERE username = ? AND organization = ?";
+        else query = "INSERT INTO PAT(pat,username,organization) VALUES (?,?,?)";
 
         int rows;
         try {
@@ -112,7 +115,7 @@ public class DatabaseResource {
             statement.setString(2, patObject.username());
             statement.setString(3, patObject.organization());
 
-            rows = statement.executeUpdate(query);
+            rows = statement.executeUpdate();
 
             con.close();
 
@@ -123,6 +126,32 @@ public class DatabaseResource {
         if(rows == 1) return Response.status(Response.Status.OK).entity("Pat saved").build();
         return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("Error while saving PAT, number of rows modified: " + rows).build();
     }
+
+    private static boolean patExists(PATObject patObject){
+
+        String query = "SELECT COUNT(*) FROM PAT WHERE username = ? AND organization = ?";
+
+        boolean exists;
+        try {
+            Connection con = getConnection();
+
+            PreparedStatement statement = con.prepareStatement(query);
+            statement.setString(1, patObject.username());
+            statement.setString(2, patObject.organization());
+
+            ResultSet rs = statement.executeQuery();
+            exists = rs.next();
+
+            con.close();
+
+        }catch (SQLException e) {
+            return false;
+        }
+
+        return exists;
+    }
+
+
 
     private static Connection getConnection() throws SQLException {
         String password = "dtrack";
@@ -144,9 +173,10 @@ public class DatabaseResource {
                 "   );";
 
         String CREATE_TABLE = "CREATE TABLE PAT("
-                + "PAT CHAR(52) PRIMARY KEY NOT NULL,"
+                + "PAT CHAR(52) NOT NULL,"
                 + "username VARCHAR(50) NOT NULL,"
-                + "organization VARCHAR(50) NOT NULL)";
+                + "organization VARCHAR(50) NOT NULL," +
+                "PRIMARY KEY (username,organization))";
 
 
         Connection con = getConnection();
@@ -165,9 +195,9 @@ public class DatabaseResource {
     }
 
     private static boolean invalidValues(PATObject patObject) {
-        if(hasUnsafeCharacters(patObject.pat())) return false;
-        else if(hasUnsafeCharacters(patObject.username())) return false;
-        else return !hasUnsafeCharacters(patObject.organization());
+        if(hasUnsafeCharacters(patObject.pat())) return true;
+        else if(hasUnsafeCharacters(patObject.username())) return true;
+        else return hasUnsafeCharacters(patObject.organization());
     }
 
     private static boolean hasUnsafeCharacters(String stringToVerify){
