@@ -79,7 +79,7 @@ export default {
     },
     resetValues: function () {
       this.organization = null;
-      this.api_key = null;
+      this.pat = null;
     },
   },
 };
