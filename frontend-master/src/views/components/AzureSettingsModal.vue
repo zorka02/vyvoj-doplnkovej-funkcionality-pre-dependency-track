@@ -24,17 +24,17 @@
       id="api-key-input"
       input-group-size="mb-3"
       type="text"
-      v-model="api_key"
+      v-model="pat"
       lazy="true"
       required="true"
       feedback="true"
       autofocus="false"
-      :label="$t('message.api_key')"
-      :feedback-text="$t('admin.required_api_key')"
+      :label="$t('message.pat')"
+      :feedback-text="$t('admin.required_pat')"
     />
 
     <template v-slot:modal-footer="{ cancel }">
-      <b-button size="md" variant="secondary" @click="cancel()">{{
+      <b-button size="md" variant="secondar y" @click="cancel()">{{
         $t('message.close')
       }}</b-button>
       <b-button size="md" variant="primary" @click="updateAzureSettings()">{{
@@ -57,7 +57,7 @@ export default {
   data: () => {
     return {
       organization: null,
-      api_key: null,
+      pat: null,
     };
   },
   methods: {
@@ -67,10 +67,10 @@ export default {
         .post(url, {
           username: this.currentUser.username,
           organization: this.organization,
-          pat: this.api_key,
+          pat: this.pat,
         })
         .then(() => {
-          this.$toastr.s(this.$t('message.api_key_updated'));
+          this.$toastr.s(this.$t('message.pat_updated'));
         })
         .catch(() => {
           this.$toastr.w(this.$t('condition.unsuccessful_action'));
