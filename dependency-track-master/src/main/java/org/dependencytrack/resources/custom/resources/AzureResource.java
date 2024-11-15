@@ -11,6 +11,7 @@ import org.dependencytrack.auth.Permissions;
 import org.dependencytrack.resources.custom.dataObjects.AnalysisObject;
 import org.dependencytrack.resources.custom.common.FieldValueMapper;
 import org.dependencytrack.resources.custom.common.Severity;
+import org.dependencytrack.resources.custom.dataObjects.Data;
 import org.dependencytrack.resources.custom.exceptions.ConnectionException;
 
 import java.sql.SQLException;
@@ -42,8 +43,8 @@ public class AzureResource extends AlpineResource {
         List<FieldValueMapper> fmList = getFieldValueMappers(analysisObject, title, description);
 
         try{
-            String PAT = DatabaseResource.getPAT("admin");
-            createAzureDevOpsIssue("jurajmolcan", "Test", PAT, workItem, fmList);
+            Data data = DatabaseResource.getDataObject("admin", analysisObject.project());
+            createAzureDevOpsIssue(data.organization(), data.project(), data.pat(), workItem, fmList);
         } catch (ConnectionException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }catch (SQLException e){
@@ -54,6 +55,7 @@ public class AzureResource extends AlpineResource {
     }
 
     private static List<FieldValueMapper> getFieldValueMappers(AnalysisObject analysisObject, String title, String description) {
+
         String comment = analysisObject.comment();
         String details = analysisObject.analysisDetails();
 
