@@ -43,7 +43,7 @@ public class AzureResource extends AlpineResource {
         List<FieldValueMapper> fmList = getFieldValueMappers(analysisObject, title, description);
 
         try{
-            Data data = DatabaseResource.getDataObject("admin", analysisObject.project());
+            Data data = DatabaseResource.getDataObject(analysisObject.username(), analysisObject.project());
             createAzureDevOpsIssue(data.organization(), data.project(), data.pat(), workItem, fmList);
         } catch (ConnectionException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
