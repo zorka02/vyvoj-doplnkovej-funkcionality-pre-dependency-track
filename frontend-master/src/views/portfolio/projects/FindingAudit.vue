@@ -1,7 +1,7 @@
 <template>
   <b-row class="expanded-row">
     <b-col sm="6">
-<!--      <h1>{{vulnerability}}</h1>-->
+      <!--      <h1>{{vulnerability}}</h1>-->
       <div
         v-if="
           finding.vulnerability.aliases &&
@@ -124,10 +124,7 @@
         </b-button>
       </div>
       <div class="pull-right">
-        <b-button
-        variant="outline-primary"
-        @click="openNewAzureWorkItem"
-        >
+        <b-button variant="outline-primary" @click="openNewAzureWorkItem">
           New Azure work item
           <img alt="GitHub logo" src="@/assets/img/azure_logo.png" width="25" />
         </b-button>
@@ -273,6 +270,7 @@
 import common from '@/shared/common';
 import BootstrapToggle from 'vue-bootstrap-toggle';
 import permissionsMixin from '@/mixins/permissionsMixin';
+import globalVarsMixin from '@/mixins/globalVarsMixin';
 import { getToken } from '@/shared/permissions';
 
 export default {
@@ -366,7 +364,7 @@ export default {
       this.getVulnerabilityObject();
     },
   },
-  mixins: [permissionsMixin],
+  mixins: [permissionsMixin, globalVarsMixin],
   methods: {
     resolveVulnAliases: function (aliases, vulnSource) {
       return common.resolveVulnAliases(
@@ -491,30 +489,30 @@ export default {
         this.vulnerability = response.data;
       });
     },
-    openNewAzureWorkItem: function() {
-      let organizationName = "zoramariamarcinova";
-      let projectName = "test2";
+    openNewAzureWorkItem: function () {
+      let organizationName = 'zoramariamarcinova';
+      let projectName = 'test2';
 
       let comment, details;
       if (this.comment == null) {
-        comment = "";
+        comment = '';
       } else {
         comment = this.comment;
       }
 
       if (this.analysisDetails == null) {
-        details = "";
+        details = '';
       } else {
         details = this.analysisDetails;
       }
       const fields = {
-        "[System.Title]": `${this.finding.component.name} : ${this.finding.vulnerability.vulnId}`,
-        "[System.Description]": this.finding.vulnerability.description,
-       // "[Microsoft.VSTS.Common.Severity]": this.finding.vulnerability.vulnId,
-        "[Custom.Severity]": this.vulnerability.severity,
-        "[Custom.Comment]": comment,
-        "[Custom.Details]": details,
-        "[Custom.CVSS3Vector]": this.vulnerability.cvssV3Vector,
+        '[System.Title]': `${this.finding.component.name} : ${this.finding.vulnerability.vulnId}`,
+        '[System.Description]': this.finding.vulnerability.description,
+        // "[Microsoft.VSTS.Common.Severity]": this.finding.vulnerability.vulnId,
+        '[Custom.Severity]': this.vulnerability.severity,
+        '[Custom.Comment]': comment,
+        '[Custom.Details]': details,
+        '[Custom.CVSS3Vector]': this.vulnerability.cvssV3Vector,
       };
 
       const url = `https://dev.azure.com/${organizationName}/${projectName}/_workItems/create/Bug`;
@@ -534,6 +532,7 @@ export default {
           {
             project: this.projectUuid,
             component: this.finding.component.name,
+            username: this.currentUser.username,
             vulnerability: this.finding.vulnerability.vulnId,
             analysisDetails: this.analysisDetails,
             comment: this.comment,
