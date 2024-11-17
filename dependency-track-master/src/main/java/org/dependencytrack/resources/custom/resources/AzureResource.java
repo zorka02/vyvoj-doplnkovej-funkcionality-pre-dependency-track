@@ -19,7 +19,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-import static org.dependencytrack.resources.custom.core.AzureDevopsIssueCreator.createAzureDevOpsIssue;
+import static org.dependencytrack.resources.custom.core.AzureDevOpsWorkItemsService.createAzureDevOpsIssue;
+import static org.dependencytrack.resources.custom.core.AzureDevOpsWorkItemsService.updateAzureDevOpsIssue;
 
 
 /**
@@ -45,6 +46,28 @@ public class AzureResource extends AlpineResource {
         try{
             Data data = DatabaseResource.getDataObject(analysisObject.username(), analysisObject.project());
             createAzureDevOpsIssue(data.organization(), data.project(), data.pat(), workItem, fmList);
+        } catch (ConnectionException e) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
+        }catch (SQLException e){
+            return Response.status(Response.Status.EXPECTATION_FAILED).entity(e.getMessage()).build();
+        }
+
+        return Response.status(Response.Status.OK).entity("Bug created successfully").build();
+    }
+
+    @POST
+    @Path("/updateBug")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @PermissionRequired(Permissions.Constants.VULNERABILITY_ANALYSIS)
+    public Response updateAzureBug(AnalysisObject analysisObject) {
+        String title = "Issue for vulnerability: '" + analysisObject.vulnerability() + "'";
+        String description = "This issue refers to component '" + analysisObject.component() + "' for project " + analysisObject.project() + "'";
+
+        List<FieldValueMapper> fmList = getFieldValueMappers(analysisObject, title, description);
+
+        try{
+            Data data = DatabaseResource.getDataObject(analysisObject.username(), analysisObject.project());
+            updateAzureDevOpsIssue(data.organization(), data.project(), data.pat(), analysisObject.workItemID(), fmList);
         } catch (ConnectionException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }catch (SQLException e){
