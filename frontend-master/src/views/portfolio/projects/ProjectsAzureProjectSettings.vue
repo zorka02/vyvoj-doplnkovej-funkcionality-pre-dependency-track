@@ -65,8 +65,7 @@ export default {
       $('[data-toggle="tooltip"]').tooltip();
     },
     setAzureProjectSettings: function () {
-      url = `${this.$api.BASE_URL}/${this.$api.URL_SAVE_AZURE_PROJECT}`;
-
+      let url = `${this.$api.BASE_URL}/${this.$api.URL_SAVE_AZURE_PROJECT}`;
       this.axios
         .post(url, {
           UUID: this.uuid,
