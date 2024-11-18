@@ -114,7 +114,7 @@ public class DatabaseResource {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
 
-        return Response.status(Response.Status.OK).entity("Access token saved").build();
+        return Response.status(Response.Status.OK).entity("Project info saved").build();
     }
 
 
