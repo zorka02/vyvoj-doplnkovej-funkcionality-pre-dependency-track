@@ -4,6 +4,7 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.core.Response;
 import org.dependencytrack.resources.custom.dataObjects.ProjectData;
+import org.dependencytrack.resources.custom.dataObjects.ProjectAccessData;
 import org.dependencytrack.resources.custom.dataObjects.AccessTokenObject;
 import org.dependencytrack.resources.custom.dataObjects.ProjectOrganizationPair;
 
@@ -33,7 +34,7 @@ public class DatabaseResource {
     // Yes -> Updates the PAT value with value passed in object
     // No  -> Inserts new entry into table with specified values
     // Returns:
-    //        - OK - if access token was saved
+    //        - OK - if access token was saved or updated
     //        - INTERNAL_SERVER_ERROR - otherwise
 
     @POST
@@ -72,16 +73,62 @@ public class DatabaseResource {
         return Response.status(Response.Status.OK).entity("Access token saved").build();
     }
 
+    // Takes in object which contains UUID, Azure alias and organization
+    // Checks if table already contains specified UUID. If:
+    // Yes -> Updates the alias and organization values with values passed in object
+    // No  -> Inserts new entry into table with specified values
+    // Returns:
+    //        - OK - if values were saved or updated
+    //        - INTERNAL_SERVER_ERROR - otherwise
+
+    @POST
+    @Path("/saveAzureProjectInfo")
+    public Response saveProjectInfo(ProjectData projectData) {
+
+        try{
+            createAllTables();
+        }catch(SQLException e){
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
+        }
+
+        if(invalidProjectValues(projectData)) return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("Missing or potentially dangerous payload").build();
+
+        String query;
+
+        if(organizationPairExists(projectData)) query = "UPDATE projects SET alias = ?, organization = ? WHERE UUID = ?";
+        else query = "INSERT INTO projects(alias, organization, UUID) VALUES (?,?,?)";
+
+        try {
+            Connection con = getConnection();
+
+            PreparedStatement statement = con.prepareStatement(query);
+            statement.setString(1, projectData.UUID());
+            statement.setString(2, projectData.azureAlias());
+            statement.setString(3, projectData.organization());
+
+            statement.executeUpdate();
+
+            con.close();
+
+        }catch (SQLException e) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
+        }
+
+        return Response.status(Response.Status.OK).entity("Access token saved").build();
+    }
 
 
-    // #----------------------------#
-    // | Section for select queries |
-    // #----------------------------#
+
+    // #---------------------------------------#
+    // | Section to check for existing records |
+    // #---------------------------------------#
 
     // Takes in object with PAT, username and organization
     // Checks if the combination of username and organization
-    // has already assigned PAT
-    // Returns: true if PAT was already assigned otherwise false.
+    // has already assigned PAT.
+    // Returns:
+    //         - true if entry exists,
+    //         - false otherwise.
 
     private static boolean accessTokenExists(AccessTokenObject accessTokenObject){
 
@@ -107,24 +154,55 @@ public class DatabaseResource {
         return exists;
     }
 
+    // Takes in object with UUID, Azure alias and organization
+    // Checks if the UUID has already assigned organization
+    // and Azure Devops alias.
+    // Returns:
+    //         - true if entry exists,
+    //         - false otherwise.
+
+    private static boolean organizationPairExists(ProjectData projectData){
+
+        String query = "SELECT COUNT(*) FROM projects WHERE UUID = ?";
+
+        boolean exists;
+        try {
+            Connection con = getConnection();
+
+            PreparedStatement statement = con.prepareStatement(query);
+            statement.setString(1, projectData.UUID());
+
+
+            ResultSet rs = statement.executeQuery();
+            exists = rs.next();
+
+            con.close();
+
+        }catch (SQLException e) {
+            return false;
+        }
+
+        return exists;
+    }
+
+
+
+    // #----------------------------#
+    // | Section for select queries |
+    // #----------------------------#
+
     // Takes in username and project UUID
     // Finds PAT, organization and project name needed
-    // to create or update Azure devops work item
-    // Returns: project data object containing
-    //          PAT, organization and project name
+    // to create or update Azure devops work item.
+    // Returns: project data object containing,
+    //          PAT, organization and project name.
 
-    static ProjectData getProjectData(String username, String projectUUID) throws SQLException {
+    static ProjectAccessData getProjectData(String username, String projectUUID) throws SQLException {
 
         ProjectOrganizationPair projectInfo = getProjectInfo(projectUUID);
 
-        return new ProjectData(getAccessToken(username, projectInfo.organization()),projectInfo.project(),projectInfo.organization());
+        return new ProjectAccessData(getAccessToken(username, projectInfo.organization()),projectInfo.project(),projectInfo.organization());
     }
-
-    // Takes in project UUID for specific project.
-    // Return object which contains organization
-    // and alias for project or NULL if no record
-    // with specified UUID exists
-    // Returns: Project and organization pair
 
     // Takes in username and organization that is associated
     // with a PAT. Checks if the combination of username and
@@ -313,6 +391,12 @@ public class DatabaseResource {
     // Returns: true if any part of input object contains invalid or
     // unsafe values otherwise false.
 
+    private static boolean invalidProjectValues(ProjectData projectData){
+        if(hasUnsafeCharacters(projectData.UUID())) return true;
+        else if(hasUnsafeCharacters(projectData.azureAlias())) return true;
+        else return hasUnsafeCharacters(projectData.organization());
+    }
+
     private static boolean invalidValues(AccessTokenObject accessTokenObject) {
         if(hasUnsafeCharacters(accessTokenObject.pat())) return true;
         else if(hasUnsafeCharacters(accessTokenObject.username())) return true;
@@ -322,7 +406,7 @@ public class DatabaseResource {
     private static boolean hasUnsafeCharacters(String stringToVerify){
         if(stringToVerify == null || stringToVerify.isEmpty()) return false;
 
-        String regex = "[,<>;/'-]";
+        String regex = "[,<>;/']";
         return Pattern.compile(regex).matcher(stringToVerify).find();
     }
 

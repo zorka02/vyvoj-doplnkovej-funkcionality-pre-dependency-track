@@ -5,14 +5,14 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
 public record ProjectData(
-        @NotNull @Pattern(regexp = "^[a-zA-Z0-9]{52}$", message = "Personal access token must be a valid 52 character string") String pat,
-        @NotNull @Pattern(regexp = "^[a-zA-Z0-9čČďĎéÉíÍľĽňŇóÓôÔŕŔšŠťŤžŽúÚýÝäÄöÖüÜ]{1,50}$", message = "Project name must be a valid combination of latin and slovak characters up to 50 symbols") String project,
+        @NotNull @Pattern(regexp = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", message = "The project must be a valid 36 character UUID") String UUID,
+        @NotNull @Pattern(regexp = "^[a-zA-Z0-9čČďĎéÉíÍľĽňŇóÓôÔŕŔšŠťŤžŽúÚýÝäÄöÖüÜ]{1,50}$", message = "Project name must be a valid combination of latin and slovak characters up to 50 symbols") String azureAlias,
         @NotNull @Pattern(regexp = "^[a-zA-Z0-9]{1,50}$", message = "Organization must be a valid combination of latin characters up to 50 symbols") String organization) {
 
     @JsonCreator
-    public ProjectData(String pat, String project, String organization) {
-        this.pat = pat;
-        this.project = project;
+    public ProjectData(String UUID, String azureAlias, String organization) {
+        this.UUID = UUID;
+        this.azureAlias = azureAlias;
         this.organization = organization;
     }
 
