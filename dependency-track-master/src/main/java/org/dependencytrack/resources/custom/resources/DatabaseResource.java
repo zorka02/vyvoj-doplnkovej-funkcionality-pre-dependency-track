@@ -8,7 +8,6 @@ import org.dependencytrack.resources.custom.dataObjects.ProjectAccessData;
 import org.dependencytrack.resources.custom.dataObjects.AccessTokenObject;
 import org.dependencytrack.resources.custom.dataObjects.ProjectOrganizationPair;
 
-
 import java.sql.*;
 import java.util.regex.Pattern;
 
