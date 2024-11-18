@@ -355,6 +355,7 @@
           v-on:showSuppressedViolations="showSuppressedViolations = $event"
         />
       </b-tab>
+
     </b-tabs>
     <project-details-modal
       :project="cloneDeep(project)"
