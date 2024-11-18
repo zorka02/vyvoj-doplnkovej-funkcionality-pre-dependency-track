@@ -72,8 +72,16 @@ export default {
         .then(() => {
           this.$toastr.s(this.$t('message.pat_updated'));
         })
-        .catch(() => {
-          this.$toastr.w(this.$t('condition.unsuccessful_action'));
+        .catch((error) => {
+          if (error.response && error.response.data) {
+            const errorMessage = error.response.data;
+
+            this.$toastr.w(
+              errorMessage || this.$t('condition.unsuccessful_action'),
+            );
+          } else {
+            this.$toastr.w(this.$t('condition.unsuccessful_action'));
+          }
         });
       this.$root.$emit('bv::hide::modal', 'azureSettingsModal');
     },

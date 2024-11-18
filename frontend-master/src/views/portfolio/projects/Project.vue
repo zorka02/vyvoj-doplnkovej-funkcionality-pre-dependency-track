@@ -355,7 +355,16 @@
           v-on:showSuppressedViolations="showSuppressedViolations = $event"
         />
       </b-tab>
-
+<!--      new tab here-->
+      <b-tab ref="azureprojectsettings" @click="routeTo('azureProjectSettings')">
+        <template v-slot:title
+        ><i class="fa fa-duotone fa-solid fa-gear"></i> {{ $t('message.azure_project_settings') }}
+          </template
+        >
+      <projects-azure-project-settings
+        :uuid="this.uuid"
+      />
+      </b-tab>
     </b-tabs>
     <project-details-modal
       :project="cloneDeep(project)"
@@ -375,6 +384,7 @@ import { getStyle } from '@coreui/coreui/dist/js/coreui-utilities';
 import VueEasyPieChart from 'vue-easy-pie-chart';
 import ProjectComponents from './ProjectComponents';
 import ProjectDependencyGraph from './ProjectDependencyGraph';
+import ProjectsAzureProjectSettings from './ProjectsAzureProjectSettings';
 import ProjectServices from './ProjectServices';
 import PortfolioWidgetRow from '../../dashboard/PortfolioWidgetRow';
 import ProjectDashboard from './ProjectDashboard';
@@ -401,6 +411,7 @@ export default {
     ProjectDetailsModal,
     ProjectComponents,
     ProjectDependencyGraph,
+    ProjectsAzureProjectSettings,
     ProjectServices,
     SeverityBarChart,
     ProjectDashboard,
