@@ -102,9 +102,9 @@ public class DatabaseResource {
             Connection con = getConnection();
 
             PreparedStatement statement = con.prepareStatement(query);
-            statement.setString(1, projectData.UUID());
-            statement.setString(2, projectData.azureAlias());
-            statement.setString(3, projectData.organization());
+            statement.setString(1, projectData.azureAlias());
+            statement.setString(2, projectData.organization());
+            statement.setString(3, projectData.UUID());
 
             statement.executeUpdate();
 
