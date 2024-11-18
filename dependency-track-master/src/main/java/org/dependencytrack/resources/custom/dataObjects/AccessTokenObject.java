@@ -30,15 +30,15 @@ import jakarta.validation.constraints.Pattern;
  *
  * @author Juraj Molčan
  */
-public record PATObject(
+public record AccessTokenObject(
         @NotNull @Pattern(regexp = "^[a-zA-Z0-9]{52}$", message = "Personal access token must be a valid 52 character string") String pat,
         @NotNull @Pattern(regexp = "^[a-zA-Z0-9čČďĎéÉíÍľĽňŇóÓôÔŕŔšŠťŤžŽúÚýÝäÄöÖüÜ]{1,50}$", message = "Name must be a valid combination of latin and slovak characters up to 50 symbols") String username,
         @NotNull @Pattern(regexp = "^[a-zA-Z0-9]{1,50}$", message = "Organization must be a valid combination of latin characters up to 50 symbols") String organization) {
 
     @JsonCreator
-    public PATObject(@JsonProperty(value = "pat") String pat,
-                          @JsonProperty(value = "username", required = true) String username,
-                          @JsonProperty(value = "organization", required = true) String organization) {
+    public AccessTokenObject(@JsonProperty(value = "pat") String pat,
+                             @JsonProperty(value = "username", required = true) String username,
+                             @JsonProperty(value = "organization", required = true) String organization) {
         this.pat = pat;
         this.username = username;
         this.organization = organization;

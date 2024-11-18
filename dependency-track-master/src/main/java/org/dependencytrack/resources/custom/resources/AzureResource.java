@@ -9,9 +9,9 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.dependencytrack.auth.Permissions;
 import org.dependencytrack.resources.custom.dataObjects.AnalysisObject;
-import org.dependencytrack.resources.custom.common.FieldValueMapper;
+import org.dependencytrack.resources.custom.common.FieldValuePair;
 import org.dependencytrack.resources.custom.common.Severity;
-import org.dependencytrack.resources.custom.dataObjects.Data;
+import org.dependencytrack.resources.custom.dataObjects.ProjectData;
 import org.dependencytrack.resources.custom.exceptions.ConnectionException;
 
 import java.sql.SQLException;
@@ -41,11 +41,11 @@ public class AzureResource extends AlpineResource {
         String title = "Issue for vulnerability: '" + analysisObject.vulnerability() + "'";
         String description = "This issue refers to component '" + analysisObject.component() + "' for project " + analysisObject.project() + "'";
 
-        List<FieldValueMapper> fmList = getFieldValueMappers(analysisObject, title, description);
+        List<FieldValuePair> fvList = getFieldValuePairs(analysisObject, title, description);
 
         try{
-            Data data = DatabaseResource.getDataObject(analysisObject.username(), analysisObject.project());
-            createAzureDevOpsIssue(data.organization(), data.project(), data.pat(), workItem, fmList);
+            ProjectData data = DatabaseResource.getProjectData(analysisObject.username(), analysisObject.project());
+            createAzureDevOpsIssue(data.organization(), data.project(), data.pat(), workItem, fvList);
         } catch (ConnectionException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }catch (SQLException e){
@@ -63,10 +63,10 @@ public class AzureResource extends AlpineResource {
         String title = "Issue for vulnerability: '" + analysisObject.vulnerability() + "'";
         String description = "This issue refers to component '" + analysisObject.component() + "' for project " + analysisObject.project() + "'";
 
-        List<FieldValueMapper> fmList = getFieldValueMappers(analysisObject, title, description);
+        List<FieldValuePair> fmList = getFieldValuePairs(analysisObject, title, description);
 
         try{
-            Data data = DatabaseResource.getDataObject(analysisObject.username(), analysisObject.project());
+            ProjectData data = DatabaseResource.getProjectData(analysisObject.username(), analysisObject.project());
             updateAzureDevOpsIssue(data.organization(), data.project(), data.pat(), analysisObject.workItemID(), fmList);
         } catch (ConnectionException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
@@ -74,24 +74,24 @@ public class AzureResource extends AlpineResource {
             return Response.status(Response.Status.EXPECTATION_FAILED).entity(e.getMessage()).build();
         }
 
-        return Response.status(Response.Status.OK).entity("Bug created successfully").build();
+        return Response.status(Response.Status.OK).entity("Bug updated successfully").build();
     }
 
-    private static List<FieldValueMapper> getFieldValueMappers(AnalysisObject analysisObject, String title, String description) {
+    private static List<FieldValuePair> getFieldValuePairs(AnalysisObject analysisObject, String title, String description) {
 
         String comment = analysisObject.comment();
         String details = analysisObject.analysisDetails();
 
-        List<FieldValueMapper> fmList = new ArrayList<>();
-        fmList.add(new FieldValueMapper("System.Title", title));
-        fmList.add(new FieldValueMapper("System.Description", description));
-        fmList.add(new FieldValueMapper("Microsoft.VSTS.Common.Severity", Severity.getSeverityStringByInt(1)));
-        fmList.add(new FieldValueMapper("Custom.SeverityDT", analysisObject.severity()));
-        fmList.add(new FieldValueMapper("Custom.CommentDT", comment));
-        fmList.add(new FieldValueMapper("Custom.DetailsDT", details));
-        fmList.add(new FieldValueMapper("Custom.CVSSVECTOR", analysisObject.cvssV3Vector()));
+        List<FieldValuePair> fieldValuePairList = new ArrayList<>();
+        fieldValuePairList.add(new FieldValuePair("System.Title", title));
+        fieldValuePairList.add(new FieldValuePair("System.Description", description));
+        fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.Common.Severity", Severity.getSeverityStringByInt(1)));
+        fieldValuePairList.add(new FieldValuePair("Custom.SeverityDT", analysisObject.severity()));
+        fieldValuePairList.add(new FieldValuePair("Custom.CommentDT", comment));
+        fieldValuePairList.add(new FieldValuePair("Custom.DetailsDT", details));
+        fieldValuePairList.add(new FieldValuePair("Custom.CVSSVECTOR", analysisObject.cvssV3Vector()));
 
-        return fmList;
+        return fieldValuePairList;
     }
 
 }

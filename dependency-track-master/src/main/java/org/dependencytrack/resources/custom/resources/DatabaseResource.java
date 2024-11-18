@@ -1,12 +1,10 @@
 package org.dependencytrack.resources.custom.resources;
 
-import alpine.server.auth.AuthenticationNotRequired;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
-import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Response;
-import org.dependencytrack.resources.custom.dataObjects.Data;
-import org.dependencytrack.resources.custom.dataObjects.PATObject;
+import org.dependencytrack.resources.custom.dataObjects.ProjectData;
+import org.dependencytrack.resources.custom.dataObjects.AccessTokenObject;
 import org.dependencytrack.resources.custom.dataObjects.ProjectOrganizationPair;
 
 
@@ -23,101 +21,47 @@ public class DatabaseResource {
 
     //TODO: Before full release update the No authentication needed
 
-    private static boolean tableExists = false;
+    private static boolean tablesExists = false;
 
-    public static String getPAT(String username) throws SQLException {
-        try{
-            createAllTables();
-        }catch(SQLException e){ return "";}
+    // #----------------------------#
+    // | Section for insert queries |
+    // #----------------------------#
 
-        if(hasUnsafeCharacters(username)) return "";
-
-        String query = "SELECT PAT FROM PAT WHERE username = ? LIMIT 1";
-
-        Connection con = getConnection();
-        PreparedStatement statement = con.prepareStatement(query);
-
-        statement.setString(1, username);
-
-        ResultSet rs = statement.executeQuery();
-
-        rs.next();
-
-        String pat = rs.getString("PAT");
-
-        rs.close();
-        con.close();
-
-        return pat;
-    }
-
-    // TODO: Remove before full release, intended for testing only
-    @POST
-    @Path("/getPAT/{username}")
-    @AuthenticationNotRequired
-    public static Response getPatTest(@PathParam("username") String username){
-
-        try{
-            createAllTables();
-        }catch(SQLException e){
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
-        }
-
-        if(hasUnsafeCharacters(username)) return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("Missing or potentially dangerous payload").build();
-
-        String query = "SELECT PAT FROM PAT WHERE username = ? LIMIT 1";
-
-        String pat;
-        try {
-            Connection con = getConnection();
-            PreparedStatement statement = con.prepareStatement(query);
-
-            statement.setString(1, username);
-
-            ResultSet rs = statement.executeQuery();
-
-            rs.next();
-
-            pat = rs.getString("PAT");
-
-            rs.close();
-            con.close();
-
-        }catch (SQLException e) {
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
-        }
-
-        return Response.status(Response.Status.OK).entity(pat).build();
-    }
+    // Takes in object which contains PAT, username and organization
+    // Checks if table already contains a combination of username
+    // and organization, if:
+    // Yes -> Updates the PAT value with value passed in object
+    // No  -> Inserts new entry into table with specified values
+    // Returns:
+    //        - OK - if access token was saved
+    //        - INTERNAL_SERVER_ERROR - otherwise
 
     @POST
     @Path("/savePAT")
-    @AuthenticationNotRequired
-    public Response savePAT(PATObject patObject) {
+    public Response saveAccessToken(AccessTokenObject accessTokenObject) {
 
         try{
             createAllTables();
         }catch(SQLException e){
-            return Response.status(Response.Status.EXPECTATION_FAILED).entity(e.getMessage()).build();
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
 
-        if(invalidValues(patObject)) return Response.status(Response.Status.FORBIDDEN).entity("Missing or potentially dangerous payload").build();
+        if(invalidValues(accessTokenObject)) return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("Missing or potentially dangerous payload").build();
 
         String query;
 
-        if(patExists(patObject)) query = "UPDATE PAT SET PAT = ? WHERE username = ? AND organization = ?";
+        if(accessTokenExists(accessTokenObject)) query = "UPDATE PAT SET PAT = ? WHERE username = ? AND organization = ?";
         else query = "INSERT INTO PAT(pat,username,organization) VALUES (?,?,?)";
 
-        int rows;
         try {
             Connection con = getConnection();
 
             PreparedStatement statement = con.prepareStatement(query);
-            statement.setString(1, patObject.pat());
-            statement.setString(2, patObject.username());
-            statement.setString(3, patObject.organization());
+            statement.setString(1, accessTokenObject.pat());
+            statement.setString(2, accessTokenObject.username());
+            statement.setString(3, accessTokenObject.organization());
 
-            rows = statement.executeUpdate();
+            statement.executeUpdate();
 
             con.close();
 
@@ -125,11 +69,21 @@ public class DatabaseResource {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
 
-        if(rows == 1) return Response.status(Response.Status.OK).entity("Pat saved").build();
-        return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("Error while saving PAT, number of rows modified: " + rows).build();
+        return Response.status(Response.Status.OK).entity("Access token saved").build();
     }
 
-    private static boolean patExists(PATObject patObject){
+
+
+    // #----------------------------#
+    // | Section for select queries |
+    // #----------------------------#
+
+    // Takes in object with PAT, username and organization
+    // Checks if the combination of username and organization
+    // has already assigned PAT
+    // Returns: true if PAT was already assigned otherwise false.
+
+    private static boolean accessTokenExists(AccessTokenObject accessTokenObject){
 
         String query = "SELECT COUNT(*) FROM PAT WHERE username = ? AND organization = ?";
 
@@ -138,8 +92,8 @@ public class DatabaseResource {
             Connection con = getConnection();
 
             PreparedStatement statement = con.prepareStatement(query);
-            statement.setString(1, patObject.username());
-            statement.setString(2, patObject.organization());
+            statement.setString(1, accessTokenObject.username());
+            statement.setString(2, accessTokenObject.organization());
 
             ResultSet rs = statement.executeQuery();
             exists = rs.next();
@@ -153,17 +107,70 @@ public class DatabaseResource {
         return exists;
     }
 
-    static Data getDataObject(String username, String projectUUID) throws SQLException {
+    // Takes in username and project UUID
+    // Finds PAT, organization and project name needed
+    // to create or update Azure devops work item
+    // Returns: project data object containing
+    //          PAT, organization and project name
+
+    static ProjectData getProjectData(String username, String projectUUID) throws SQLException {
 
         ProjectOrganizationPair projectInfo = getProjectInfo(projectUUID);
 
-        return new Data(getPAT(username),projectInfo.project(),projectInfo.organization());
+        return new ProjectData(getAccessToken(username, projectInfo.organization()),projectInfo.project(),projectInfo.organization());
     }
 
+    // Takes in project UUID for specific project.
+    // Return object which contains organization
+    // and alias for project or NULL if no record
+    // with specified UUID exists
+    // Returns: Project and organization pair
+
+    // Takes in username and organization that is associated
+    // with a PAT. Checks if the combination of username and
+    // organization has already assigned PAT.
+    // Returns:
+    //         - NULL if no PAT exists for specified combination
+    //         - Personal access token otherwise
+
+    public static String getAccessToken(String username, String organization) throws SQLException {
+        try{
+            createAllTables();
+        }catch(SQLException e){ return null;}
+
+        if(hasUnsafeCharacters(username)) return null;
+
+        String query = "SELECT PAT FROM PAT WHERE username = ? AND organization = ? LIMIT 1";
+
+        Connection con = getConnection();
+        PreparedStatement statement = con.prepareStatement(query);
+
+        statement.setString(1, username);
+        statement.setString(2, organization);
+
+        ResultSet rs = statement.executeQuery();
+
+        rs.next();
+
+        String pat = rs.getString("PAT");
+
+        rs.close();
+        con.close();
+
+        return pat;
+    }
+
+    // Takes in project UUID
+    // Executes query that find organization and
+    // project name in Azure devops that belongs
+    // to specified UUID.
+    // Returns:
+    //         - ProjectOrganizationPair object if match was found
+    //         - Empty ProjectOrganizationPair of no match was found
 
     private static ProjectOrganizationPair getProjectInfo(String projectUUID){
 
-        String query = "SELECT organization, alias FROM projects WHERE uuid = ? LIMIT 1";
+        String query = "SELECT organization, alias FROM projects WHERE UUID = ? LIMIT 1";
 
         String organization;
         String projectName;
@@ -187,10 +194,17 @@ public class DatabaseResource {
             return new ProjectOrganizationPair("","");
         }
 
-
         return new ProjectOrganizationPair(organization,projectName);
     }
 
+
+
+    // #----------------------------#
+    // | Section for database setup |
+    // #----------------------------#
+
+    // Returns connection to the database used for storing
+    // information needed for storing PAT and project info.
 
     private static Connection getConnection() throws SQLException {
         String password = "dtrack";
@@ -200,53 +214,20 @@ public class DatabaseResource {
         return DriverManager.getConnection(url, username, password);
     }
 
-    private static void createAllTables() throws SQLException {
-        if(tableExists) return;
+    // Creates tables needed for storing and retrieving
+    // PAT and project information
 
-        createPATTable();
+    private static void createAllTables() throws SQLException {
+        if(tablesExists) return;
+
+        createAccessTokenTable();
         createProjectInfoTable();
 
-        tableExists = true;
+        tablesExists = true;
     }
 
-    private static void createPATTable() throws SQLException {
-
-        if(tableExists) return;
-
-        String TABLE_EXISTS = "SELECT EXISTS (" +
-                "   SELECT FROM information_schema.tables " +
-                "   WHERE  table_schema = 'public'" +
-                "   AND    table_name   = 'pat'" +
-                "   );";
-
-        String CREATE_TABLE = "CREATE TABLE PAT("
-                + "PAT CHAR(52) NOT NULL,"
-                + "username VARCHAR(50) NOT NULL,"
-                + "organization VARCHAR(50) NOT NULL," +
-                "PRIMARY KEY (username,organization));";
-
-        createIfNotExists(TABLE_EXISTS, CREATE_TABLE);
-    }
-
-
-    private static void createProjectInfoTable() throws SQLException {
-
-        if(tableExists) return;
-
-        String TABLE_EXISTS = "SELECT EXISTS (" +
-                "   SELECT FROM information_schema.tables " +
-                "   WHERE  table_schema = 'public'" +
-                "   AND    table_name   = 'projects'" +
-                "   );";
-
-        String CREATE_TABLE = "CREATE TABLE PROJECTS("
-                + "UUID CHAR(52) NOT NULL PRIMARY KEY,"
-                + "alias VARCHAR(50) NOT NULL,"
-                + "organization VARCHAR(50) NOT NULL);";
-
-
-        createIfNotExists(TABLE_EXISTS, CREATE_TABLE);
-    }
+    // Checks if specific table exists, if not
+    // executes query that creates that table
 
     private static void createIfNotExists(String TABLE_EXISTS, String CREATE_TABLE) throws SQLException {
         Connection con = getConnection();
@@ -263,10 +244,79 @@ public class DatabaseResource {
         con.close();
     }
 
-    private static boolean invalidValues(PATObject patObject) {
-        if(hasUnsafeCharacters(patObject.pat())) return true;
-        else if(hasUnsafeCharacters(patObject.username())) return true;
-        else return hasUnsafeCharacters(patObject.organization());
+    // Contains 2 queries:
+    // 1. Query for Checking if access token table exists
+    // 2. Query for creating access token table
+    // -------------------------------------------------
+    // Table name: PAT
+    // Column 1: PAT          | CHAR(52)
+    // Column 2: username     | VARCHAR(50)
+    // Column 3: organization | VARCHAR(50)
+    // PRIMARY KEY (username,organization)
+    
+    private static void createAccessTokenTable() throws SQLException {
+
+        if(tablesExists) return;
+
+        String TABLE_EXISTS = "SELECT EXISTS (" +
+                "   SELECT FROM information_schema.tables " +
+                "   WHERE  table_schema = 'public'" +
+                "   AND    table_name   = 'pat'" +
+                "   );";
+
+        String CREATE_TABLE = "CREATE TABLE PAT("
+                + "PAT CHAR(52) NOT NULL,"
+                + "username VARCHAR(50) NOT NULL,"
+                + "organization VARCHAR(50) NOT NULL," +
+                "PRIMARY KEY (username,organization));";
+
+        createIfNotExists(TABLE_EXISTS, CREATE_TABLE);
+    }
+
+    // Contains 2 queries:
+    // 1. Query for Checking if project info table exists
+    // 2. Query for creating project info table
+    // -------------------------------------------------
+    // Table name: projects
+    // Column 1: UUID         | CHAR(52)
+    // Column 2: alias        | VARCHAR(50)
+    // Column 3: organization | VARCHAR(50)
+    // PRIMARY KEY (UUID)
+
+    private static void createProjectInfoTable() throws SQLException {
+
+        if(tablesExists) return;
+
+        String TABLE_EXISTS = "SELECT EXISTS (" +
+                "   SELECT FROM information_schema.tables " +
+                "   WHERE  table_schema = 'public'" +
+                "   AND    table_name   = 'projects'" +
+                "   );";
+
+        String CREATE_TABLE = "CREATE TABLE PROJECTS("
+                + "UUID CHAR(52) NOT NULL PRIMARY KEY,"
+                + "alias VARCHAR(50) NOT NULL,"
+                + "organization VARCHAR(50) NOT NULL);";
+
+
+        createIfNotExists(TABLE_EXISTS, CREATE_TABLE);
+    }
+
+
+
+    // #------------------------#
+    // | Section for validation |
+    // #------------------------#
+    
+    // Checks whether the access token values carry any unsafe characters
+    // that could lead to unexpected behavior or could allow SQL injection.
+    // Returns: true if any part of input object contains invalid or
+    // unsafe values otherwise false.
+
+    private static boolean invalidValues(AccessTokenObject accessTokenObject) {
+        if(hasUnsafeCharacters(accessTokenObject.pat())) return true;
+        else if(hasUnsafeCharacters(accessTokenObject.username())) return true;
+        else return hasUnsafeCharacters(accessTokenObject.organization());
     }
 
     private static boolean hasUnsafeCharacters(String stringToVerify){

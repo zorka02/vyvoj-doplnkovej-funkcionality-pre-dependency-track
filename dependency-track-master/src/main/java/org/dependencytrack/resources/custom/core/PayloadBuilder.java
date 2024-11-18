@@ -1,18 +1,18 @@
 package org.dependencytrack.resources.custom.core;
 
 
-import org.dependencytrack.resources.custom.common.FieldValueMapper;
+import org.dependencytrack.resources.custom.common.FieldValuePair;
 
 import java.util.List;
 
 public class PayloadBuilder {
 
-    static String buildPayload(List<FieldValueMapper> fieldValueMapperList) {
+    static String buildPayload(List<FieldValuePair> fieldValuePairList) {
         StringBuilder payload = new StringBuilder("[\n");
 
-        for (FieldValueMapper fieldValueMapper : fieldValueMapperList) {
-            String field = fieldValueMapper.fieldName();
-            String value = fieldValueMapper.fieldValue();
+        for (FieldValuePair fieldValuePair : fieldValuePairList) {
+            String field = fieldValuePair.fieldName();
+            String value = fieldValuePair.fieldValue();
 
             payload.append("  {\"op\": \"add\", \"path\": \"/fields/").append(field).append("\", \"value\": \"").append(value).append("\"},\n");
         }

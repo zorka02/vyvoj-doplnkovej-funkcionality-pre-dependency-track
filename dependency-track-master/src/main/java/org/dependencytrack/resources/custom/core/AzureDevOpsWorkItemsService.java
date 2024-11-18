@@ -1,7 +1,7 @@
 package org.dependencytrack.resources.custom.core;
 
 
-import org.dependencytrack.resources.custom.common.FieldValueMapper;
+import org.dependencytrack.resources.custom.common.FieldValuePair;
 import org.dependencytrack.resources.custom.exceptions.ConnectionException;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -50,11 +50,11 @@ public class AzureDevOpsWorkItemsService {
         return false;
     }
 
-    public static void createAzureDevOpsIssue(String organization, String project, String pat, String workItem, List<FieldValueMapper> fieldValueMapperList) throws ConnectionException {
+    public static void createAzureDevOpsIssue(String organization, String project, String pat, String workItem, List<FieldValuePair> fieldValuePairList) throws ConnectionException {
         try (HttpClient client = HttpClient.newHttpClient()) {
             String url = buildCreateWorkItemUrl(organization, project, workItem);
 
-            String jsonPayload = PayloadBuilder.buildPayload(fieldValueMapperList);
+            String jsonPayload = PayloadBuilder.buildPayload(fieldValuePairList);
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(url))
@@ -76,11 +76,11 @@ public class AzureDevOpsWorkItemsService {
 
     }
 
-    public static void updateAzureDevOpsIssue(String organization, String project, String pat, String workItemID, List<FieldValueMapper> fieldValueMapperList) throws ConnectionException {
+    public static void updateAzureDevOpsIssue(String organization, String project, String pat, String workItemID, List<FieldValuePair> fieldValuePairList) throws ConnectionException {
         try (HttpClient client = HttpClient.newHttpClient()) {
             String url = buildUpdateWorkItemUrl(organization, project, workItemID);
 
-            String jsonPatch = PayloadBuilder.buildPayload(fieldValueMapperList);
+            String jsonPatch = PayloadBuilder.buildPayload(fieldValuePairList);
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(url))
