@@ -44,7 +44,7 @@ public class AzureResource extends AlpineResource {
         List<FieldValuePair> fvList = getFieldValuePairs(analysisObject, title, description);
 
         try{
-            ProjectAccessData projectAccessData = DatabaseResource.getProjectData(analysisObject.username(), analysisObject.project());
+            ProjectAccessData projectAccessData = DatabaseResource.getProjectAccessData(analysisObject.username(), analysisObject.project());
             createAzureDevOpsIssue(projectAccessData.organization(), projectAccessData.project(), projectAccessData.pat(), workItem, fvList);
         } catch (ConnectionException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
@@ -66,7 +66,7 @@ public class AzureResource extends AlpineResource {
         List<FieldValuePair> fmList = getFieldValuePairs(analysisObject, title, description);
 
         try{
-            ProjectAccessData projectAccessData = DatabaseResource.getProjectData(analysisObject.username(), analysisObject.project());
+            ProjectAccessData projectAccessData = DatabaseResource.getProjectAccessData(analysisObject.username(), analysisObject.project());
             updateAzureDevOpsIssue(projectAccessData.organization(), projectAccessData.project(), projectAccessData.pat(), analysisObject.workItemID(), fmList);
         } catch (ConnectionException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();

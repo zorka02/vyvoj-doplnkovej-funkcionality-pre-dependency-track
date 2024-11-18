@@ -2,6 +2,7 @@ package org.dependencytrack.resources.custom.resources;
 
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Response;
 import org.dependencytrack.resources.custom.dataObjects.ProjectData;
 import org.dependencytrack.resources.custom.dataObjects.ProjectAccessData;
@@ -197,9 +198,9 @@ public class DatabaseResource {
     // Returns: project data object containing,
     //          PAT, organization and project name.
 
-    static ProjectAccessData getProjectData(String username, String projectUUID) throws SQLException {
+    public static ProjectAccessData getProjectAccessData(String username, String projectUUID) throws SQLException {
 
-        ProjectOrganizationPair projectInfo = getProjectInfo(projectUUID);
+        ProjectOrganizationPair projectInfo = getProjectData(projectUUID);
 
         return new ProjectAccessData(getAccessToken(username, projectInfo.organization()),projectInfo.project(),projectInfo.organization());
     }
@@ -246,9 +247,12 @@ public class DatabaseResource {
     //         - ProjectOrganizationPair object if match was found
     //         - Empty ProjectOrganizationPair of no match was found
 
-    private static ProjectOrganizationPair getProjectInfo(String projectUUID){
+    @POST
+    @Path("/getProjectInfo/{projectUUID}")
+    public static ProjectOrganizationPair getProjectData(@PathParam("projectUUID") String projectUUID){
 
         String query = "SELECT organization, alias FROM projects WHERE UUID = ? LIMIT 1";
+        if(hasUnsafeCharacters(projectUUID)) return new ProjectOrganizationPair("","");
 
         String organization;
         String projectName;
