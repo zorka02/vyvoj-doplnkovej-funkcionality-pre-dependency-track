@@ -12,6 +12,7 @@ import org.dependencytrack.resources.custom.dataObjects.AnalysisObject;
 import org.dependencytrack.resources.custom.common.FieldValuePair;
 import org.dependencytrack.resources.custom.common.Severity;
 import org.dependencytrack.resources.custom.dataObjects.ProjectAccessData;
+import org.dependencytrack.resources.custom.exceptions.AzureWorkItemException;
 import org.dependencytrack.resources.custom.exceptions.ConnectionException;
 
 import java.sql.SQLException;
@@ -21,6 +22,7 @@ import java.util.List;
 
 import static org.dependencytrack.resources.custom.core.AzureDevOpsWorkItemsService.createAzureDevOpsIssue;
 import static org.dependencytrack.resources.custom.core.AzureDevOpsWorkItemsService.updateAzureDevOpsIssue;
+import static org.dependencytrack.resources.custom.core.AzureDevOpsWorkItemsService.checkIfWorkItemExistsInAzure;
 
 
 /**
@@ -35,43 +37,43 @@ public class AzureResource extends AlpineResource {
     @Path("/createBug")
     @Consumes(MediaType.APPLICATION_JSON)
     @PermissionRequired(Permissions.Constants.VULNERABILITY_ANALYSIS)
-    public Response createAzureBug(AnalysisObject analysisObject) {
+    public Response azureBugManager(AnalysisObject analysisObject) {
 
-        String workItem = "BUG_DT";
         String title = "Issue for vulnerability: '" + analysisObject.vulnerability() + "'";
         String description = "This issue refers to component '" + analysisObject.component() + "' for project " + analysisObject.project() + "'";
 
         List<FieldValuePair> fvList = getFieldValuePairs(analysisObject, title, description);
+        try {
+            ProjectAccessData projectAccessData = DatabaseResource.getProjectAccessData(analysisObject.username(), analysisObject.project());
+            Integer workItemID = checkIfWorkItemExistsInAzure(projectAccessData.organization(), projectAccessData.project(), projectAccessData.pat(), title);
+            return workItemID != -1 ? updateAzureBug(fvList, projectAccessData, workItemID.toString()) : createAzureBug(fvList, projectAccessData);
+        }catch (SQLException e){
+            return Response.status(Response.Status.EXPECTATION_FAILED).entity(e.getMessage()).build();
+        } catch (ConnectionException | AzureWorkItemException e) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
+        }
+    }
+
+
+    public Response createAzureBug(List<FieldValuePair> fvList, ProjectAccessData projectAccessData) {
+
+        String workItem = "BUG_DT";
 
         try{
-            ProjectAccessData projectAccessData = DatabaseResource.getProjectAccessData(analysisObject.username(), analysisObject.project());
             createAzureDevOpsIssue(projectAccessData.organization(), projectAccessData.project(), projectAccessData.pat(), workItem, fvList);
         } catch (ConnectionException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
-        }catch (SQLException e){
-            return Response.status(Response.Status.EXPECTATION_FAILED).entity(e.getMessage()).build();
         }
 
         return Response.status(Response.Status.OK).entity("Bug created successfully").build();
     }
 
-    @POST
-    @Path("/updateBug")
-    @Consumes(MediaType.APPLICATION_JSON)
-    @PermissionRequired(Permissions.Constants.VULNERABILITY_ANALYSIS)
-    public Response updateAzureBug(AnalysisObject analysisObject) {
-        String title = "Issue for vulnerability: '" + analysisObject.vulnerability() + "'";
-        String description = "This issue refers to component '" + analysisObject.component() + "' for project " + analysisObject.project() + "'";
-
-        List<FieldValuePair> fmList = getFieldValuePairs(analysisObject, title, description);
+    public Response updateAzureBug(List<FieldValuePair> fvList, ProjectAccessData projectAccessData, String workItemID) {
 
         try{
-            ProjectAccessData projectAccessData = DatabaseResource.getProjectAccessData(analysisObject.username(), analysisObject.project());
-            updateAzureDevOpsIssue(projectAccessData.organization(), projectAccessData.project(), projectAccessData.pat(), analysisObject.workItemID(), fmList);
+            updateAzureDevOpsIssue(projectAccessData.organization(), projectAccessData.project(), projectAccessData.pat(), workItemID, fvList);
         } catch (ConnectionException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
-        }catch (SQLException e){
-            return Response.status(Response.Status.EXPECTATION_FAILED).entity(e.getMessage()).build();
         }
 
         return Response.status(Response.Status.OK).entity("Bug updated successfully").build();

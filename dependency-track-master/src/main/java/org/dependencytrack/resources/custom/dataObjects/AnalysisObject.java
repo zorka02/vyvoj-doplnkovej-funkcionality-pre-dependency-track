@@ -41,8 +41,7 @@ public record AnalysisObject(
         @JsonDeserialize(using = TrimmedStringDeserializer.class) @Pattern(regexp = RegexSequence.Definition.PRINTABLE_CHARS_PLUS, message = "The comment may only contain printable characters") String comment,
         String cvssV3Vector,
         String severity,
-        String username,
-        @Pattern(regexp = "\\d+", message = "The project must be a valid work item ID") String workItemID) {
+        String username) {
 
 
     @JsonCreator
@@ -53,8 +52,7 @@ public record AnalysisObject(
                           @JsonProperty(value = "comment") String comment,
                           @JsonProperty(value = "cvssV3Vector") String cvssV3Vector,
                           @JsonProperty(value = "severity") String severity,
-                          @JsonProperty(value = "username") String username,
-                          @JsonProperty(value = "bugID") String workItemID) {
+                          @JsonProperty(value = "username") String username) {
         this.project = project;
         this.component = component;
         this.vulnerability = vulnerability;
@@ -63,6 +61,5 @@ public record AnalysisObject(
         this.cvssV3Vector = cvssV3Vector;
         this.severity = severity;
         this.username = username;
-        this.workItemID = workItemID;
     }
 }
