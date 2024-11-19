@@ -8,10 +8,10 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.dependencytrack.auth.Permissions;
+import org.dependencytrack.resources.custom.common.ProjectOrganizationPair;
 import org.dependencytrack.resources.custom.dataObjects.AnalysisObject;
 import org.dependencytrack.resources.custom.common.FieldValuePair;
 import org.dependencytrack.resources.custom.common.Severity;
-import org.dependencytrack.resources.custom.dataObjects.ProjectAccessData;
 import org.dependencytrack.resources.custom.exceptions.AzureWorkItemException;
 import org.dependencytrack.resources.custom.exceptions.ConnectionException;
 
@@ -44,9 +44,10 @@ public class AzureResource extends AlpineResource {
 
         List<FieldValuePair> fvList = getFieldValuePairs(analysisObject, title, description);
         try {
-            ProjectAccessData projectAccessData = DatabaseResource.getProjectAccessData(analysisObject.username(), analysisObject.project());
-            Integer workItemID = checkIfWorkItemExistsInAzure(projectAccessData.organization(), projectAccessData.project(), projectAccessData.pat(), title);
-            return workItemID != -1 ? updateAzureBug(fvList, projectAccessData, workItemID.toString()) : createAzureBug(fvList, projectAccessData);
+            ProjectOrganizationPair projectData = DatabaseResource.getProjectData(analysisObject.project());
+            String pat = DatabaseResource.getAccessToken(analysisObject.username(),projectData.organization());
+            Integer workItemID = checkIfWorkItemExistsInAzure(projectData.organization(), projectData.project(), pat, title);
+            return workItemID != -1 ? updateAzureBug(fvList, projectData, pat, workItemID.toString()) : createAzureBug(fvList, projectData, pat);
         }catch (SQLException e){
             return Response.status(Response.Status.EXPECTATION_FAILED).entity(e.getMessage()).build();
         } catch (ConnectionException | AzureWorkItemException e) {
@@ -55,12 +56,12 @@ public class AzureResource extends AlpineResource {
     }
 
 
-    public Response createAzureBug(List<FieldValuePair> fvList, ProjectAccessData projectAccessData) {
+    public Response createAzureBug(List<FieldValuePair> fvList, ProjectOrganizationPair projectOrganizationPair, String pat) {
 
         String workItem = "BUG_DT";
 
         try{
-            createAzureDevOpsIssue(projectAccessData.organization(), projectAccessData.project(), projectAccessData.pat(), workItem, fvList);
+            createAzureDevOpsIssue(projectOrganizationPair.organization(), projectOrganizationPair.project(), pat, workItem, fvList);
         } catch (ConnectionException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
@@ -68,10 +69,10 @@ public class AzureResource extends AlpineResource {
         return Response.status(Response.Status.OK).entity("Bug created successfully").build();
     }
 
-    public Response updateAzureBug(List<FieldValuePair> fvList, ProjectAccessData projectAccessData, String workItemID) {
+    public Response updateAzureBug(List<FieldValuePair> fvList, ProjectOrganizationPair projectOrganizationPair, String pat, String workItemID) {
 
         try{
-            updateAzureDevOpsIssue(projectAccessData.organization(), projectAccessData.project(), projectAccessData.pat(), workItemID, fvList);
+            updateAzureDevOpsIssue(projectOrganizationPair.organization(), projectOrganizationPair.project(), pat, workItemID, fvList);
         } catch (ConnectionException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
