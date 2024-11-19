@@ -22,7 +22,7 @@ import java.util.List;
 
 import static org.dependencytrack.resources.custom.core.AzureDevOpsWorkItemsService.createAzureDevOpsIssue;
 import static org.dependencytrack.resources.custom.core.AzureDevOpsWorkItemsService.updateAzureDevOpsIssue;
-import static org.dependencytrack.resources.custom.core.AzureDevOpsWorkItemsService.checkIfWorkItemExistsInAzure;
+import static org.dependencytrack.resources.custom.core.AzureDevOpsWorkItemsService.getWorkItemID;
 
 
 /**
@@ -44,10 +44,15 @@ public class AzureResource extends AlpineResource {
 
         List<FieldValuePair> fvList = getFieldValuePairs(analysisObject, title, description);
         try {
+
             ProjectOrganizationPair projectData = DatabaseResource.getProjectData(analysisObject.project());
-            String pat = DatabaseResource.getAccessToken(analysisObject.username(),projectData.organization());
-            Integer workItemID = checkIfWorkItemExistsInAzure(projectData.organization(), projectData.project(), pat, title);
-            return workItemID != -1 ? updateAzureBug(fvList, projectData, pat, workItemID.toString()) : createAzureBug(fvList, projectData, pat);
+
+            String pat = DatabaseResource.getAccessToken(analysisObject.username(), projectData.organization());
+            Integer workItemID = getWorkItemID(projectData.organization(), projectData.project(), pat, title);
+
+            if(workItemID == -1) return createAzureBug(fvList, projectData, pat);
+            else return updateAzureBug(fvList, projectData, pat, workItemID.toString());
+
         }catch (SQLException e){
             return Response.status(Response.Status.EXPECTATION_FAILED).entity(e.getMessage()).build();
         } catch (ConnectionException | AzureWorkItemException e) {

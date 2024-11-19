@@ -69,7 +69,7 @@ public class DatabaseResource {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
 
-        return Response.status(Response.Status.OK).entity("Access token saved ").build();
+        return Response.status(Response.Status.OK).entity("Access token saved").build();
     }
 
     // Takes in object which contains UUID, Azure alias and organization
@@ -196,7 +196,7 @@ public class DatabaseResource {
     // Returns: project data object containing,
     //          PAT, organization and project name.
 
-    public static ProjectOrganizationPair getProjectAccessData(String username, String projectUUID) throws SQLException {
+    public static ProjectOrganizationPair getProjectAccessData(String projectUUID) {
 
         return getProjectData(projectUUID);
     }

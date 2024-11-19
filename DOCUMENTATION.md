@@ -15,10 +15,10 @@ Record class used for storing and accessing fields and their respective values u
     - **fieldValue: String** - value assigned to field in JSON
 
 #### [ProjectOrganizationPair](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/common/ProjectOrganizationPair.java)
-Record class used for storing and accessing Azure Devops project name and organization.
+Record class used for storing and accessing Azure DevOps project name and organization.
 - Variables:
-    - **organization: String** - Azure Devops organization
-    - **project: String**      - Azure Devops project
+    - **organization: String** - Azure DevOps organization
+    - **project: String**      - Azure DevOps project
 
 #### [Severity](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/common/Severity.java)
 Enumeration class containing values symbolizing severity which is assigned in DT. <br>
@@ -41,10 +41,10 @@ Functions:
 
 ### [Core](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/core)
 
-#### [AzureDevopsWorkItemService](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/core/AzureDevOpsWorkItemsService.java) **(needs renaming)**
+#### [AzureDevOpsWorkItemService](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/core/AzureDevOpsWorkItemsService.java) **(needs renaming)**
 
 #### [PayloadBuilder](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/core/PayloadBuilder.java)
-Class for creating a String that represents JSON which is sent as payload when creating Azure Devops work items. <br>
+Class for creating a String that represents JSON which is sent as payload when creating Azure DevOps work items. <br>
 - Functions:
   - **static String buildPayload(List\<[FieldValuePair](#FieldValuePair)\> fieldValuePairList);**
 
@@ -58,7 +58,7 @@ Object used for storing and retrieving personal access tokens from database.
 - Variables:
 	- **pat: String**          - personal access token bound to organization
 	- **username: String**     - username of logged user
-	- **organization: String** - Azure Devops organization
+	- **organization: String** - Azure DevOps organization
 
 #### [AnalysisObject](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/dataObjects/AnalysisObject.java)
 Object used for carrying information about performed analysis.
@@ -71,26 +71,26 @@ Object used for carrying information about performed analysis.
     - **cvssV3Vector: String**    - CVSS vector describing vulnerability 
     - **severity: String**        - severity of vulnerability
     - **username: String**        - username of logged user
-    - **workItemID: String**      - ID of work item in Azure Devops
+    - **workItemID: String**      - ID of work item in Azure DevOps
 
 #### [ProjectData](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/dataObjects/ProjectData.java)
 Object used for storing and retrieving project data from database.
 - Variables:
     - **UUID: String**          - project UUID
-    - **azureAlias: String**    - project name in Azure Devops
-    - **organization: String**  - Azure Devops organization
+    - **azureAlias: String**    - project name in Azure DevOps
+    - **organization: String**  - Azure DevOps organization
 
 
 ### [Exceptions](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/exceptions)
 Contains custom exceptions used for error tracking.
 
 #### [ConnectionException](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/exceptions/ConnectionException.java)
-Exception used for cases when server could establish connection to Azure Devops. <br>
+Exception used for cases when server could establish connection to Azure DevOps. <br>
 Possible reasons for this exception:
 - Incorrect PAT, organization or project name
 - No internet connection
-- Incorrect payload sent to Azure Devops
-- Azure Devops work item configured incorrectly
+- Incorrect payload sent to Azure DevOps
+- Azure DevOps work item configured incorrectly
 
 ### [Resources](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/resources)
 Package containing main classes for managing added functionality.
@@ -113,7 +113,7 @@ Package containing main classes for managing added functionality.
 
 
 ## Credits
-This Dependency Track integration was made in as a part of a collage class at Technical University of Košice. <br>
+This Dependency Track integration was made  as a part of a college class at Technical University of Košice. <br>
 - Collaborators:
   - **Zora Mária Marcinová**
   - **Kristína Klára Mašlanková**
