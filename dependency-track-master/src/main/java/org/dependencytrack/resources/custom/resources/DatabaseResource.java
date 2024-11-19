@@ -1,5 +1,6 @@
 package org.dependencytrack.resources.custom.resources;
 
+import alpine.server.auth.AuthenticationNotRequired;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
@@ -62,7 +63,7 @@ public class DatabaseResource {
             statement.setString(2, accessTokenObject.username());
             statement.setString(3, accessTokenObject.organization());
 
-            statement.executeUpdate();
+             statement.executeUpdate();
 
             con.close();
 
@@ -70,7 +71,7 @@ public class DatabaseResource {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
 
-        return Response.status(Response.Status.OK).entity("Access token saved").build();
+        return Response.status(Response.Status.OK).entity("Access token saved ").build();
     }
 
     // Takes in object which contains UUID, Azure alias and organization
@@ -132,7 +133,7 @@ public class DatabaseResource {
 
     private static boolean accessTokenExists(AccessTokenObject accessTokenObject){
 
-        String query = "SELECT COUNT(*) FROM PAT WHERE username = ? AND organization = ?";
+        String query = "SELECT username FROM PAT WHERE username = ? AND organization = ?";
 
         boolean exists;
         try {
@@ -163,7 +164,7 @@ public class DatabaseResource {
 
     private static boolean organizationPairExists(ProjectData projectData){
 
-        String query = "SELECT COUNT(*) FROM projects WHERE UUID = ?";
+        String query = "SELECT alias FROM projects WHERE UUID = ?";
 
         boolean exists;
         try {
