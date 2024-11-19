@@ -11,7 +11,7 @@ import org.dependencytrack.auth.Permissions;
 import org.dependencytrack.resources.custom.dataObjects.AnalysisObject;
 import org.dependencytrack.resources.custom.common.FieldValuePair;
 import org.dependencytrack.resources.custom.common.Severity;
-import org.dependencytrack.resources.custom.dataObjects.ProjectAccessData;
+import org.dependencytrack.resources.custom.common.ProjectOrganizationPair;
 import org.dependencytrack.resources.custom.exceptions.ConnectionException;
 
 import java.sql.SQLException;
@@ -44,8 +44,11 @@ public class AzureResource extends AlpineResource {
         List<FieldValuePair> fvList = getFieldValuePairs(analysisObject, title, description);
 
         try{
-            ProjectAccessData projectAccessData = DatabaseResource.getProjectAccessData(analysisObject.username(), analysisObject.project());
-            createAzureDevOpsIssue(projectAccessData.organization(), projectAccessData.project(), projectAccessData.pat(), workItem, fvList);
+            ProjectOrganizationPair projectData = DatabaseResource.getProjectData(analysisObject.project());
+            String pat = DatabaseResource.getAccessToken(analysisObject.username(),projectData.organization());
+
+            createAzureDevOpsIssue(projectData.organization(), projectData.project(), pat, workItem, fvList);
+
         } catch (ConnectionException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }catch (SQLException e){
@@ -66,8 +69,11 @@ public class AzureResource extends AlpineResource {
         List<FieldValuePair> fmList = getFieldValuePairs(analysisObject, title, description);
 
         try{
-            ProjectAccessData projectAccessData = DatabaseResource.getProjectAccessData(analysisObject.username(), analysisObject.project());
-            updateAzureDevOpsIssue(projectAccessData.organization(), projectAccessData.project(), projectAccessData.pat(), analysisObject.workItemID(), fmList);
+            ProjectOrganizationPair projectData = DatabaseResource.getProjectData(analysisObject.project());
+            String pat = DatabaseResource.getAccessToken(analysisObject.username(),projectData.organization());
+
+            updateAzureDevOpsIssue(projectData.organization(), projectData.project(), pat, analysisObject.workItemID(), fmList);
+
         } catch (ConnectionException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }catch (SQLException e){

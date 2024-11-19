@@ -1,14 +1,12 @@
 package org.dependencytrack.resources.custom.resources;
 
-import alpine.server.auth.AuthenticationNotRequired;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Response;
 import org.dependencytrack.resources.custom.dataObjects.ProjectData;
-import org.dependencytrack.resources.custom.dataObjects.ProjectAccessData;
 import org.dependencytrack.resources.custom.dataObjects.AccessTokenObject;
-import org.dependencytrack.resources.custom.dataObjects.ProjectOrganizationPair;
+import org.dependencytrack.resources.custom.common.ProjectOrganizationPair;
 
 import java.sql.*;
 import java.util.regex.Pattern;
@@ -198,11 +196,9 @@ public class DatabaseResource {
     // Returns: project data object containing,
     //          PAT, organization and project name.
 
-    public static ProjectAccessData getProjectAccessData(String username, String projectUUID) throws SQLException {
+    public static ProjectOrganizationPair getProjectAccessData(String username, String projectUUID) throws SQLException {
 
-        ProjectOrganizationPair projectInfo = getProjectData(projectUUID);
-
-        return new ProjectAccessData(getAccessToken(username, projectInfo.organization()),projectInfo.project(),projectInfo.organization());
+        return getProjectData(projectUUID);
     }
 
     // Takes in username and organization that is associated
