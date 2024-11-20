@@ -104,8 +104,7 @@ public class AzureDevOpsWorkItemsService {
             JSONObject jsonObject = new JSONObject(response.body());
             JSONArray workItems = jsonObject.getJSONArray("workItems");
 
-            if (!workItems.isEmpty()) return -1;
-
+            if (workItems.isEmpty()) return -1;
 
             if(workItems.length() != 1 )  throw new AzureWorkItemException("Work items length must equal 1, but is " + workItems.length());
 
