@@ -21,7 +21,7 @@
               <b-link
                 style="margin-right: 1rem"
                 :href="'/vulnerabilities/' + alias.source + '/' + alias.vulnId"
-                >{{ alias.vulnId }}</b-link
+              >{{ alias.vulnId }}</b-link
               >
             </span>
           </b-card-text>
@@ -160,7 +160,7 @@
         />
         <div class="pull-right">
           <b-button size="sm" variant="outline-primary" @click="addComment"
-            ><span class="fa fa-comment-o"></span>
+          ><span class="fa fa-comment-o"></span>
             {{ this.$t('message.add_comment') }}
           </b-button>
         </div>
@@ -257,7 +257,7 @@
             size="sm"
             variant="outline-primary"
             @click="makeAnalysis"
-            ><span class="fa fa-comment-o"></span>
+          ><span class="fa fa-comment-o"></span>
             {{ this.$t('message.update_details') }}
           </b-button>
         </div>
@@ -281,7 +281,7 @@ export default {
   data() {
     return {
       auditTrail: null,
-      comment: null,
+      comment: '',
       isSuppressed: !!this.finding?.analysis?.isSuppressed,
       analysisChoices: [
         { value: 'NOT_SET', text: this.$t('message.not_set') },
@@ -344,7 +344,7 @@ export default {
       analysisState: null,
       analysisJustification: null,
       analysisResponse: null,
-      analysisDetails: null,
+      analysisDetails: '',
     };
   },
   watch: {
@@ -489,33 +489,55 @@ export default {
         this.vulnerability = response.data;
       });
     },
-    openNewAzureWorkItem: function () {
-      let organizationName = 'zoramariamarcinova';
-      let projectName = 'test2';
+    openNewAzureWorkItem: async function () {
+      let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.projectUuid}`;
+      const jwt = getToken();
 
-      let comment, details;
-      if (this.comment == null) {
-        comment = '';
-      } else {
-        comment = this.comment;
+      let response, responseData;
+      try {
+        response = await this.axios.post(url, {
+          headers: {
+            Authorization: `Bearer ${jwt}`,
+          },
+        });
+        responseData = await response.data;
+      } catch (error) {
+        if (error.response && error.response.data) {
+          const errorMessage = error.response.data;
+
+          this.$toastr.w(
+            errorMessage || this.$t('condition.unsuccessful_action'),
+          );
+        } else {
+          this.$toastr.w(this.$t('condition.unsuccessful_action'));
+        }
       }
 
-      if (this.analysisDetails == null) {
-        details = '';
-      } else {
-        details = this.analysisDetails;
+      let organizationName = responseData.organization;
+      let projectName = responseData.project;
+
+
+      let severity;
+      if (this.vulnerability.severity === 'CRITICAL') {
+        severity = '1 - Critical';
+      } else if (this.vulnerability.severity === 'HIGH') {
+        severity = '2 - High';
+      } else if (this.vulnerability.severity === 'MEDIUM') {
+        severity = '3 - Medium';
+      } else if (this.vulnerability.severity === 'UNASSIGNED') {
+        severity = '5 - Unassigned';
       }
       const fields = {
         '[System.Title]': `${this.finding.component.name} : ${this.finding.vulnerability.vulnId}`,
         '[System.Description]': this.finding.vulnerability.description,
-        // "[Microsoft.VSTS.Common.Severity]": this.finding.vulnerability.vulnId,
-        '[Custom.Severity]': this.vulnerability.severity,
-        '[Custom.Comment]': comment,
-        '[Custom.Details]': details,
-        '[Custom.CVSS3Vector]': this.vulnerability.cvssV3Vector,
+        '[Microsoft.VSTS.Common.Severity]': severity,
+      //  '[Custom.SeverityDT]': severity,
+        '[Custom.CommentDT]': this.comment,
+        '[Custom.DetailsDT]': this.analysisDetails,
+        '[Custom.CVSSVECTOR]': this.vulnerability.cvssV3Vector,
       };
 
-      const url = `https://dev.azure.com/${organizationName}/${projectName}/_workItems/create/Bug`;
+      url = `https://dev.azure.com/${organizationName}/${projectName}/_workItems/create/BUG_DT`;
       const queryParams = new URLSearchParams(fields).toString();
       const completeUrl = `${url}?${queryParams}`;
 
@@ -559,9 +581,6 @@ export default {
             this.$toastr.w(this.$t('condition.unsuccessful_action'));
           }
         });
-
-      this.comment = null;
-      this.analysisDetails = null;
     },
   },
   beforeMount() {

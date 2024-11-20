@@ -47,6 +47,7 @@
 <script>
 import BInputGroupFormInput from '../../forms/BInputGroupFormInput';
 import globalVarsMixin from '@/mixins/globalVarsMixin';
+import { getToken } from '@/shared/permissions';
 
 export default {
   name: 'AzureSettingsModal',
@@ -63,12 +64,19 @@ export default {
   methods: {
     updateAzureSettings: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_SAVE_PAT}`;
+      const jwt = getToken();
       this.axios
         .post(url, {
           username: this.currentUser.username,
           organization: this.organization,
           pat: this.pat,
-        })
+        },
+          {
+            headers: {
+              Authorization: `Bearer ${jwt}`,
+            },
+          },
+        )
         .then(() => {
           this.$toastr.s(this.$t('message.pat_updated'));
         })

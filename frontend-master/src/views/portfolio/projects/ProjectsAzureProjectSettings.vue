@@ -73,7 +73,7 @@ export default {
           organization: this.organization,
         })
         .then(() => {
-          this.$toastr.s(this.$t('message.azure_project_settings'));
+          this.$toastr.s(this.$t('admin.azure_project_settings'));
         })
         .catch((error) => {
           if (error.response && error.response.data) {

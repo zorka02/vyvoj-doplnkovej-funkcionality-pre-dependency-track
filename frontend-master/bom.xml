@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<bom xmlns="http://cyclonedx.org/schema/bom/1.3" serialNumber="urn:uuid:c105c6b3-ef50-4412-8555-e6b1d971638b" version="1">
+<bom xmlns="http://cyclonedx.org/schema/bom/1.3" serialNumber="urn:uuid:4eeb8400-d32e-44b5-87e9-c12b0149fb55" version="1">
   <metadata>
-    <timestamp>2024-11-19T15:48:00.700Z</timestamp>
+    <timestamp>2024-11-20T16:56:10.461Z</timestamp>
     <tools>
       <tool>
         <vendor>CycloneDX</vendor>
@@ -1081,7 +1081,6 @@
       <dependency ref="pkg:npm/core-js@3.36.1"/>
       <dependency ref="pkg:npm/vue-toastr@2.1.2"/>
       <dependency ref="pkg:npm/flexver@1.1.1"/>
-      <dependency ref="pkg:npm/jquery@3.7.1"/>
       <dependency ref="pkg:npm/bootstrap-table@1.22.6"/>
       <dependency ref="pkg:npm/vue-axios@3.5.2"/>
       <dependency ref="pkg:npm/%40coreui/coreui-plugin-chartjs-custom-tooltips@1.3.1"/>
@@ -1114,8 +1113,10 @@
     </dependency>
     <dependency ref="pkg:npm/vue-toastr@2.1.2"/>
     <dependency ref="pkg:npm/flexver@1.1.1"/>
+    <dependency ref="pkg:npm/bootstrap-table@1.22.6">
+      <dependency ref="pkg:npm/jquery@3.7.1"/>
+    </dependency>
     <dependency ref="pkg:npm/jquery@3.7.1"/>
-    <dependency ref="pkg:npm/bootstrap-table@1.22.6"/>
     <dependency ref="pkg:npm/vue-axios@3.5.2">
       <dependency ref="pkg:npm/webpack@4.46.0"/>
     </dependency>
@@ -1134,7 +1135,6 @@
     <dependency ref="pkg:npm/vue-loader@15.10.1"/>
     <dependency ref="pkg:npm/bootstrap-vue@2.23.1">
       <dependency ref="pkg:npm/portal-vue@2.1.7"/>
-      <dependency ref="pkg:npm/popper.js@1.16.1"/>
     </dependency>
     <dependency ref="pkg:npm/portal-vue@2.1.7"/>
     <dependency ref="pkg:npm/vue-chartjs@3.5.1">
@@ -1146,7 +1146,9 @@
     <dependency ref="pkg:npm/showdown@2.1.0"/>
     <dependency ref="pkg:npm/%40coreui/coreui@2.1.16"/>
     <dependency ref="pkg:npm/webpack@4.46.0"/>
-    <dependency ref="pkg:npm/bootstrap@4.6.2"/>
+    <dependency ref="pkg:npm/bootstrap@4.6.2">
+      <dependency ref="pkg:npm/popper.js@1.16.1"/>
+    </dependency>
     <dependency ref="pkg:npm/vee-validate@3.4.15"/>
     <dependency ref="pkg:npm/moment@2.29.4">
       <dependency ref="pkg:npm/webpack@4.46.0"/>

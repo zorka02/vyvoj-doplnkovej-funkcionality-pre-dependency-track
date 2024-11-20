@@ -58,5 +58,6 @@
 
   "URL_CREATE_ASSESSMENT": "api/custom/azure/createBug",
   "URL_SAVE_PAT": "api/custom/postgres/savePAT",
-  "URL_SAVE_AZURE_PROJECT": "api/custom/postgres/saveAzureProjectInfo"
+  "URL_SAVE_AZURE_PROJECT": "api/custom/postgres/saveAzureProjectInfo",
+  "URL_GET_AZURE_PROJECT_INFO": "api/custom/postgres/getProjectInfo"
 }
