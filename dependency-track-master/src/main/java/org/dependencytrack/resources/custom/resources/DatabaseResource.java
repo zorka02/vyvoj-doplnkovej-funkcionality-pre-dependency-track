@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
  *
  * @author Juraj Molčan
  */
+
 @Path("/custom/postgres")
 public class DatabaseResource {
 
@@ -247,7 +248,7 @@ public class DatabaseResource {
     @Path("/getProjectInfo/{projectUUID}")
     public static ProjectOrganizationPair getProjectData(@PathParam("projectUUID") String projectUUID){
 
-        String query = "SELECT organization, alias FROM projects WHERE UUID = ? LIMIT 1";
+        String query = "SELECT organization, alias FROM PROJECTS WHERE UUID = ? LIMIT 1";
         if(hasUnsafeCharacters(projectUUID)) return new ProjectOrganizationPair("","");
 
         String organization;
@@ -298,8 +299,21 @@ public class DatabaseResource {
     private static void createAllTables() throws SQLException {
         if(tablesExists) return;
 
-        createAccessTokenTable();
-        createProjectInfoTable();
+        try{
+            createOrganizationTable();
+        }catch (SQLException ignore){}
+
+        try{
+            createAccessTokenTable();
+        }catch (SQLException ignore){}
+
+        try{
+            createProjectInfoTable();
+        }catch (SQLException ignore){}
+
+        try{
+            createWorkItemTable();
+        }catch (SQLException ignore){}
 
         tablesExists = true;
     }
@@ -323,6 +337,32 @@ public class DatabaseResource {
     }
 
     // Contains 2 queries:
+    // 1. Query for Checking if organization table exists
+    // 2. Query for creating organization table
+    // -------------------------------------------------
+    // Table name: ORGANIZATION
+    // Column 1: organization_name   | VARCHAR(50)
+    // PRIMARY KEY (organization_name)
+
+    private static void createOrganizationTable() throws SQLException {
+
+        if(tablesExists) return;
+
+        String TABLE_EXISTS = "SELECT EXISTS (" +
+                "   SELECT FROM information_schema.tables " +
+                "   WHERE  table_schema = 'public'" +
+                "   AND    table_name   = 'organization'" +
+                "   );";
+
+        String CREATE_TABLE = "CREATE TABLE ORGANIZATION("
+                + "organization_name VARCHAR(50) NOT NULL PRIMARY KEY"
+                + ");";
+
+        createIfNotExists(TABLE_EXISTS, CREATE_TABLE);
+    }
+
+
+    // Contains 2 queries:
     // 1. Query for Checking if access token table exists
     // 2. Query for creating access token table
     // -------------------------------------------------
@@ -331,6 +371,7 @@ public class DatabaseResource {
     // Column 2: username     | VARCHAR(50)
     // Column 3: organization | VARCHAR(50)
     // PRIMARY KEY (username,organization)
+    // FOREIGN KEY(organization) REFERENCES ORGANIZATION(organization_name)
     
     private static void createAccessTokenTable() throws SQLException {
 
@@ -343,10 +384,11 @@ public class DatabaseResource {
                 "   );";
 
         String CREATE_TABLE = "CREATE TABLE PAT("
-                + "PAT CHAR(52) NOT NULL,"
+                + "PAT VARCHAR(84) NOT NULL,"
                 + "username VARCHAR(50) NOT NULL,"
                 + "organization VARCHAR(50) NOT NULL," +
-                "PRIMARY KEY (username,organization));";
+                "PRIMARY KEY (username,organization)," +
+                "FOREIGN KEY(organization) REFERENCES ORGANIZATION(organization_name));";
 
         createIfNotExists(TABLE_EXISTS, CREATE_TABLE);
     }
@@ -355,11 +397,12 @@ public class DatabaseResource {
     // 1. Query for Checking if project info table exists
     // 2. Query for creating project info table
     // -------------------------------------------------
-    // Table name: projects
+    // Table name: PROJECTS
     // Column 1: UUID         | CHAR(52)
     // Column 2: alias        | VARCHAR(50)
     // Column 3: organization | VARCHAR(50)
     // PRIMARY KEY (UUID)
+    // FOREIGN KEY(organization) REFERENCES ORGANIZATION(organization_name)
 
     private static void createProjectInfoTable() throws SQLException {
 
@@ -374,12 +417,43 @@ public class DatabaseResource {
         String CREATE_TABLE = "CREATE TABLE PROJECTS("
                 + "UUID CHAR(52) NOT NULL PRIMARY KEY,"
                 + "alias VARCHAR(50) NOT NULL,"
-                + "organization VARCHAR(50) NOT NULL);";
-
+                + "organization VARCHAR(50) NOT NULL," +
+                "FOREIGN KEY(organization) REFERENCES ORGANIZATION(organization_name));";
 
         createIfNotExists(TABLE_EXISTS, CREATE_TABLE);
     }
 
+    // Contains 2 queries:
+    // 1. Query for Checking if work item table exists
+    // 2. Query for creating work item table
+    // -------------------------------------------------
+    // Table name: WORKITEM
+    // Column 1: ID             | INT
+    // Column 2: vulnerability  | VARCHAR(52)
+    // Column 3: component      | VARCHAR(52)
+    // Column 4: project_UUID   | CHAR(52)
+    // PRIMARY KEY (ID)
+    // FOREIGN KEY(project_UUID) REFERENCES PROJECT(UUID)
+
+    private static void createWorkItemTable() throws SQLException {
+
+        if(tablesExists) return;
+
+        String TABLE_EXISTS = "SELECT EXISTS (" +
+                "   SELECT FROM information_schema.tables " +
+                "   WHERE  table_schema = 'public'" +
+                "   AND    table_name   = 'workitem'" +
+                "   );";
+
+        String CREATE_TABLE = "CREATE TABLE WORKITEM("
+                + "ID INT NOT NULL PRIMARY KEY,"
+                + "vulnerability VARCHAR(52) NOT NULL,"
+                + "component VARCHAR(52) NOT NULL,"
+                + "project_UUID CHAR(52) NOT NULL," +
+                "FOREIGN KEY(project_UUID) REFERENCES PROJECT(UUID));";
+
+        createIfNotExists(TABLE_EXISTS, CREATE_TABLE);
+    }
 
 
     // #------------------------#
