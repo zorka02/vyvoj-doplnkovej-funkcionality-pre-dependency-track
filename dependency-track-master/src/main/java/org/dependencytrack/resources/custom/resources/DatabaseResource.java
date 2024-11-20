@@ -43,6 +43,7 @@ public class DatabaseResource {
 
         try{
             createAllTables();
+            insertOrganizationIfNotExists(accessTokenObject.organization());
         }catch(SQLException e){
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
@@ -87,6 +88,7 @@ public class DatabaseResource {
 
         try{
             createAllTables();
+            insertOrganizationIfNotExists(projectData.organization());
         }catch(SQLException e){
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
@@ -118,6 +120,26 @@ public class DatabaseResource {
     }
 
 
+    private static void insertOrganizationIfNotExists(String organization) throws SQLException {
+
+        if(hasUnsafeCharacters(organization) || organizationExists(organization)) return;
+
+        String query = "INSERT INTO organization(organization_name) VALUES (?)";
+
+        try {
+            Connection con = getConnection();
+
+            PreparedStatement statement = con.prepareStatement(query);
+            statement.setString(1, organization);
+
+            statement.executeUpdate();
+
+            con.close();
+
+        }catch (SQLException e ){
+            throw new SQLException(e);
+        }
+    }
 
     // #---------------------------------------#
     // | Section to check for existing records |
@@ -185,7 +207,34 @@ public class DatabaseResource {
         return exists;
     }
 
+    // Takes in organization name to find in database
+    // Checks if entry with organization name exists
+    // Returns:
+    //         - true if entry exists,
+    //         - false otherwise.
 
+    private static boolean organizationExists(String organization){
+
+        String query = "SELECT organization FROM organization WHERE organization_name = ?";
+
+        boolean exists;
+        try {
+            Connection con = getConnection();
+
+            PreparedStatement statement = con.prepareStatement(query);
+            statement.setString(1, organization);
+
+            ResultSet rs = statement.executeQuery();
+            exists = rs.next();
+
+            con.close();
+
+        }catch (SQLException e) {
+            return false;
+        }
+
+        return exists;
+    }
 
     // #----------------------------#
     // | Section for select queries |
@@ -299,21 +348,10 @@ public class DatabaseResource {
     private static void createAllTables() throws SQLException {
         if(tablesExists) return;
 
-        try{
-            createOrganizationTable();
-        }catch (SQLException ignore){}
-
-        try{
-            createAccessTokenTable();
-        }catch (SQLException ignore){}
-
-        try{
-            createProjectInfoTable();
-        }catch (SQLException ignore){}
-
-        try{
-            createWorkItemTable();
-        }catch (SQLException ignore){}
+        createOrganizationTable();
+        createAccessTokenTable();
+        createProjectInfoTable();
+        createWorkItemTable();
 
         tablesExists = true;
     }
@@ -450,7 +488,7 @@ public class DatabaseResource {
                 + "vulnerability VARCHAR(52) NOT NULL,"
                 + "component VARCHAR(52) NOT NULL,"
                 + "project_UUID CHAR(52) NOT NULL," +
-                "FOREIGN KEY(project_UUID) REFERENCES PROJECT(UUID));";
+                "FOREIGN KEY(project_UUID) REFERENCES PROJECTS(UUID));";
 
         createIfNotExists(TABLE_EXISTS, CREATE_TABLE);
     }
