@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
 @Path("/custom/postgres")
 public class DatabaseResource {
 
-    //TODO: Before full release update the No authentication needed
+    //TODO: Add necessary permissions
 
     private static boolean tablesExists = false;
 
@@ -359,19 +359,22 @@ public class DatabaseResource {
     // Checks if specific table exists, if not
     // executes query that creates that table
 
-    private static void createIfNotExists(String TABLE_EXISTS, String CREATE_TABLE) throws SQLException {
-        Connection con = getConnection();
+    private static void createIfNotExists(String TABLE_EXISTS, String CREATE_TABLE) {
 
-        Statement st = con.createStatement();
-        ResultSet rs = st.executeQuery(TABLE_EXISTS);
+        try{
+            Connection con = getConnection();
 
-        rs.next();
-        boolean exists = rs.getBoolean(1);
-        rs.close();
+            Statement st = con.createStatement();
+            ResultSet rs = st.executeQuery(TABLE_EXISTS);
 
-        if(!exists) st.executeQuery(CREATE_TABLE);
+            rs.next();
+            boolean exists = rs.getBoolean(1);
+            rs.close();
 
-        con.close();
+            if(!exists) st.executeQuery(CREATE_TABLE);
+
+            con.close();
+        }catch (SQLException _){}
     }
 
     // Contains 2 queries:
@@ -382,7 +385,7 @@ public class DatabaseResource {
     // Column 1: organization_name   | VARCHAR(50)
     // PRIMARY KEY (organization_name)
 
-    private static void createOrganizationTable() throws SQLException {
+    private static void createOrganizationTable() {
 
         if(tablesExists) return;
 
@@ -411,7 +414,7 @@ public class DatabaseResource {
     // PRIMARY KEY (username,organization)
     // FOREIGN KEY(organization) REFERENCES ORGANIZATION(organization_name)
     
-    private static void createAccessTokenTable() throws SQLException {
+    private static void createAccessTokenTable() {
 
         if(tablesExists) return;
 
@@ -442,7 +445,7 @@ public class DatabaseResource {
     // PRIMARY KEY (UUID)
     // FOREIGN KEY(organization) REFERENCES ORGANIZATION(organization_name)
 
-    private static void createProjectInfoTable() throws SQLException {
+    private static void createProjectInfoTable() {
 
         if(tablesExists) return;
 
@@ -473,7 +476,7 @@ public class DatabaseResource {
     // PRIMARY KEY (ID)
     // FOREIGN KEY(project_UUID) REFERENCES PROJECT(UUID)
 
-    private static void createWorkItemTable() throws SQLException {
+    private static void createWorkItemTable() {
 
         if(tablesExists) return;
 
