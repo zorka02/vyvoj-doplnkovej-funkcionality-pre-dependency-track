@@ -55,6 +55,9 @@ public class AzureDevOpsWorkItemsService {
 
             System.out.println("Bug created successfully.");
 
+            //TODO inset new work item into local database
+            Integer id =  new JSONObject(response.body()).getInt("id");
+
         } catch (IOException | InterruptedException e) {
             throw new ConnectionException("Unable to establish connection to Azure DevOps API", e);
         }
