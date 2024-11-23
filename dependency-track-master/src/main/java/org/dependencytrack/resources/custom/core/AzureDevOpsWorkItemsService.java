@@ -32,8 +32,8 @@ public class AzureDevOpsWorkItemsService {
         return String.format("https://dev.azure.com/%s/%s/_apis/wit/wiql?api-version=7.0", organization, project);
     }
 
-    private static String buildWIQLQuery(String project, String title){
-        return "{ \"query\": \"SELECT * FROM WorkItems WHERE [System.TeamProject] = '" + project + "' AND [System.Title] = '" + title.replace("'","''") + "'\" }";
+    private static String buildWIQLQuery(String project, int workItemID){
+        return "{ \"query\": \"SELECT * FROM WorkItems WHERE [System.TeamProject] = '" + project + "' AND [ID] = '" + workItemID + "'\" }";
     }
 
 
@@ -88,7 +88,10 @@ public class AzureDevOpsWorkItemsService {
         try (HttpClient client = HttpClient.newHttpClient()) {
 
             String  url = buildSelectWorkItemUrl(organization, project);
-            String wiqlQuery = buildWIQLQuery(project, title);
+            // TODO implement to get work item ID form local database
+            int workItemID = 0;
+            if (workItemID==-1) return -1;
+            String wiqlQuery = buildWIQLQuery(project, workItemID);
 
             HttpRequest request = createHttpRequest(url, pat, "application/json", PathItem.HttpMethod.POST, wiqlQuery);
 
