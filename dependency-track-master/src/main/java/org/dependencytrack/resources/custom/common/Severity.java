@@ -2,41 +2,33 @@ package org.dependencytrack.resources.custom.common;
 
 public enum Severity {
 
-    CRITICAL(1, "1 - Critical"),
-    HIGH(2, "2 - High"),
-    MEDIUM(3, "3 - Medium"),
-    LOW(4, "4 - Low"),
-    UNASSIGNED(5, "Unassigned"),
-    UNDEFINED(-1, "UNDEFINED");
+    CRITICAL("Critical", "1 - Critical"),
+    HIGH( "High", "2 - High"),
+    MEDIUM( "Medium", "3 - Medium"),
+    LOW( "Low", "4 - Low"),
+    UNASSIGNED( "Unassigned", "");
 
-    public final int severityValue;
-    public final String severityString;
+    public final String AzureSeverityString;
+    public final String DTseverityString;
 
-    Severity(int value, String severityString) {
-        this.severityValue = value;
-        this.severityString = severityString;
+    Severity(String DTseverityString, String AzureSeverityString) {
+        this.DTseverityString = DTseverityString;
+        this.AzureSeverityString = AzureSeverityString;
     }
 
-    public static String getSeverityStringByInt(int severityValue) {
-        for (Severity item : Severity.values()) {
-            if (item.severityValue != -1 && item.severityValue == severityValue) {
-                return item.severityString;
-            }
-        }
-        return UNDEFINED.severityString;
-    }
+    public static String getAzureSeverityFromDTSeverity(String DTSeverityValue) {
+        if(DTSeverityValue.isEmpty()) return UNASSIGNED.AzureSeverityString;
 
-    public static Severity getSeverityByInt(int severityValue) {
         for (Severity item : Severity.values()) {
-            if (item.severityValue != -1 && item.severityValue == severityValue) {
-                return item;
+            if (item.DTseverityString.equals(DTSeverityValue)) {
+                return item.AzureSeverityString;
             }
         }
-        return UNDEFINED;
+        return UNASSIGNED.AzureSeverityString;
     }
 
     @Override
     public String toString() {
-        return this.severityString;
+        return this.AzureSeverityString;
     }
 }

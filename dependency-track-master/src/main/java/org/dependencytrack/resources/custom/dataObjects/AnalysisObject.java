@@ -39,9 +39,12 @@ public record AnalysisObject(
         @NotNull @Pattern(regexp = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", message = "The vulnerability must be a valid 36 character UUID") String vulnerability,
         @JsonDeserialize(using = TrimmedStringDeserializer.class) @Pattern(regexp = RegexSequence.Definition.PRINTABLE_CHARS_PLUS, message = "The comment may only contain printable characters") String analysisDetails,
         @JsonDeserialize(using = TrimmedStringDeserializer.class) @Pattern(regexp = RegexSequence.Definition.PRINTABLE_CHARS_PLUS, message = "The comment may only contain printable characters") String comment,
-        String cvssV3Vector,
         String severity,
-        String username) {
+        String username,
+        String reproSteps,
+        String priority,
+        String size,
+        String prefix) {
 
 
     @JsonCreator
@@ -50,16 +53,22 @@ public record AnalysisObject(
                           @JsonProperty(value = "vulnerability", required = true) String vulnerability,
                           @JsonProperty(value = "analysisDetails") String analysisDetails,
                           @JsonProperty(value = "comment") String comment,
-                          @JsonProperty(value = "cvssV3Vector") String cvssV3Vector,
                           @JsonProperty(value = "severity") String severity,
-                          @JsonProperty(value = "username") String username) {
+                          @JsonProperty(value = "username") String username,
+                          @JsonProperty(value = "reproSteps") String reproSteps,
+                          @JsonProperty(value = "priority") String priority,
+                          @JsonProperty(value = "size") String size,
+                          @JsonProperty(value = "prefix") String prefix) {
         this.project = project;
         this.component = component;
         this.vulnerability = vulnerability;
         this.analysisDetails = analysisDetails;
         this.comment = comment;
-        this.cvssV3Vector = cvssV3Vector;
         this.severity = severity;
         this.username = username;
+        this.reproSteps = reproSteps;
+        this.priority = priority;
+        this.size = size;
+        this.prefix = prefix;
     }
 }

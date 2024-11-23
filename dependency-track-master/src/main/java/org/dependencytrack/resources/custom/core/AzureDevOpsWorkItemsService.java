@@ -39,6 +39,8 @@ public class AzureDevOpsWorkItemsService {
 
     public static void createAzureDevOpsIssue(String organization, String project, String pat, String workItem, List<FieldValuePair> fieldValuePairList) throws ConnectionException {
 
+        verifyFilledFields(organization, project, pat);
+
         try (HttpClient client = HttpClient.newHttpClient()) {
             String url = buildCreateWorkItemUrl(organization, project, workItem);
 
@@ -48,7 +50,7 @@ public class AzureDevOpsWorkItemsService {
 
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
-            if (!(response.statusCode() == HttpURLConnection.HTTP_CREATED) && !responseCodeOK(response.statusCode()))
+            if (!(response.statusCode() == HttpURLConnection.HTTP_CREATED) && responseCodeNotOK(response.statusCode()))
                 throw new ConnectionException("Failed to create bug. Response code: " + response.statusCode());
 
             System.out.println("Bug created successfully.");
@@ -56,10 +58,12 @@ public class AzureDevOpsWorkItemsService {
         } catch (IOException | InterruptedException e) {
             throw new ConnectionException("Unable to establish connection to Azure DevOps API", e);
         }
-
     }
 
+
     public static void updateAzureDevOpsIssue(String organization, String project, String pat, String workItemID, List<FieldValuePair> fieldValuePairList) throws ConnectionException {
+
+        verifyFilledFields(organization, project, pat);
 
         try (HttpClient client = HttpClient.newHttpClient()) {
 
@@ -71,42 +75,33 @@ public class AzureDevOpsWorkItemsService {
 
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
-            if (!responseCodeOK(response.statusCode()))
+            if (responseCodeNotOK(response.statusCode()))
                 throw new ConnectionException("Failed to update bug. Response code: " + response.statusCode());
-
-            System.out.println("Bug updated successfully.");
 
         } catch (IOException | InterruptedException e) {
             throw new ConnectionException("Unable to establish connection to Azure DevOps API", e);
         }
-
     }
 
-    private static String encodeBase64(String value) {
-        return java.util.Base64.getEncoder().encodeToString(value.getBytes());
-    }
-
-    public static Integer getWorkItemID(String organization, String project, String pat, String title) throws ConnectionException, AzureWorkItemException {
+    public static int getWorkItemID(String organization, String project, String pat, String title) throws ConnectionException, AzureWorkItemException {
 
         try (HttpClient client = HttpClient.newHttpClient()) {
 
             String  url = buildSelectWorkItemUrl(organization, project);
-
             String wiqlQuery = buildWIQLQuery(project, title);
 
             HttpRequest request = createHttpRequest(url, pat, "application/json", PathItem.HttpMethod.POST, wiqlQuery);
 
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
-            if (!responseCodeOK(response.statusCode()))
-                throw new ConnectionException("Failed to check if bug exists. Response code: " + response.statusCode());
+            if (responseCodeNotOK(response.statusCode()))
+                throw new ConnectionException("Failed to check if work item exists. Response code: " + response.statusCode());
 
             JSONObject jsonObject = new JSONObject(response.body());
             JSONArray workItems = jsonObject.getJSONArray("workItems");
 
             if (workItems.isEmpty()) return -1;
-
-            if(workItems.length() != 1 )  throw new AzureWorkItemException("Work items length must equal 1, but is " + workItems.length());
+            if(workItems.length() > 1 )  throw new AzureWorkItemException("Found " + workItems.length() + " work items with the same ID.");
 
             String workItemString = workItems.get(0).toString();
             String IDString = workItemString.substring(workItemString.indexOf(":") + 1, workItemString.indexOf(","));
@@ -126,8 +121,17 @@ public class AzureDevOpsWorkItemsService {
                 .build();
     }
 
-    private static boolean responseCodeOK(int responseCode) {
-        return responseCode == HttpURLConnection.HTTP_OK;
+    private static String encodeBase64(String value) {
+        return java.util.Base64.getEncoder().encodeToString(value.getBytes());
     }
 
+    private static boolean responseCodeNotOK(int responseCode) {
+        return responseCode != HttpURLConnection.HTTP_OK;
+    }
+
+    private static void verifyFilledFields(String organization, String project, String pat){
+        if(organization == null) throw new IllegalArgumentException("Organization missing for this project");
+        else if(project == null ) throw new IllegalArgumentException("Azure DevOps project name missing");
+        else if(pat == null) throw new IllegalArgumentException("Azure DevOps access token missing for organization");
+    }
 }

@@ -9,9 +9,10 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.dependencytrack.auth.Permissions;
 import org.dependencytrack.resources.custom.common.ProjectOrganizationPair;
-import org.dependencytrack.resources.custom.dataObjects.AnalysisObject;
+import org.dependencytrack.resources.custom.dataObjects.AnalysisObjectOriginal;
 import org.dependencytrack.resources.custom.common.FieldValuePair;
 import org.dependencytrack.resources.custom.common.Severity;
+import org.dependencytrack.resources.custom.dataObjects.AnalysisObject;
 import org.dependencytrack.resources.custom.exceptions.AzureWorkItemException;
 import org.dependencytrack.resources.custom.exceptions.ConnectionException;
 
@@ -37,21 +38,21 @@ public class AzureResource extends AlpineResource {
     @Path("/createBug")
     @Consumes(MediaType.APPLICATION_JSON)
     @PermissionRequired(Permissions.Constants.VULNERABILITY_ANALYSIS)
-    public Response azureBugManager(AnalysisObject analysisObject) {
+    public Response azureBugManager(AnalysisObjectOriginal analysisObject) {
 
         String title = "Issue for vulnerability: '" + analysisObject.vulnerability() + "'";
         String description = "This issue refers to component '" + analysisObject.component() + "' for project " + analysisObject.project() + "'";
 
-        List<FieldValuePair> fvList = getFieldValuePairs(analysisObject, title, description);
+        List<FieldValuePair> fvList = getFieldValuePairsOriginal(analysisObject, title, description);
         try {
 
             ProjectOrganizationPair projectData = DatabaseResource.getProjectData(analysisObject.project());
 
             String pat = DatabaseResource.getAccessToken(analysisObject.username(), projectData.organization());
-            Integer workItemID = getWorkItemID(projectData.organization(), projectData.project(), pat, title);
+            int workItemID = getWorkItemID(projectData.organization(), projectData.project(), pat, title);
 
             if(workItemID == -1) return createAzureBug(fvList, projectData, pat);
-            else return updateAzureBug(fvList, projectData, pat, workItemID.toString());
+            else return updateAzureBug(fvList, projectData, pat, Integer.toString(workItemID));
 
         }catch (SQLException e){
             return Response.status(Response.Status.EXPECTATION_FAILED).entity(e.getMessage()).build();
@@ -85,15 +86,16 @@ public class AzureResource extends AlpineResource {
         return Response.status(Response.Status.OK).entity("Bug updated successfully").build();
     }
 
-    private static List<FieldValuePair> getFieldValuePairs(AnalysisObject analysisObject, String title, String description) {
+    private static List<FieldValuePair> getFieldValuePairsOriginal(AnalysisObjectOriginal analysisObject, String title, String description) {
 
         String comment = analysisObject.comment();
         String details = analysisObject.analysisDetails();
+        String severity = Severity.getAzureSeverityFromDTSeverity(analysisObject.severity());
 
         List<FieldValuePair> fieldValuePairList = new ArrayList<>();
         fieldValuePairList.add(new FieldValuePair("System.Title", title));
         fieldValuePairList.add(new FieldValuePair("System.Description", description));
-        fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.Common.Severity", Severity.getSeverityStringByInt(1)));
+        fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.Common.Severity", severity));
         fieldValuePairList.add(new FieldValuePair("Custom.SeverityDT", analysisObject.severity()));
         fieldValuePairList.add(new FieldValuePair("Custom.CommentDT", comment));
         fieldValuePairList.add(new FieldValuePair("Custom.DetailsDT", details));
@@ -102,4 +104,31 @@ public class AzureResource extends AlpineResource {
         return fieldValuePairList;
     }
 
+    private static List<FieldValuePair> getFieldValuePairs(AnalysisObject analysisObject, String title, String description) {
+
+        title = analysisObject.prefix() + ": " + title;
+        String comment = analysisObject.comment();
+        String details = analysisObject.analysisDetails();
+        String severity = Severity.getAzureSeverityFromDTSeverity(analysisObject.severity());
+
+        String reproSteps = analysisObject.reproSteps() == null ? "Repro steps was not set" : analysisObject.reproSteps();
+        String priority  = analysisObject.priority() == null ? "-1" : analysisObject.priority();
+        String size = analysisObject.size() == null ? "1" : analysisObject.size();
+
+        List<FieldValuePair> fieldValuePairList = new ArrayList<>();
+        // Default fields
+        fieldValuePairList.add(new FieldValuePair("System.Title", title));
+        fieldValuePairList.add(new FieldValuePair("System.Description", description));
+
+        // Common Microsoft fields
+        fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.Common.Severity", severity));
+        fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.Common.Priority", priority));
+        fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.Common.Scheduling.Size", size));
+
+        // Custom fields
+        fieldValuePairList.add(new FieldValuePair("Custom.REPRO_STEPS", reproSteps));
+        fieldValuePairList.add(new FieldValuePair("Custom.BUG_ANALYSIS", comment + "<br><br>" + details));
+
+        return fieldValuePairList;
+    }
 }
