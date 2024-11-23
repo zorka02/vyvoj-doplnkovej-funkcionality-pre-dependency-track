@@ -374,7 +374,7 @@ public class DatabaseResource {
             if(!exists) st.executeQuery(CREATE_TABLE);
 
             con.close();
-        }catch (SQLException _){}
+        }catch (SQLException ignore){}
     }
 
     // Contains 2 queries:

@@ -18,6 +18,7 @@ import org.dependencytrack.resources.custom.exceptions.ConnectionException;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 
@@ -98,15 +99,15 @@ public class AzureResource extends AlpineResource {
         fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.Common.Severity", severity));
         fieldValuePairList.add(new FieldValuePair("Custom.SeverityDT", analysisObject.severity()));
         fieldValuePairList.add(new FieldValuePair("Custom.CommentDT", comment));
-        fieldValuePairList.add(new FieldValuePair("Custom.DetailsDT", details));
+        fieldValuePairList.add(new FieldValuePair("Custom.DetailsDT", details + "<br><br> " + buildReproStepsTable("soruce",analysisObject.project(),analysisObject.component(),"1.0",analysisObject.vulnerability(),"1.0",details)));
         fieldValuePairList.add(new FieldValuePair("Custom.CVSSVECTOR", analysisObject.cvssV3Vector()));
 
         return fieldValuePairList;
     }
 
-    private static List<FieldValuePair> getFieldValuePairs(AnalysisObject analysisObject, String title, String description) {
+    private static List<FieldValuePair> getFieldValuePairs(AnalysisObject analysisObject, String workItemTitle, String description) {
 
-        title = analysisObject.prefix() + ": " + title;
+        String title = analysisObject.prefix() + ": " + workItemTitle;
         String comment = analysisObject.comment();
         String details = analysisObject.analysisDetails();
         String severity = Severity.getAzureSeverityFromDTSeverity(analysisObject.severity());
@@ -127,8 +128,73 @@ public class AzureResource extends AlpineResource {
 
         // Custom fields
         fieldValuePairList.add(new FieldValuePair("Custom.REPRO_STEPS", reproSteps));
-        fieldValuePairList.add(new FieldValuePair("Custom.BUG_ANALYSIS", comment + "<br><br>" + details));
+        fieldValuePairList.add(new FieldValuePair("Custom.BUG_ANALYSIS", comment));
 
         return fieldValuePairList;
+    }
+
+    private static String buildReproStepsTable(String source, String project, String component, String version, String CVE, String BaseScore, String investigation){
+        List<String> headerFields = getHeaderFields();
+        List<String> dataFields = getDataFields(source,project,component,version,CVE,BaseScore,investigation);
+
+        StringBuilder table = new StringBuilder("<table style='border-collapse: collapse;'>\n");
+
+        // Table header
+        table.append("\t<tr>\n");
+        for (String fieldText : headerFields) {
+            table.append(createHeaderCell(fieldText));
+        }
+        table.append("\t</tr>\n");
+
+        // Table Data
+        table.append("\t<tr>\n");
+        for (String fieldText : dataFields) {
+            table.append(createDataCell(fieldText));
+        }
+        table.append("\t</tr>\n");
+
+        table.append("</table>");
+        return table.toString();
+    }
+
+    private static String createHeaderCell(String headerText){
+        String headerStyle = "\t\t<th style='background:#2972B8; color:white; padding:10px; border:1px solid lightgray; border-collapse:collapse;'>";
+
+        return headerStyle + headerText + "</th>\n";
+    }
+
+    private static String createDataCell(String dataText){
+        String dataStyle = "\t\t<td style='padding:5px; border:1px solid lightgray; border-collapse:collapse;'>";
+        return dataStyle + dataText + "</td>\n";
+    }
+
+    private static List<String> getDataFields(String source, String project, String component, String version, String CVE, String BaseScore, String investigation){
+        List<String> dataFields = new ArrayList<>();
+
+        dataFields.add(new Date().toString());
+        dataFields.add(source);
+        dataFields.add(project);
+        dataFields.add(component);
+        dataFields.add(version);
+        dataFields.add(CVE);
+        dataFields.add(BaseScore);
+        dataFields.add(investigation);
+
+        return dataFields;
+    }
+
+    private static List<String> getHeaderFields(){
+        List<String> headerFields = new ArrayList<>();
+
+        headerFields.add("Notification Settings");
+        headerFields.add("Source");
+        headerFields.add("Device/Project");
+        headerFields.add("Component");
+        headerFields.add("Current Version");
+        headerFields.add("CVE (NVD link)");
+        headerFields.add("Base Score (NVD)");
+        headerFields.add("Investigation");
+
+        return headerFields;
     }
 }
