@@ -61,7 +61,7 @@ export default {
     };
   },
   mounted() {
-    this.loadAzureProjectSettings();
+      this.loadAzureProjectSettings();
   },
   methods: {
     initializeTooltips: function () {
@@ -72,6 +72,8 @@ export default {
       this.axios
         .post(url, {
           UUID: this.uuid,
+          azureAlias: this.alias,
+          organization: this.organization,
         })
         .then(() => {
           this.$toastr.s(this.$t('admin.azure_project_settings'));
@@ -100,8 +102,8 @@ export default {
         })
         .then((response) => {
           const data = response.data;
-          this.alias = data.project || '';
-          this.organization = data.organization || '';
+          this.alias = data.project || null;
+          this.organization = data.organization || null;
           this.$toastr.s(this.$t('admin.azure_project_settings_loaded'));
           `${console.log('Organization:', this.organization)}`;
           `${console.log('Alias:', this.alias)}`;
