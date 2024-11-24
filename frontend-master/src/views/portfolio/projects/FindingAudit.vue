@@ -557,7 +557,7 @@ export default {
         .post(
           url,
           {
-            project: this.projectUuid,
+            projectUUID: this.projectUuid,
             component: this.finding.component.name,
             vulnerability: this.finding.vulnerability.vulnId,
             analysisDetails: this.analysisDetails,
