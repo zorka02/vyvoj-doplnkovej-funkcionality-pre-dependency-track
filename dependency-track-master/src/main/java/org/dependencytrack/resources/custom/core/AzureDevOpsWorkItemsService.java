@@ -53,7 +53,7 @@ public class AzureDevOpsWorkItemsService {
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
             if (!(response.statusCode() == HttpURLConnection.HTTP_CREATED) && responseCodeNotOK(response.statusCode()))
-                throw new ConnectionException("Failed to create bug. Response code: " + response.statusCode());
+                throw new ConnectionException("Failed to create bug. Response code: " + response.statusCode() + " " + response.body());
 
             int id =  new JSONObject(response.body()).getInt("id");
             DatabaseResource.saveWorkItem(workItemObject,id);

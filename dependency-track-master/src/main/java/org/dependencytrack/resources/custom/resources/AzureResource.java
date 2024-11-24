@@ -45,10 +45,11 @@ public class AzureResource extends AlpineResource {
         String title = "Issue for vulnerability: '" + analysisObject.vulnerability() + "'";
         String description = "This issue refers to component '" + analysisObject.component() + "' for project " + analysisObject.projectUUID() + "'";
 
-        List<FieldValuePair> fvList = getFieldValuePairs(analysisObject, title, description);
-        try {
 
+        try {
             ProjectOrganizationPair projectData = DatabaseResource.getProjectData(analysisObject.projectUUID());
+            List<FieldValuePair> fvList = getFieldValuePairs(analysisObject, title, description);
+
             WorkItemObject workItemObject = new WorkItemObject(analysisObject.projectUUID(),analysisObject.component(),analysisObject.vulnerability());
             String pat = DatabaseResource.getAccessToken(analysisObject.username(), projectData.organization());
             int workItemID = getWorkItemID(projectData.organization(), projectData.project(), pat, workItemObject);
@@ -104,11 +105,12 @@ public class AzureResource extends AlpineResource {
         // Default fields
         fieldValuePairList.add(new FieldValuePair("System.Title", title));
         fieldValuePairList.add(new FieldValuePair("System.Description", description));
+        fieldValuePairList.add(new FieldValuePair("System.Tags", "pes;macka"));
 
         // Common Microsoft fields
         fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.Common.Severity", severity));
         fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.Common.Priority", priority));
-        fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.Common.Scheduling.Size", size));
+        fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.Scheduling.Size", size));
 
         // Custom fields
         // TODO: Add to analysis object fields as source,version and Base Score (Needs further discussion with the teams)

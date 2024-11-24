@@ -56,7 +56,7 @@ public class DatabaseResource {
             statement.setInt(1, workItemID);
             statement.setString(2, workItemObject.vulnerability());
             statement.setString(3, workItemObject.component());
-            statement.setString(3, workItemObject.projectUUID());
+            statement.setString(4, workItemObject.projectUUID());
 
             statement.executeUpdate();
 

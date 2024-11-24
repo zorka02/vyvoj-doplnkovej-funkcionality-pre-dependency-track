@@ -43,7 +43,8 @@ public record AnalysisObject(
         String username,
         String priority,
         String size,
-        String prefix) {
+        String prefix,
+        String cvssV3Vector) {
 
 
     @JsonCreator
@@ -56,7 +57,8 @@ public record AnalysisObject(
                           @JsonProperty(value = "username") String username,
                           @JsonProperty(value = "priority") String priority,
                           @JsonProperty(value = "size") String size,
-                          @JsonProperty(value = "prefix") String prefix) {
+                          @JsonProperty(value = "prefix") String prefix,
+                          @JsonProperty(value = "cvssV3Vector") String cvssV3Vector) {
         this.projectUUID = projectUUID;
         this.component = component;
         this.vulnerability = vulnerability;
@@ -67,5 +69,6 @@ public record AnalysisObject(
         this.priority = priority;
         this.size = size;
         this.prefix = prefix;
+        this.cvssV3Vector = cvssV3Vector;
     }
 }
