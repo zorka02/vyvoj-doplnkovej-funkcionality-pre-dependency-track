@@ -111,6 +111,7 @@ public class AzureResource extends AlpineResource {
         fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.Common.Scheduling.Size", size));
 
         // Custom fields
+        // TODO: Add to analysis object fields as source,version and Base Score (Needs further discussion with the teams)
         fieldValuePairList.add(new FieldValuePair("Custom.REPRO_STEPS", buildReproStepsTable("soruce",analysisObject.projectUUID(),analysisObject.component(),"1.0",analysisObject.vulnerability(),"1.0",details)));
         fieldValuePairList.add(new FieldValuePair("Custom.BUG_ANALYSIS", comment));
 
