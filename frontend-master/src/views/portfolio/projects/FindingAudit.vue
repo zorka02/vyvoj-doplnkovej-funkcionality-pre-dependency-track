@@ -559,12 +559,15 @@ export default {
           {
             project: this.projectUuid,
             component: this.finding.component.name,
-            username: this.currentUser.username,
             vulnerability: this.finding.vulnerability.vulnId,
             analysisDetails: this.analysisDetails,
             comment: this.comment,
-            cvssV3Vector: this.vulnerability.cvssV3Vector,
             severity: this.vulnerability.severity,
+            username: this.currentUser.username,
+            priority: '',
+            size: '',
+            prefix: '',
+            cvssV3Vector: this.vulnerability.cvssV3Vector,
           },
           {
             headers: {
