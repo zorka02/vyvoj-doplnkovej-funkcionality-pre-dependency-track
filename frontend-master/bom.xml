@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<bom xmlns="http://cyclonedx.org/schema/bom/1.3" serialNumber="urn:uuid:9a17796e-76fa-4665-bdf7-77401f01ded2" version="1">
+<bom xmlns="http://cyclonedx.org/schema/bom/1.3" serialNumber="urn:uuid:2b32deb2-c10c-4bcc-a62f-bd803c9c8704" version="1">
   <metadata>
-    <timestamp>2024-11-21T15:15:27.934Z</timestamp>
+    <timestamp>2024-11-24T14:32:07.553Z</timestamp>
     <tools>
       <tool>
         <vendor>CycloneDX</vendor>
@@ -1076,12 +1076,13 @@
     <dependency ref="pkg:npm/core-js@3.36.1">
       <dependency ref="pkg:npm/webpack@4.46.0"/>
     </dependency>
-    <dependency ref="pkg:npm/lodash-es@4.17.21"/>
+    <dependency ref="pkg:npm/lodash-es@4.17.21">
+      <dependency ref="pkg:npm/webpack@4.46.0"/>
+    </dependency>
     <dependency ref="pkg:npm/%40dependencytrack/frontend@4.12.0">
       <dependency ref="pkg:npm/core-js@3.36.1"/>
       <dependency ref="pkg:npm/vue-toastr@2.1.2"/>
       <dependency ref="pkg:npm/flexver@1.1.1"/>
-      <dependency ref="pkg:npm/jquery@3.7.1"/>
       <dependency ref="pkg:npm/bootstrap-table@1.22.6"/>
       <dependency ref="pkg:npm/vue-axios@3.5.2"/>
       <dependency ref="pkg:npm/%40coreui/coreui-plugin-chartjs-custom-tooltips@1.3.1"/>
@@ -1114,8 +1115,10 @@
     </dependency>
     <dependency ref="pkg:npm/vue-toastr@2.1.2"/>
     <dependency ref="pkg:npm/flexver@1.1.1"/>
+    <dependency ref="pkg:npm/bootstrap-table@1.22.6">
+      <dependency ref="pkg:npm/jquery@3.7.1"/>
+    </dependency>
     <dependency ref="pkg:npm/jquery@3.7.1"/>
-    <dependency ref="pkg:npm/bootstrap-table@1.22.6"/>
     <dependency ref="pkg:npm/vue-axios@3.5.2">
       <dependency ref="pkg:npm/webpack@4.46.0"/>
     </dependency>
