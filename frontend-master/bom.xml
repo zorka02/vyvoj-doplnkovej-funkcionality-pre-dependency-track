@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<bom xmlns="http://cyclonedx.org/schema/bom/1.3" serialNumber="urn:uuid:2b32deb2-c10c-4bcc-a62f-bd803c9c8704" version="1">
+<bom xmlns="http://cyclonedx.org/schema/bom/1.3" serialNumber="urn:uuid:897ff6d9-6c73-4276-83bb-b9feb3e5244a" version="1">
   <metadata>
-    <timestamp>2024-11-24T14:32:07.553Z</timestamp>
+    <timestamp>2024-11-24T13:46:58.733Z</timestamp>
     <tools>
       <tool>
         <vendor>CycloneDX</vendor>
@@ -1076,9 +1076,7 @@
     <dependency ref="pkg:npm/core-js@3.36.1">
       <dependency ref="pkg:npm/webpack@4.46.0"/>
     </dependency>
-    <dependency ref="pkg:npm/lodash-es@4.17.21">
-      <dependency ref="pkg:npm/webpack@4.46.0"/>
-    </dependency>
+    <dependency ref="pkg:npm/lodash-es@4.17.21"/>
     <dependency ref="pkg:npm/%40dependencytrack/frontend@4.12.0">
       <dependency ref="pkg:npm/core-js@3.36.1"/>
       <dependency ref="pkg:npm/vue-toastr@2.1.2"/>
@@ -1124,6 +1122,7 @@
     </dependency>
     <dependency ref="pkg:npm/axios@1.7.4">
       <dependency ref="pkg:npm/buffer@4.9.2"/>
+      <dependency ref="pkg:npm/process@0.11.10"/>
     </dependency>
     <dependency ref="pkg:npm/buffer@4.9.2">
       <dependency ref="pkg:npm/base64-js@1.5.1"/>
@@ -1136,7 +1135,6 @@
     <dependency ref="pkg:npm/vue-loader@15.10.1"/>
     <dependency ref="pkg:npm/bootstrap-vue@2.23.1">
       <dependency ref="pkg:npm/portal-vue@2.1.7"/>
-      <dependency ref="pkg:npm/process@0.11.10"/>
     </dependency>
     <dependency ref="pkg:npm/portal-vue@2.1.7"/>
     <dependency ref="pkg:npm/vue-chartjs@3.5.1">
