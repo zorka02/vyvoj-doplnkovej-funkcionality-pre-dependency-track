@@ -7,6 +7,8 @@ import jakarta.ws.rs.core.Response;
 import org.dependencytrack.resources.custom.dataObjects.ProjectData;
 import org.dependencytrack.resources.custom.dataObjects.AccessTokenObject;
 import org.dependencytrack.resources.custom.common.ProjectOrganizationPair;
+import org.dependencytrack.resources.custom.dataObjects.WorkItemObject;
+import org.dependencytrack.resources.custom.exceptions.AzureWorkItemException;
 
 import java.sql.*;
 import java.util.regex.Pattern;
@@ -27,6 +29,43 @@ public class DatabaseResource {
     // #----------------------------#
     // | Section for insert queries |
     // #----------------------------#
+
+    // Takes in object which contains PAT, username and organization
+    // Checks if table already contains a combination of username
+    // and organization, if:
+    // Yes -> Updates the PAT value with value passed in object
+    // No  -> Inserts new entry into table with specified values
+    // Returns:
+    //        - OK - if access token was saved or updated
+    //        - INTERNAL_SERVER_ERROR - otherwise
+
+    public static void saveWorkItem(WorkItemObject workItemObject, int workItemID) throws AzureWorkItemException {
+
+        try{
+            createAllTables();
+        }catch(SQLException e){
+            throw new AzureWorkItemException("Error while creating tables");
+        }
+
+        String query = "INSERT INTO WORKITEM(ID,vulnerability,component,project_UUID) VALUES (?,?,?,?)";
+
+        try {
+            Connection con = getConnection();
+
+            PreparedStatement statement = con.prepareStatement(query);
+            statement.setInt(1, workItemID);
+            statement.setString(2, workItemObject.vulnerability());
+            statement.setString(3, workItemObject.component());
+            statement.setString(3, workItemObject.projectUUID());
+
+            statement.executeUpdate();
+
+            con.close();
+
+        }catch (SQLException e) {
+            throw new AzureWorkItemException("Error while inserting entity into table: " + e.getMessage());
+        }
+    }
 
     // Takes in object which contains PAT, username and organization
     // Checks if table already contains a combination of username
@@ -240,15 +279,49 @@ public class DatabaseResource {
     // | Section for select queries |
     // #----------------------------#
 
-    // Takes in username and project UUID
-    // Finds PAT, organization and project name needed
-    // to create or update Azure devops work item.
-    // Returns: project data object containing,
-    //          PAT, organization and project name.
+    // Takes in workItemObject containing project UUID
+    //  component and vulnerability.
+    // Checks if the combination of variables exists in
+    // work item table.
+    // Returns:
+    //         - -2 if an exception occurred
+    //         - -1 if no ID exists for specified combination
+    //         - ID of specified work item
 
-    public static ProjectOrganizationPair getProjectAccessData(String projectUUID) {
+    public static int getWorkItemID(WorkItemObject workItemObject) {
 
-        return getProjectData(projectUUID);
+        String projectUUID = workItemObject.projectUUID();
+        String component = workItemObject.component();
+        String vulnerability = workItemObject.vulnerability();
+
+        try{
+            createAllTables();
+        }catch(SQLException e){ return -2;}
+
+        try {
+            String query = "SELECT ID FROM WORKITEM WHERE project_UUID = ? AND component = ? AND vulnerability = ?";
+
+            Connection con = getConnection();
+            PreparedStatement statement = con.prepareStatement(query);
+
+            statement.setString(1, projectUUID);
+            statement.setString(2, component);
+            statement.setString(3, vulnerability);
+
+            ResultSet rs = statement.executeQuery();
+
+            if (!rs.next()) return -1;
+
+            int id = rs.getInt("ID");
+
+            rs.close();
+            con.close();
+
+            return id;
+        }catch (SQLException e) {
+            return -2;
+        }
+
     }
 
     // Takes in username and organization that is associated
@@ -358,7 +431,6 @@ public class DatabaseResource {
 
     // Checks if specific table exists, if not
     // executes query that creates that table
-
     private static void createIfNotExists(String TABLE_EXISTS, String CREATE_TABLE) {
 
         try{
@@ -428,7 +500,7 @@ public class DatabaseResource {
                 + "PAT VARCHAR(84) NOT NULL,"
                 + "username VARCHAR(50) NOT NULL,"
                 + "organization VARCHAR(50) NOT NULL," +
-                "PRIMARY KEY (username,organization)," +
+                "PRIMARY KEY(username,organization)," +
                 "FOREIGN KEY(organization) REFERENCES ORGANIZATION(organization_name));";
 
         createIfNotExists(TABLE_EXISTS, CREATE_TABLE);
@@ -473,7 +545,7 @@ public class DatabaseResource {
     // Column 2: vulnerability  | VARCHAR(52)
     // Column 3: component      | VARCHAR(52)
     // Column 4: project_UUID   | CHAR(52)
-    // PRIMARY KEY (ID)
+    // PRIMARY KEY (vulnerability,component,project_UUID)
     // FOREIGN KEY(project_UUID) REFERENCES PROJECT(UUID)
 
     private static void createWorkItemTable() {
@@ -487,10 +559,11 @@ public class DatabaseResource {
                 "   );";
 
         String CREATE_TABLE = "CREATE TABLE WORKITEM("
-                + "ID INT NOT NULL PRIMARY KEY,"
+                + "ID INT NOT NULL ,"
                 + "vulnerability VARCHAR(52) NOT NULL,"
                 + "component VARCHAR(52) NOT NULL,"
                 + "project_UUID CHAR(52) NOT NULL," +
+                "PRIMARY KEY(vulnerability,component,project_UUID)," +
                 "FOREIGN KEY(project_UUID) REFERENCES PROJECTS(UUID));";
 
         createIfNotExists(TABLE_EXISTS, CREATE_TABLE);

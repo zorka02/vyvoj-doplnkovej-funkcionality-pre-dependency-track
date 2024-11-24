@@ -3,8 +3,10 @@ package org.dependencytrack.resources.custom.core;
 
 import io.swagger.v3.oas.models.PathItem;
 import org.dependencytrack.resources.custom.common.FieldValuePair;
+import org.dependencytrack.resources.custom.dataObjects.WorkItemObject;
 import org.dependencytrack.resources.custom.exceptions.AzureWorkItemException;
 import org.dependencytrack.resources.custom.exceptions.ConnectionException;
+import org.dependencytrack.resources.custom.resources.DatabaseResource;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -37,12 +39,12 @@ public class AzureDevOpsWorkItemsService {
     }
 
 
-    public static void createAzureDevOpsIssue(String organization, String project, String pat, String workItem, List<FieldValuePair> fieldValuePairList) throws ConnectionException {
+    public static void createAzureDevOpsIssue(WorkItemObject workItemObject,String organization, String project, String pat, String workItemType, List<FieldValuePair> fieldValuePairList) throws ConnectionException, AzureWorkItemException {
 
         verifyFilledFields(organization, project, pat);
 
         try (HttpClient client = HttpClient.newHttpClient()) {
-            String url = buildCreateWorkItemUrl(organization, project, workItem);
+            String url = buildCreateWorkItemUrl(organization, project, workItemType);
 
             String jsonPayload = PayloadBuilder.buildPayload(fieldValuePairList);
 
@@ -53,13 +55,13 @@ public class AzureDevOpsWorkItemsService {
             if (!(response.statusCode() == HttpURLConnection.HTTP_CREATED) && responseCodeNotOK(response.statusCode()))
                 throw new ConnectionException("Failed to create bug. Response code: " + response.statusCode());
 
-            System.out.println("Bug created successfully.");
-
-            //TODO inset new work item into local database
-            Integer id =  new JSONObject(response.body()).getInt("id");
+            int id =  new JSONObject(response.body()).getInt("id");
+            DatabaseResource.saveWorkItem(workItemObject,id);
 
         } catch (IOException | InterruptedException e) {
             throw new ConnectionException("Unable to establish connection to Azure DevOps API", e);
+        } catch (AzureWorkItemException e) {
+            throw new AzureWorkItemException(e.getMessage());
         }
     }
 
@@ -86,14 +88,17 @@ public class AzureDevOpsWorkItemsService {
         }
     }
 
-    public static int getWorkItemID(String organization, String project, String pat, String title) throws ConnectionException, AzureWorkItemException {
+    public static int getWorkItemID(String organization, String project, String pat, WorkItemObject workItemObject) throws ConnectionException, AzureWorkItemException {
 
         try (HttpClient client = HttpClient.newHttpClient()) {
 
             String  url = buildSelectWorkItemUrl(organization, project);
-            // TODO implement to get work item ID form local database
-            int workItemID = 0;
-            if (workItemID==-1) return -1;
+
+            int workItemID = DatabaseResource.getWorkItemID(workItemObject);
+
+            if (workItemID == -1) return -1;
+            else if (workItemID == -2) throw new AzureWorkItemException("Error while accessing the local work item database");
+
             String wiqlQuery = buildWIQLQuery(project, workItemID);
 
             HttpRequest request = createHttpRequest(url, pat, "application/json", PathItem.HttpMethod.POST, wiqlQuery);
