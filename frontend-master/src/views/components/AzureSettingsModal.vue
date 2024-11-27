@@ -23,7 +23,7 @@
     <b-input-group-form-input
       id="api-key-input"
       input-group-size="mb-3"
-      type="text"
+      type="password"
       v-model="pat"
       lazy="true"
       required="true"

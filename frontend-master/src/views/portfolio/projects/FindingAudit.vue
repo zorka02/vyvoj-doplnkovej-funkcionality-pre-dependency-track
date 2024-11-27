@@ -113,6 +113,43 @@
           trim
         />
       </b-form-group>
+
+      <b-input-group-form-input
+        id="prefix-input"
+        input-group-size="mb-3"
+        type="text"
+        v-model="prefix"
+        lazy="true"
+        autofocus="false"
+        :label="$t('message.prefix')"
+        :state="null"
+      />
+
+      <b-input-group-form-input
+        id="size-input"
+        input-group-size="mb-3"
+        type="number"
+        v-model="size"
+        lazy="true"
+        autofocus="false"
+        :label="this.$t('message.size')"
+        :state="null"
+      />
+
+      <b-form-group
+        id="fieldset-9"
+        :label="this.$t('message.priority')"
+        label-for="input-9"
+      >
+        <b-form-select
+          v-model="priority"
+          :options="priorityChoices"
+          style="flex: 0 1 auto; width: auto; margin-right: 2rem"
+          v-b-tooltip.hover
+          :title="this.$t('message.priority')"
+        />
+      </b-form-group>
+
       <div class="pull-right">
         <b-button
           variant="outline-primary"
@@ -272,6 +309,15 @@ import BootstrapToggle from 'vue-bootstrap-toggle';
 import permissionsMixin from '@/mixins/permissionsMixin';
 import globalVarsMixin from '@/mixins/globalVarsMixin';
 import { getToken } from '@/shared/permissions';
+import ProjectDependencyGraph from '@/views/portfolio/projects/ProjectDependencyGraph.vue';
+import ProjectPolicyViolations from '@/views/portfolio/projects/ProjectPolicyViolations.vue';
+import ProjectComponents from '@/views/portfolio/projects/ProjectComponents.vue';
+import ProjectFindings from '@/views/portfolio/projects/ProjectFindings.vue';
+import ProjectEpss from '@/views/portfolio/projects/ProjectEpss.vue';
+import ProjectsAzureProjectSettings from '@/views/portfolio/projects/ProjectsAzureProjectSettings.vue';
+import ProjectDashboard from '@/views/portfolio/projects/ProjectDashboard.vue';
+import ProjectServices from '@/views/portfolio/projects/ProjectServices.vue';
+import BInputGroupFormInput from '@/forms/BInputGroupFormInput.vue';
 
 export default {
   props: {
@@ -280,9 +326,30 @@ export default {
   },
   data() {
     return {
+      prefix: '',
+      size: '',
       auditTrail: null,
       comment: '',
       isSuppressed: !!this.finding?.analysis?.isSuppressed,
+      priority: '',
+      priorityChoices: [
+        {
+          value: '1',
+          text: '1',
+        },
+        {
+          value: '2',
+          text: '2',
+        },
+        {
+          value: '3',
+          text: '3',
+        },
+        {
+          value: '4',
+          text: '4',
+        },
+      ],
       analysisChoices: [
         { value: 'NOT_SET', text: this.$t('message.not_set') },
         { value: 'EXPLOITABLE', text: this.$t('message.exploitable') },
@@ -564,9 +631,9 @@ export default {
             comment: this.comment,
             severity: this.vulnerability.severity,
             username: this.currentUser.username,
-            priority: '',
-            size: '',
-            prefix: '',
+            priority: this.priority,
+            size: this.size,
+            prefix: this.prefix,
             cvssV3Vector: this.vulnerability.cvssV3Vector,
           },
           {
@@ -596,6 +663,15 @@ export default {
     this.getVulnerabilityObject();
   },
   components: {
+    BInputGroupFormInput,
+    ProjectServices,
+    ProjectDashboard,
+    ProjectsAzureProjectSettings,
+    ProjectEpss,
+    ProjectFindings,
+    ProjectComponents,
+    ProjectPolicyViolations,
+    ProjectDependencyGraph,
     BootstrapToggle,
   },
 };

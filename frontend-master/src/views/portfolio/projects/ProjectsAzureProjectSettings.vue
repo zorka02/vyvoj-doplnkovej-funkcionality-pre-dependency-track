@@ -39,12 +39,7 @@
 
 <script>
 import $ from 'jquery';
-import Vue from 'vue';
-import common from '../../../shared/common';
-import SeverityProgressBar from '../../components/SeverityProgressBar';
-import xssFilters from 'xss-filters';
 import permissionsMixin from '../../../mixins/permissionsMixin';
-import { loadUserPreferencesForBootstrapTable } from '@/shared/utils';
 import BInputGroupFormInput from '@/forms/BInputGroupFormInput.vue';
 
 export default {
@@ -61,7 +56,7 @@ export default {
     };
   },
   mounted() {
-      this.loadAzureProjectSettings();
+    this.loadAzureProjectSettings();
   },
   methods: {
     initializeTooltips: function () {
@@ -92,10 +87,6 @@ export default {
     },
     loadAzureProjectSettings: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.uuid}`;
-      `${console.log('URL:', url)}`;
-      `${console.log('UUID:', this.uuid)}`;
-      `${console.log('Alias:', this.alias)}`;
-      `${console.log('Organization:', this.organization)}`;
       this.axios
         .post(url, {
           UUID: this.uuid,
@@ -104,9 +95,7 @@ export default {
           const data = response.data;
           this.alias = data.project || null;
           this.organization = data.organization || null;
-          this.$toastr.s(this.$t('admin.azure_project_settings_loaded'));
-          `${console.log('Organization:', this.organization)}`;
-          `${console.log('Alias:', this.alias)}`;
+          // this.$toastr.s(this.$t('admin.azure_project_settings_loaded'));
         })
         .catch((error) => {
           if (error.response && error.response.data) {
