@@ -11,6 +11,7 @@ import org.dependencytrack.auth.Permissions;
 import org.dependencytrack.resources.custom.common.ProjectOrganizationPair;
 import org.dependencytrack.resources.custom.common.FieldValuePair;
 import org.dependencytrack.resources.custom.common.Severity;
+import org.dependencytrack.resources.custom.common.Util;
 import org.dependencytrack.resources.custom.dataObjects.AnalysisObject;
 import org.dependencytrack.resources.custom.dataObjects.WorkItemObject;
 import org.dependencytrack.resources.custom.exceptions.AzureWorkItemException;
@@ -105,7 +106,7 @@ public class AzureResource extends AlpineResource {
         // Default fields
         fieldValuePairList.add(new FieldValuePair("System.Title", title));
         fieldValuePairList.add(new FieldValuePair("System.Description", description));
-        fieldValuePairList.add(new FieldValuePair("System.Tags", "pes;macka"));
+        fieldValuePairList.add(new FieldValuePair("System.Tags", "tag1;tag2"));
 
         // Common Microsoft fields
         fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.Common.Severity", severity));
@@ -115,7 +116,7 @@ public class AzureResource extends AlpineResource {
         // Custom fields
         // TODO: Add to analysis object fields as source,version and Base Score (Needs further discussion with the teams)
         fieldValuePairList.add(new FieldValuePair("Custom.REPRO_STEPS", buildReproStepsTable("soruce",analysisObject.projectUUID(),analysisObject.component(),"1.0",analysisObject.vulnerability(),"1.0",details)));
-        fieldValuePairList.add(new FieldValuePair("Custom.BUG_ANALYSIS", comment));
+        fieldValuePairList.add(new FieldValuePair("Custom.BUG_ANALYSIS", Util.getNowTime() + "<br>" + comment));
 
         return fieldValuePairList;
     }
@@ -158,10 +159,7 @@ public class AzureResource extends AlpineResource {
     private static List<String> getDataFields(String source, String project, String component, String version, String CVE, String BaseScore, String investigation){
         List<String> dataFields = new ArrayList<>();
 
-        LocalDateTime myDateObj = LocalDateTime.now();
-        DateTimeFormatter myFormatObj = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
-
-        dataFields.add(myDateObj.format(myFormatObj));
+        dataFields.add(Util.getNowTime());
         dataFields.add(source);
         dataFields.add(project);
         dataFields.add(component);

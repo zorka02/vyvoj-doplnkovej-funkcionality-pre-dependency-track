@@ -3,6 +3,7 @@ package org.dependencytrack.resources.custom.core;
 
 import io.swagger.v3.oas.models.PathItem;
 import org.dependencytrack.resources.custom.common.FieldValuePair;
+import org.dependencytrack.resources.custom.common.Util;
 import org.dependencytrack.resources.custom.dataObjects.WorkItemObject;
 import org.dependencytrack.resources.custom.exceptions.AzureWorkItemException;
 import org.dependencytrack.resources.custom.exceptions.ConnectionException;
@@ -74,6 +75,7 @@ public class AzureDevOpsWorkItemsService {
 
             String url = buildUpdateWorkItemUrl(organization, project, workItemID);
 
+            updateFieldValuePairs(fieldValuePairList, url, pat, client);
             String jsonPayload = PayloadBuilder.buildPayload(fieldValuePairList);
 
             HttpRequest request = createHttpRequest(url, pat, "application/json-patch+json", PathItem.HttpMethod.PATCH,jsonPayload);
@@ -81,11 +83,43 @@ public class AzureDevOpsWorkItemsService {
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
             if (responseCodeNotOK(response.statusCode()))
-                throw new ConnectionException("Failed to update bug. Response code: " + response.statusCode());
+                throw new ConnectionException("Failed to update bug. Response code: " + response.statusCode() + response.body());
 
         } catch (IOException | InterruptedException e) {
             throw new ConnectionException("Unable to establish connection to Azure DevOps API", e);
         }
+    }
+
+    private static void updateFieldValuePairs(List<FieldValuePair> fieldValuePairList, String url, String pat, HttpClient client) throws IOException, InterruptedException {
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .header("Authorization", "Basic " + encodeBase64(":" + pat))
+                .GET()
+                .build();
+
+        HttpResponse<String> jsonResponse = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+        JSONObject jsonObject = new  JSONObject(jsonResponse.body());
+
+        JSONObject fields = (JSONObject) jsonObject.get("fields");
+        String reproTable = fields.getString("Custom.REPRO_STEPS");
+        String analysis = fields.getString("Custom.BUG_ANALYSIS");
+
+
+        String newValue;
+
+        for (FieldValuePair fieldValuePair : fieldValuePairList) {
+
+            if( !fieldValuePair.fieldName().equals("Custom.REPRO_STEPS") && !fieldValuePair.fieldName().equals("Custom.BUG_ANALYSIS"))
+              continue;
+
+            newValue = fieldValuePair.fieldValue();
+
+            if (fieldValuePair.fieldName().equals("Custom.REPRO_STEPS")) fieldValuePair.setFieldValue(reproTable.replace("\"","'") + "<br><br>" + newValue);
+            else fieldValuePair.setFieldValue(newValue + "<br><br>" + analysis);
+        }
+
     }
 
     public static int getWorkItemID(String organization, String project, String pat, WorkItemObject workItemObject) throws ConnectionException, AzureWorkItemException {
