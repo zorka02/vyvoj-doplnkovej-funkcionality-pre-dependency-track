@@ -60,6 +60,9 @@ export default {
       alias: null,
     };
   },
+  mounted() {
+      this.loadAzureProjectSettings();
+  },
   methods: {
     initializeTooltips: function () {
       $('[data-toggle="tooltip"]').tooltip();
@@ -79,6 +82,35 @@ export default {
           if (error.response && error.response.data) {
             const errorMessage = error.response.data;
 
+            this.$toastr.w(
+              errorMessage || this.$t('condition.unsuccessful_action'),
+            );
+          } else {
+            this.$toastr.w(this.$t('condition.unsuccessful_action'));
+          }
+        });
+    },
+    loadAzureProjectSettings: function () {
+      let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.uuid}`;
+      `${console.log('URL:', url)}`;
+      `${console.log('UUID:', this.uuid)}`;
+      `${console.log('Alias:', this.alias)}`;
+      `${console.log('Organization:', this.organization)}`;
+      this.axios
+        .post(url, {
+          UUID: this.uuid,
+        })
+        .then((response) => {
+          const data = response.data;
+          this.alias = data.project || null;
+          this.organization = data.organization || null;
+          this.$toastr.s(this.$t('admin.azure_project_settings_loaded'));
+          `${console.log('Organization:', this.organization)}`;
+          `${console.log('Alias:', this.alias)}`;
+        })
+        .catch((error) => {
+          if (error.response && error.response.data) {
+            const errorMessage = error.response.data;
             this.$toastr.w(
               errorMessage || this.$t('condition.unsuccessful_action'),
             );
