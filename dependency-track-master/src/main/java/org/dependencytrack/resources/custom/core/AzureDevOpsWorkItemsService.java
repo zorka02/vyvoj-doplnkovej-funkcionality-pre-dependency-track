@@ -6,6 +6,7 @@ import org.dependencytrack.resources.custom.common.FieldValuePair;
 import org.dependencytrack.resources.custom.dataObjects.WorkItemObject;
 import org.dependencytrack.resources.custom.exceptions.AzureWorkItemException;
 import org.dependencytrack.resources.custom.exceptions.ConnectionException;
+import org.dependencytrack.resources.custom.exceptions.DatabaseException;
 import org.dependencytrack.resources.custom.resources.DatabaseResource;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -62,7 +63,7 @@ public class AzureDevOpsWorkItemsService {
             throw new ConnectionException("Unable to establish connection to Azure DevOps API", e);
         } catch (AzureWorkItemException e) {
             throw new AzureWorkItemException(e.getMessage());
-        }
+        } catch (DatabaseException ignore) {}
     }
 
 

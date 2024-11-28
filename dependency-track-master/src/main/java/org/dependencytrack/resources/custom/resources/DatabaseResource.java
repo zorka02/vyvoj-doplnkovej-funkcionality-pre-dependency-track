@@ -45,13 +45,9 @@ public class DatabaseResource {
     //        - OK - if access token was saved or updated
     //        - INTERNAL_SERVER_ERROR - otherwise
 
-    public static void saveWorkItem(WorkItemObject workItemObject, int workItemID) throws AzureWorkItemException, ConnectionException {
+    public static void saveWorkItem(WorkItemObject workItemObject, int workItemID) throws DatabaseException, AzureWorkItemException, ConnectionException {
 
-        try{
-            createAllTables();
-        }catch(DatabaseException e){
-            throw new AzureWorkItemException(e.getMessage());
-        }
+        createAllTables();
 
         String query = "INSERT INTO WORKITEM(ID,vulnerability,component,project_UUID) VALUES (?,?,?,?)";
 
@@ -307,11 +303,7 @@ public class DatabaseResource {
         String component = workItemObject.component();
         String vulnerability = workItemObject.vulnerability();
 
-        try{
-            createAllTables();
-        }catch(DatabaseException e){
-            return -2;
-        }
+        if(!createAllTables()) return -2;
 
         try {
             String query = "SELECT ID FROM WORKITEM WHERE project_UUID = ? AND component = ? AND vulnerability = ?";
@@ -347,11 +339,8 @@ public class DatabaseResource {
     //         - Personal access token otherwise
 
     public static String getAccessToken(String username, String organization) throws DatabaseException, ConnectionException {
-        try{
-            createAllTables();
-        }catch(DatabaseException e){
-            throw new DatabaseException(e.getMessage());
-        }
+
+        createAllTables();
 
         if(hasUnsafeCharacters(username)) return null;
 
@@ -451,8 +440,8 @@ public class DatabaseResource {
 
     // Creates all tables needed for storing and retrieving data
 
-    private static void createAllTables() throws DatabaseException, ConnectionException {
-        if(tablesExists) return;
+    private static boolean createAllTables() throws ConnectionException {
+        if(tablesExists) return true;
 
         List<String> notCreatedTables = new ArrayList<>();
         try{
@@ -479,13 +468,12 @@ public class DatabaseResource {
             notCreatedTables.add("work item");
         }
 
-        if(notCreatedTables.size() == 1)
-            throw new DatabaseException("Couldn't create table " + notCreatedTables.getFirst());
-        else if(notCreatedTables.size() > 1)
-            throw new DatabaseException("Couldn't create tables:" + String.join(",", notCreatedTables));
+        if(!notCreatedTables.isEmpty())
+            return false;
 
 
         tablesExists = true;
+        return true;
     }
 
     // Checks if specific table exists, if not
