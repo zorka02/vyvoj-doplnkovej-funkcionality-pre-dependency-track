@@ -16,10 +16,8 @@ import org.dependencytrack.resources.custom.dataObjects.AnalysisObject;
 import org.dependencytrack.resources.custom.dataObjects.WorkItemObject;
 import org.dependencytrack.resources.custom.exceptions.AzureWorkItemException;
 import org.dependencytrack.resources.custom.exceptions.ConnectionException;
+import org.dependencytrack.resources.custom.exceptions.DatabaseException;
 
-import java.sql.SQLException;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -43,13 +41,9 @@ public class AzureResource extends AlpineResource {
     @PermissionRequired(Permissions.Constants.VULNERABILITY_ANALYSIS)
     public Response azureBugManager(AnalysisObject analysisObject) {
 
-        String title = "Issue for vulnerability: '" + analysisObject.vulnerability() + "'";
-        String description = "This issue refers to component '" + analysisObject.component() + "' for project " + analysisObject.projectUUID() + "'";
-
-
         try {
             ProjectOrganizationPair projectData = DatabaseResource.getProjectData(analysisObject.projectUUID());
-            List<FieldValuePair> fvList = getFieldValuePairs(analysisObject, title, description);
+            List<FieldValuePair> fvList = getFieldValuePairs(analysisObject);
 
             WorkItemObject workItemObject = new WorkItemObject(analysisObject.projectUUID(),analysisObject.component(),analysisObject.vulnerability());
             String pat = DatabaseResource.getAccessToken(analysisObject.username(), projectData.organization());
@@ -58,9 +52,7 @@ public class AzureResource extends AlpineResource {
             if(workItemID == -1) return createAzureBug(workItemObject,fvList, projectData, pat);
             else return updateAzureBug(fvList, projectData, pat, Integer.toString(workItemID));
 
-        }catch (SQLException e){
-            return Response.status(Response.Status.EXPECTATION_FAILED).entity(e.getMessage()).build();
-        } catch (ConnectionException | AzureWorkItemException e) {
+        }catch (ConnectionException | DatabaseException | AzureWorkItemException e){
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
     }
@@ -76,7 +68,7 @@ public class AzureResource extends AlpineResource {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
 
-        return Response.status(Response.Status.OK).entity("Bug created successfully").build();
+        return Response.status(Response.Status.OK).entity("Work item created").build();
     }
 
     public Response updateAzureBug(List<FieldValuePair> fvList, ProjectOrganizationPair projectOrganizationPair, String pat, String workItemID) {
@@ -87,26 +79,32 @@ public class AzureResource extends AlpineResource {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
 
-        return Response.status(Response.Status.OK).entity("Bug updated successfully").build();
+        return Response.status(Response.Status.OK).entity("Work item updated").build();
     }
 
 
-    private static List<FieldValuePair> getFieldValuePairs(AnalysisObject analysisObject, String workItemTitle, String description) {
+    private static List<FieldValuePair> getFieldValuePairs(AnalysisObject analysisObject) {
 
-        String title = analysisObject.prefix() + ": " + workItemTitle;
+        String title = analysisObject.prefix() + ": " + "Issue for vulnerability: " + analysisObject.vulnerability();
+        String description = analysisObject.description();
+
         String comment = analysisObject.comment();
         String details = analysisObject.analysisDetails();
         String severity = Severity.getAzureSeverityFromDTSeverity(analysisObject.severity());
 
         String priority  = analysisObject.priority() == null ? "-1" : analysisObject.priority();
         String size = analysisObject.size() == null ? "1" : analysisObject.size();
+        String tags = analysisObject.tags().replace(",",";");
+
+        String reproStepsTable = buildReproStepsTable(analysisObject.projectUUID(),analysisObject.component(),analysisObject.componentVersion(),analysisObject.vulnerability(),analysisObject.baseScore(),details);
+        String analysis = Util.getNowTime() + "<br>" + comment;
 
         List<FieldValuePair> fieldValuePairList = new ArrayList<>();
 
         // Default fields
         fieldValuePairList.add(new FieldValuePair("System.Title", title));
         fieldValuePairList.add(new FieldValuePair("System.Description", description));
-        fieldValuePairList.add(new FieldValuePair("System.Tags", "tag1;tag2"));
+        fieldValuePairList.add(new FieldValuePair("System.Tags", tags));
 
         // Common Microsoft fields
         fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.Common.Severity", severity));
@@ -114,16 +112,16 @@ public class AzureResource extends AlpineResource {
         fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.Scheduling.Size", size));
 
         // Custom fields
-        // TODO: Add to analysis object fields as source,version and Base Score (Needs further discussion with the teams)
-        fieldValuePairList.add(new FieldValuePair("Custom.REPRO_STEPS", buildReproStepsTable("soruce",analysisObject.projectUUID(),analysisObject.component(),"1.0",analysisObject.vulnerability(),"1.0",details)));
-        fieldValuePairList.add(new FieldValuePair("Custom.BUG_ANALYSIS", Util.getNowTime() + "<br>" + comment));
+        fieldValuePairList.add(new FieldValuePair("Custom.REPRO_STEPS", reproStepsTable));
+        fieldValuePairList.add(new FieldValuePair("Custom.BUG_ANALYSIS", analysis));
 
         return fieldValuePairList;
     }
 
-    private static String buildReproStepsTable(String source, String project, String component, String version, String CVE, String BaseScore, String investigation){
+    private static String buildReproStepsTable(String project, String component, String version, String CVE, String BaseScore, String investigation){
+
         List<String> headerFields = getHeaderFields();
-        List<String> dataFields = getDataFields(source,project,component,version,CVE,BaseScore,investigation);
+        List<String> dataFields = getDataFields(project,component,version,CVE,BaseScore,investigation);
 
         StringBuilder table = new StringBuilder("<table style='border-collapse: collapse;'>\n");
 
@@ -156,15 +154,15 @@ public class AzureResource extends AlpineResource {
         return dataStyle + dataText + "</td>\n";
     }
 
-    private static List<String> getDataFields(String source, String project, String component, String version, String CVE, String BaseScore, String investigation){
+    private static List<String> getDataFields(String project, String component, String version, String CVE, String BaseScore, String investigation){
         List<String> dataFields = new ArrayList<>();
 
         dataFields.add(Util.getNowTime());
-        dataFields.add(source);
+        dataFields.add("Dependency Track");
         dataFields.add(project);
         dataFields.add(component);
         dataFields.add(version);
-        dataFields.add(CVE);
+        dataFields.add("<a style='text-decoration: none;' href='https://nvd.nist.gov/vuln/detail/" + CVE + "'>" + CVE + "</a>");
         dataFields.add(BaseScore);
         dataFields.add(investigation);
 
@@ -174,7 +172,7 @@ public class AzureResource extends AlpineResource {
     private static List<String> getHeaderFields(){
         List<String> headerFields = new ArrayList<>();
 
-        headerFields.add("Notification Settings");
+        headerFields.add("Notification date");
         headerFields.add("Source");
         headerFields.add("Device/Project");
         headerFields.add("Component");
