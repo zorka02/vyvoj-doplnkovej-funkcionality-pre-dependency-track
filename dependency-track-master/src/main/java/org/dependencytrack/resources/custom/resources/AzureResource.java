@@ -43,6 +43,9 @@ public class AzureResource extends AlpineResource {
 
         try {
             ProjectOrganizationPair projectData = DatabaseResource.getProjectData(analysisObject.projectUUID());
+            if(projectData.project().isEmpty() || projectData.organization().isEmpty())
+                return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("No associated organization and alias found").build();
+
             List<FieldValuePair> fvList = getFieldValuePairs(analysisObject);
 
             WorkItemObject workItemObject = new WorkItemObject(analysisObject.projectUUID(),analysisObject.component(),analysisObject.vulnerability());

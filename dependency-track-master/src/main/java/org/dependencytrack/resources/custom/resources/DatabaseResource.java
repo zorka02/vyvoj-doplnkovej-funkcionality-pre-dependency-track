@@ -84,8 +84,13 @@ public class DatabaseResource {
 
         try{
             createAllTables();
+        }catch(ConnectionException e){
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
+        }
+
+        try{
             insertOrganizationIfNotExists(accessTokenObject.organization());
-        }catch(DatabaseException | ConnectionException e){
+        }catch (DatabaseException | ConnectionException e){
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
 
@@ -133,8 +138,13 @@ public class DatabaseResource {
 
         try{
             createAllTables();
+        }catch(ConnectionException e){
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
+        }
+
+        try {
             insertOrganizationIfNotExists(projectData.organization());
-        }catch(DatabaseException | ConnectionException e){
+        } catch (DatabaseException | ConnectionException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
 
@@ -213,7 +223,7 @@ public class DatabaseResource {
             statement.setString(2, accessTokenObject.organization());
 
             ResultSet rs = statement.executeQuery();
-            exists = rs.first();
+            exists = rs.next();
 
             con.close();
 
@@ -244,7 +254,7 @@ public class DatabaseResource {
 
 
             ResultSet rs = statement.executeQuery();
-            exists = rs.first();
+            exists = rs.next();
 
             con.close();
 
@@ -263,7 +273,7 @@ public class DatabaseResource {
 
     private static boolean organizationExists(String organization) throws ConnectionException {
 
-        String query = "SELECT organization FROM organization WHERE organization_name = ?";
+        String query = "SELECT organization_name FROM organization WHERE organization_name = ?";
 
         boolean exists;
         try {
@@ -273,7 +283,7 @@ public class DatabaseResource {
             statement.setString(1, organization);
 
             ResultSet rs = statement.executeQuery();
-            exists = rs.first();
+            exists = rs.next();
 
             con.close();
 
@@ -317,7 +327,7 @@ public class DatabaseResource {
 
             ResultSet rs = statement.executeQuery();
 
-            if (!rs.first()) return -1;
+            if (!rs.next()) return -1;
 
             int id = rs.getInt("ID");
 
@@ -355,7 +365,7 @@ public class DatabaseResource {
 
         ResultSet rs = statement.executeQuery();
 
-        rs.first();
+        rs.next();
 
         String pat = rs.getString("PAT");
 
@@ -395,7 +405,7 @@ public class DatabaseResource {
 
             ResultSet rs = statement.executeQuery();
 
-            rs.first();
+            rs.next();
 
             organization = rs.getString("organization");
             projectName = rs.getString("alias");
@@ -482,7 +492,7 @@ public class DatabaseResource {
         Statement st = con.createStatement();
         ResultSet rs = st.executeQuery(TABLE_EXISTS);
 
-        rs.first();
+        rs.next();
         boolean exists = rs.getBoolean(1);
         rs.close();
 
