@@ -381,7 +381,7 @@ public class DatabaseResource {
 
     @POST
     @Path("/getProjectInfo/{projectUUID}")
-    public static ProjectOrganizationPair getProjectData(@PathParam("projectUUID") String projectUUID) throws DatabaseException, ConnectionException {
+    public static ProjectOrganizationPair getProjectData(@PathParam("projectUUID") String projectUUID) {
 
         String query = "SELECT organization, alias FROM PROJECTS WHERE UUID = ? LIMIT 1";
 
@@ -403,11 +403,8 @@ public class DatabaseResource {
             rs.close();
             con.close();
 
-        }catch (SQLException e) {
-            int errorCode = e.getErrorCode();
-
-            if(errorCode == 0) throw new DatabaseException("No associated organization and alias found");
-            throw new DatabaseException("Error while getting associated organization and alias: "+ e.getMessage() + "\nError code: " + e.getErrorCode() );
+        }catch (SQLException | ConnectionException ignore) {
+            return new ProjectOrganizationPair("","");
         }
 
         return new ProjectOrganizationPair(organization,projectName);
