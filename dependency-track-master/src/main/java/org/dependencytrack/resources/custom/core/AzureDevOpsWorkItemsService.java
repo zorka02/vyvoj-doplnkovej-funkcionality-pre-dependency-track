@@ -59,6 +59,8 @@ public class AzureDevOpsWorkItemsService {
             int id =  new JSONObject(response.body()).getInt("id");
             DatabaseResource.saveWorkItem(workItemObject,id);
 
+            String workItemURL = new JSONObject(response.body()).getJSONObject("_links").getJSONObject("html").getString("href");
+
         } catch (IOException | InterruptedException e) {
             throw new ConnectionException("Unable to establish connection to Azure DevOps API", e);
         } catch (AzureWorkItemException e) {
