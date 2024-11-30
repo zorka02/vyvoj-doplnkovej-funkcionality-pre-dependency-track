@@ -643,7 +643,7 @@ export default {
             prefix: this.prefix,
             tags: this.tagsValue.join(','),
             baseScore: '5',
-            componentVersion: 'componentVersion',
+            componentVersion: this.finding.component.version,
             cvssV3Vector: this.vulnerability.cvssV3Vector,
           },
           {

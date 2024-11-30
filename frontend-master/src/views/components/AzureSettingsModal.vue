@@ -7,6 +7,11 @@
     no-stacking
     :title="$t('message.profile_azure_settings')"
   >
+    <b-form-group label="Assessment creation" v-slot="{ ariaDescribedby }">
+      <b-form-radio v-model="selected" :aria-describedby="ariaDescribedby" name="some-radios" value="A">Through AzureDevops Personal Access Token</b-form-radio>
+      <b-form-radio v-model="selected" :aria-describedby="ariaDescribedby" name="some-radios" value="B">Through link</b-form-radio>
+    </b-form-group>
+
     <b-input-group-form-input
       id="organization-input"
       input-group-size="mb-3"
