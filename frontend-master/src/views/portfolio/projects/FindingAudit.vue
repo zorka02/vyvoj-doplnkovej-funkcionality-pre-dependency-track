@@ -154,6 +154,7 @@
         <b-form-tags input-id="tags-azure" v-model="tagsValue"> </b-form-tags>
       </div>
 
+
       <div class="pull-right">
         <b-button
           variant="outline-primary"
@@ -640,7 +641,7 @@ export default {
             priority: this.priority,
             size: this.size,
             prefix: this.prefix,
-            tags: 'tag1,tag2',
+            tags: this.tagsValue.join(','),
             baseScore: '5',
             componentVersion: 'componentVersion',
             cvssV3Vector: this.vulnerability.cvssV3Vector,
