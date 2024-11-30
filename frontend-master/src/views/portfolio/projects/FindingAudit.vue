@@ -113,42 +113,46 @@
           trim
         />
       </b-form-group>
-
-      <b-input-group-form-input
-        id="prefix-input"
-        input-group-size="mb-3"
-        type="text"
-        v-model="prefix"
-        lazy="true"
-        autofocus="false"
-        :label="$t('message.prefix')"
-        :state="null"
-      />
-
-      <b-input-group-form-input
-        id="size-input"
-        input-group-size="mb-3"
-        type="number"
-        v-model="size"
-        lazy="true"
-        autofocus="false"
-        :label="this.$t('message.size')"
-        :state="null"
-      />
-
-      <b-form-group
-        id="fieldset-9"
-        :label="this.$t('message.priority')"
-        label-for="input-9"
-      >
-        <b-form-select
-          v-model="priority"
-          :options="priorityChoices"
-          style="flex: 0 1 auto; width: auto; margin-right: 2rem"
-          v-b-tooltip.hover
-          :title="this.$t('message.priority')"
+      <div
+      style="margin-bottom: 1rem">
+        <b-input-group-form-input
+          id="prefix-input"
+          input-group-size="mb-3"
+          type="text"
+          v-model="prefix"
+          lazy="true"
+          autofocus="false"
+          :label="$t('message.prefix')"
+          :state="null"
         />
-      </b-form-group>
+
+        <b-input-group-form-input
+          id="size-input"
+          input-group-size="mb-3"
+          type="number"
+          v-model="size"
+          lazy="true"
+          autofocus="false"
+          :label="this.$t('message.size')"
+          :state="null"
+        />
+
+        <b-form-group
+          id="fieldset-9"
+          :label="this.$t('message.priority')"
+          label-for="input-9"
+        >
+          <b-form-select
+            v-model="priority"
+            :options="priorityChoices"
+            style="flex: 0 1 auto; width: auto; margin-right: 2rem"
+            v-b-tooltip.hover
+            :title="this.$t('message.priority')"
+          />
+        </b-form-group>
+        <label for="tags-azure"> Tags </label>
+        <b-form-tags input-id="tags-azure" v-model="tagsValue"> </b-form-tags>
+      </div>
 
       <div class="pull-right">
         <b-button
@@ -332,6 +336,7 @@ export default {
       comment: '',
       isSuppressed: !!this.finding?.analysis?.isSuppressed,
       priority: '',
+      tagsValue: [],
       priorityChoices: [
         {
           value: '1',
