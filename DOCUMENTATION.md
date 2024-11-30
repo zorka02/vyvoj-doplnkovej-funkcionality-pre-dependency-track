@@ -18,7 +18,7 @@
 | Resource  | Minimum | Recommended |
 |-----------|---------|-------------|
 | RAM       | 512MB   | 1GB         |
-| CPU Cores | 1 CPU   | 2 CPU       |
+| CPU Cores | 1       | 2           |
 
 ---
 
