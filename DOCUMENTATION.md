@@ -2,6 +2,100 @@
 
 ## General setup
 
+### Prerequisites
+
+#### Hardware requirements
+
+- Container Requirements (**API Server**)
+
+| Resource  | Minimum | Recommended |
+|-----------|---------|-------------|
+| RAM       | 4.5GB   | 16GB        |
+| CPU Cores | 2       | 4           |
+
+- Container Requirements (**Front End**)
+
+| Resource  | Minimum | Recommended |
+|-----------|---------|-------------|
+| RAM       | 512MB   | 1GB         |
+| CPU Cores | 1 CPU   | 2 CPU       |
+
+---
+
+### Tools requirements
+The following tools are required to set up and run this project.
+
+- **Java**
+  - **Required version**: ≥21.0.2
+  - **Installation**: [Download Java](https://www.oracle.com/java/technologies/downloads/)
+  - **Check version**: `java -version`
+
+- **Maven**
+  - **Required version**: ≥3.9.6
+  - **Installation**: [Download Maven](https://maven.apache.org/download.cgi)
+  - **Check version**: `mvn -version`
+
+- **Node.js and npm**
+  - **Required version**:
+    - **Node.js**: ≥v22.3.0
+    - **npm**: ≥10.8.1
+  - **Installation**: [Download Node.js](https://nodejs.org/en/download/package-manager)
+  - **Check version**:
+    - **Node.js**: `node -v`
+    - **npm**: `npm -v`
+
+- **Docker**
+  - **Required version**: ≥27.3.1, build ce12230
+  - **Installation**: [Download Docker](https://www.docker.com/products/docker-desktop/)
+  - **Check version**: `docker -v`
+
+### Installation
+
+1. **Download the Repository from GitLab**
+- Download GitLab Repository 
+  - Using GitLab UI: [GitLab Repository](https://git.kpi.fei.tuke.sk/juraj.molcan/vyvoj-doplnkovej-funkcionality-pre-dependency-track)
+  - Using Command Line: 
+  ```bash 
+  git clone git@git.kpi.fei.tuke.sk:juraj.molcan/vyvoj-doplnkovej-funkcionality-pre-dependency-track.git
+  ```
+
+2. **Installation Options**
+- **Fresh installation**
+  - Installation the application on desktop, automatically downloads necessary packages, create API Server and Frontend images and download the Postgres image.
+  - Run the following command: 
+  ```bash
+  .\fresh_install.bat
+  ```
+
+- **Full Deploy**
+  - Reinstall the full application.
+  - Run the following command:
+  ```bash
+  .\full_deploy.bat
+  ```
+
+- **API Server Deploy**
+  - Reinstall only the API Server part of the application.
+  - Run the following command:
+  ```bash
+  .\apiserver_deploy.bat
+  ```
+
+- **Front End Deploy**
+  - Reinstall only the Front End part of the application.
+  - Run the following command:
+  ```bash
+  .\frontend_deploy.bat
+  ```
+
+---
+
+### Other Useful Links
+- [Official Dependency-Track Documentation](https://docs.dependencytrack.org/)
+- [GitHub Repository](https://github.com/DependencyTrack/dependency-track)
+
+---
+
 ## Backend (dependency-track-master)
 All additions created for our project can be found in the **[custom](dependency-track-master/src/main/java/org/dependencytrack/resources/custom)** folder.
 
