@@ -9,8 +9,12 @@ import org.dependencytrack.resources.custom.dataObjects.AccessTokenObject;
 import org.dependencytrack.resources.custom.common.ProjectOrganizationPair;
 import org.dependencytrack.resources.custom.dataObjects.WorkItemObject;
 import org.dependencytrack.resources.custom.exceptions.AzureWorkItemException;
+import org.dependencytrack.resources.custom.exceptions.ConnectionException;
+import org.dependencytrack.resources.custom.exceptions.DatabaseException;
 
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Pattern;
 
 /**
@@ -21,6 +25,8 @@ import java.util.regex.Pattern;
 
 @Path("/custom/postgres")
 public class DatabaseResource {
+    public static final String NO_DATABASE_CONNECTION = "Unable to establish connection to database";
+    public static final String DANGEROUS_PAYLOAD = "Missing or potentially dangerous payload";
 
     //TODO: Add necessary permissions
 
@@ -39,13 +45,9 @@ public class DatabaseResource {
     //        - OK - if access token was saved or updated
     //        - INTERNAL_SERVER_ERROR - otherwise
 
-    public static void saveWorkItem(WorkItemObject workItemObject, int workItemID) throws AzureWorkItemException {
+    public static void saveWorkItem(WorkItemObject workItemObject, int workItemID) throws DatabaseException, AzureWorkItemException, ConnectionException {
 
-        try{
-            createAllTables();
-        }catch(SQLException e){
-            throw new AzureWorkItemException("Error while creating tables");
-        }
+        createAllTables();
 
         String query = "INSERT INTO WORKITEM(ID,vulnerability,component,project_UUID) VALUES (?,?,?,?)";
 
@@ -63,7 +65,7 @@ public class DatabaseResource {
             con.close();
 
         }catch (SQLException e) {
-            throw new AzureWorkItemException("Error while inserting entity into table: " + e.getMessage());
+            throw new AzureWorkItemException("Unable to save work item into database");
         }
     }
 
@@ -82,19 +84,24 @@ public class DatabaseResource {
 
         try{
             createAllTables();
-            insertOrganizationIfNotExists(accessTokenObject.organization());
-        }catch(SQLException e){
+        }catch(ConnectionException e){
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
 
-        if(invalidValues(accessTokenObject)) return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("Missing or potentially dangerous payload").build();
+        try{
+            insertOrganizationIfNotExists(accessTokenObject.organization());
+        }catch (DatabaseException | ConnectionException e){
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
+        }
+
+        if(invalidValues(accessTokenObject)) return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(DANGEROUS_PAYLOAD).build();
 
         String query;
-
-        if(accessTokenExists(accessTokenObject)) query = "UPDATE PAT SET PAT = ? WHERE username = ? AND organization = ?";
-        else query = "INSERT INTO PAT(pat,username,organization) VALUES (?,?,?)";
-
         try {
+
+            if(accessTokenExists(accessTokenObject)) query = "UPDATE PAT SET PAT = ? WHERE username = ? AND organization = ?";
+            else query = "INSERT INTO PAT(pat,username,organization) VALUES (?,?,?)";
+
             Connection con = getConnection();
 
             PreparedStatement statement = con.prepareStatement(query);
@@ -108,9 +115,13 @@ public class DatabaseResource {
 
         }catch (SQLException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
+        }catch (ConnectionException e) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(NO_DATABASE_CONNECTION).build();
+
         }
 
-        return Response.status(Response.Status.OK).entity("Access token saved").build();
+        if(query.contains("UPDATE"))return Response.status(Response.Status.OK).entity("Updated access token").build();
+        return Response.status(Response.Status.OK).entity("Saved access token").build();
     }
 
     // Takes in object which contains UUID, Azure alias and organization
@@ -127,19 +138,24 @@ public class DatabaseResource {
 
         try{
             createAllTables();
-            insertOrganizationIfNotExists(projectData.organization());
-        }catch(SQLException e){
+        }catch(ConnectionException e){
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
 
-        if(invalidProjectValues(projectData)) return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("Missing or potentially dangerous payload").build();
+        try {
+            insertOrganizationIfNotExists(projectData.organization());
+        } catch (DatabaseException | ConnectionException e) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
+        }
+
+        if(invalidProjectValues(projectData)) return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(DANGEROUS_PAYLOAD).build();
 
         String query;
-
-        if(organizationPairExists(projectData)) query = "UPDATE projects SET alias = ?, organization = ? WHERE UUID = ?";
-        else query = "INSERT INTO projects(alias, organization, UUID) VALUES (?,?,?)";
-
         try {
+
+            if(organizationPairExists(projectData)) query = "UPDATE projects SET alias = ?, organization = ? WHERE UUID = ?";
+            else query = "INSERT INTO projects(alias, organization, UUID) VALUES (?,?,?)";
+
             Connection con = getConnection();
 
             PreparedStatement statement = con.prepareStatement(query);
@@ -153,13 +169,16 @@ public class DatabaseResource {
 
         }catch (SQLException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
+        }catch (ConnectionException e){
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(NO_DATABASE_CONNECTION).build();
         }
 
-        return Response.status(Response.Status.OK).entity("Project info saved").build();
+        if(query.contains("UPDATE"))return Response.status(Response.Status.OK).entity("Updated project information").build();
+        return Response.status(Response.Status.OK).entity("Saved project information").build();
     }
 
 
-    private static void insertOrganizationIfNotExists(String organization) throws SQLException {
+    private static void insertOrganizationIfNotExists(String organization) throws DatabaseException, ConnectionException {
 
         if(hasUnsafeCharacters(organization) || organizationExists(organization)) return;
 
@@ -176,7 +195,7 @@ public class DatabaseResource {
             con.close();
 
         }catch (SQLException e ){
-            throw new SQLException(e);
+            throw new DatabaseException("Unable to insert organization");
         }
     }
 
@@ -191,7 +210,7 @@ public class DatabaseResource {
     //         - true if entry exists,
     //         - false otherwise.
 
-    private static boolean accessTokenExists(AccessTokenObject accessTokenObject){
+    private static boolean accessTokenExists(AccessTokenObject accessTokenObject) throws ConnectionException {
 
         String query = "SELECT username FROM PAT WHERE username = ? AND organization = ?";
 
@@ -222,7 +241,7 @@ public class DatabaseResource {
     //         - true if entry exists,
     //         - false otherwise.
 
-    private static boolean organizationPairExists(ProjectData projectData){
+    private static boolean organizationPairExists(ProjectData projectData) throws ConnectionException {
 
         String query = "SELECT alias FROM projects WHERE UUID = ?";
 
@@ -252,9 +271,9 @@ public class DatabaseResource {
     //         - true if entry exists,
     //         - false otherwise.
 
-    private static boolean organizationExists(String organization){
+    private static boolean organizationExists(String organization) throws ConnectionException {
 
-        String query = "SELECT organization FROM organization WHERE organization_name = ?";
+        String query = "SELECT organization_name FROM organization WHERE organization_name = ?";
 
         boolean exists;
         try {
@@ -288,15 +307,13 @@ public class DatabaseResource {
     //         - -1 if no ID exists for specified combination
     //         - ID of specified work item
 
-    public static int getWorkItemID(WorkItemObject workItemObject) {
+    public static int getWorkItemID(WorkItemObject workItemObject) throws ConnectionException {
 
         String projectUUID = workItemObject.projectUUID();
         String component = workItemObject.component();
         String vulnerability = workItemObject.vulnerability();
 
-        try{
-            createAllTables();
-        }catch(SQLException e){ return -2;}
+        if(!createAllTables()) return -2;
 
         try {
             String query = "SELECT ID FROM WORKITEM WHERE project_UUID = ? AND component = ? AND vulnerability = ?";
@@ -331,15 +348,15 @@ public class DatabaseResource {
     //         - NULL if no PAT exists for specified combination
     //         - Personal access token otherwise
 
-    public static String getAccessToken(String username, String organization) throws SQLException {
-        try{
-            createAllTables();
-        }catch(SQLException e){ return null;}
+    public static String getAccessToken(String username, String organization) throws DatabaseException, ConnectionException {
+
+        createAllTables();
 
         if(hasUnsafeCharacters(username)) return null;
 
         String query = "SELECT PAT FROM PAT WHERE username = ? AND organization = ? LIMIT 1";
 
+        try{
         Connection con = getConnection();
         PreparedStatement statement = con.prepareStatement(query);
 
@@ -356,6 +373,12 @@ public class DatabaseResource {
         con.close();
 
         return pat;
+        }catch (SQLException e){
+            int errorCode = e.getErrorCode();
+
+            if(errorCode == 0) throw new DatabaseException("No access token found");
+            throw new DatabaseException("Error while getting access token: "+ e.getMessage() + "\nError code: " + e.getErrorCode()  );
+        }
     }
 
     // Takes in project UUID
@@ -368,10 +391,9 @@ public class DatabaseResource {
 
     @POST
     @Path("/getProjectInfo/{projectUUID}")
-    public static ProjectOrganizationPair getProjectData(@PathParam("projectUUID") String projectUUID){
+    public static ProjectOrganizationPair getProjectData(@PathParam("projectUUID") String projectUUID) {
 
         String query = "SELECT organization, alias FROM PROJECTS WHERE UUID = ? LIMIT 1";
-        if(hasUnsafeCharacters(projectUUID)) return new ProjectOrganizationPair("","");
 
         String organization;
         String projectName;
@@ -391,7 +413,7 @@ public class DatabaseResource {
             rs.close();
             con.close();
 
-        }catch (SQLException e) {
+        }catch (SQLException | ConnectionException ignore) {
             return new ProjectOrganizationPair("","");
         }
 
@@ -407,46 +429,76 @@ public class DatabaseResource {
     // Returns connection to the database used for storing
     // information needed for storing PAT and project info.
 
-    private static Connection getConnection() throws SQLException {
+    private static Connection getConnection() throws ConnectionException {
         String password = "dtrack";
         String username = "dtrack";
         String url = "jdbc:postgresql://postgres:5432/dt_postgres";
 
-        return DriverManager.getConnection(url, username, password);
+        try{
+            return DriverManager.getConnection(url, username, password);
+
+        }catch (SQLException e){
+            int errorCode = e.getErrorCode();
+
+            if(errorCode == 0) throw new ConnectionException("Cannot connect to database");
+            throw new ConnectionException("Error while connecting to database: "+ e.getMessage() + "\nError code: " + e.getErrorCode()  );
+        }
     }
 
-    // Creates tables needed for storing and retrieving
-    // PAT and project information
+    // Creates all tables needed for storing and retrieving data
 
-    private static void createAllTables() throws SQLException {
-        if(tablesExists) return;
+    private static boolean createAllTables() throws ConnectionException {
+        if(tablesExists) return true;
 
-        createOrganizationTable();
-        createAccessTokenTable();
-        createProjectInfoTable();
-        createWorkItemTable();
+        List<String> notCreatedTables = new ArrayList<>();
+        try{
+            createOrganizationTable();
+        }catch (SQLException ignore){
+            notCreatedTables.add("organization");
+        }
+
+        try{
+            createAccessTokenTable();
+        }catch (SQLException ignore){
+            notCreatedTables.add("access token");
+        }
+
+        try{
+            createProjectInfoTable();
+        }catch (SQLException ignore){
+            notCreatedTables.add("project info");
+        }
+
+        try{
+            createWorkItemTable();
+        }catch (SQLException ignore){
+            notCreatedTables.add("work item");
+        }
+
+        if(!notCreatedTables.isEmpty())
+            return false;
+
 
         tablesExists = true;
+        return true;
     }
 
     // Checks if specific table exists, if not
     // executes query that creates that table
-    private static void createIfNotExists(String TABLE_EXISTS, String CREATE_TABLE) {
+    private static void createIfNotExists(String TABLE_EXISTS, String CREATE_TABLE) throws ConnectionException, SQLException {
 
-        try{
-            Connection con = getConnection();
+        Connection con = getConnection();
 
-            Statement st = con.createStatement();
-            ResultSet rs = st.executeQuery(TABLE_EXISTS);
+        Statement st = con.createStatement();
+        ResultSet rs = st.executeQuery(TABLE_EXISTS);
 
-            rs.next();
-            boolean exists = rs.getBoolean(1);
-            rs.close();
+        rs.next();
+        boolean exists = rs.getBoolean(1);
+        rs.close();
 
-            if(!exists) st.executeQuery(CREATE_TABLE);
+        if(!exists) st.executeQuery(CREATE_TABLE);
 
-            con.close();
-        }catch (SQLException ignore){}
+        con.close();
     }
 
     // Contains 2 queries:
@@ -457,7 +509,7 @@ public class DatabaseResource {
     // Column 1: organization_name   | VARCHAR(50)
     // PRIMARY KEY (organization_name)
 
-    private static void createOrganizationTable() {
+    private static void createOrganizationTable() throws ConnectionException, SQLException {
 
         if(tablesExists) return;
 
@@ -486,7 +538,7 @@ public class DatabaseResource {
     // PRIMARY KEY (username,organization)
     // FOREIGN KEY(organization) REFERENCES ORGANIZATION(organization_name)
     
-    private static void createAccessTokenTable() {
+    private static void createAccessTokenTable() throws ConnectionException, SQLException {
 
         if(tablesExists) return;
 
@@ -517,7 +569,7 @@ public class DatabaseResource {
     // PRIMARY KEY (UUID)
     // FOREIGN KEY(organization) REFERENCES ORGANIZATION(organization_name)
 
-    private static void createProjectInfoTable() {
+    private static void createProjectInfoTable() throws ConnectionException, SQLException {
 
         if(tablesExists) return;
 
@@ -548,7 +600,7 @@ public class DatabaseResource {
     // PRIMARY KEY (vulnerability,component,project_UUID)
     // FOREIGN KEY(project_UUID) REFERENCES PROJECT(UUID)
 
-    private static void createWorkItemTable() {
+    private static void createWorkItemTable() throws ConnectionException, SQLException {
 
         if(tablesExists) return;
 

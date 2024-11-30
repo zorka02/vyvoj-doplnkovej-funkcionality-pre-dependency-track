@@ -3,10 +3,10 @@ package org.dependencytrack.resources.custom.core;
 
 import io.swagger.v3.oas.models.PathItem;
 import org.dependencytrack.resources.custom.common.FieldValuePair;
-import org.dependencytrack.resources.custom.common.Util;
 import org.dependencytrack.resources.custom.dataObjects.WorkItemObject;
 import org.dependencytrack.resources.custom.exceptions.AzureWorkItemException;
 import org.dependencytrack.resources.custom.exceptions.ConnectionException;
+import org.dependencytrack.resources.custom.exceptions.DatabaseException;
 import org.dependencytrack.resources.custom.resources.DatabaseResource;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -59,11 +59,13 @@ public class AzureDevOpsWorkItemsService {
             int id =  new JSONObject(response.body()).getInt("id");
             DatabaseResource.saveWorkItem(workItemObject,id);
 
+            String workItemURL = new JSONObject(response.body()).getJSONObject("_links").getJSONObject("html").getString("href");
+
         } catch (IOException | InterruptedException e) {
             throw new ConnectionException("Unable to establish connection to Azure DevOps API", e);
         } catch (AzureWorkItemException e) {
             throw new AzureWorkItemException(e.getMessage());
-        }
+        } catch (DatabaseException ignore) {}
     }
 
 
@@ -116,7 +118,7 @@ public class AzureDevOpsWorkItemsService {
 
             newValue = fieldValuePair.fieldValue();
 
-            if (fieldValuePair.fieldName().equals("Custom.REPRO_STEPS")) fieldValuePair.setFieldValue(reproTable.replace("\"","'") + "<br><br>" + newValue);
+            if (fieldValuePair.fieldName().equals("Custom.REPRO_STEPS")) fieldValuePair.setFieldValue(newValue + "<br><br>" + reproTable.replace("\"","'"));
             else fieldValuePair.setFieldValue(newValue + "<br><br>" + analysis);
         }
 
@@ -131,7 +133,7 @@ public class AzureDevOpsWorkItemsService {
             int workItemID = DatabaseResource.getWorkItemID(workItemObject);
 
             if (workItemID == -1) return -1;
-            else if (workItemID == -2) throw new AzureWorkItemException("Error while accessing the local work item database");
+            else if (workItemID == -2) throw new AzureWorkItemException("Error accessing the local work item database");
 
             String wiqlQuery = buildWIQLQuery(project, workItemID);
 
