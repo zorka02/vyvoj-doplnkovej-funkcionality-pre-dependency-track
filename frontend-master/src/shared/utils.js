@@ -162,3 +162,72 @@ function compareEpochVersions(v1parts, v2parts) {
     return epochCompare;
   }
 }
+export function createReproStepsTable(
+  project,
+  component,
+  componentVersion,
+  vulnerabilityId,
+  vulnerabilityBaseScore,
+  investigation,
+) {
+  let currentDate = new Date();
+  const options = {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  };
+
+  let headerFields = [
+    'Notification date',
+    'Source',
+    'Device/Project',
+    'Component',
+    'Current Version',
+    'CVE (NVD link)',
+    'Base Score (NVD)',
+    'Investigation',
+  ];
+  let dataFields = [
+    currentDate.toLocaleString(undefined, options),
+    'DT',
+    project,
+    component,
+    componentVersion,
+    vulnerabilityId,
+    vulnerabilityBaseScore,
+    // investigation,
+  ];
+
+  let table = "<table style='border-collapse: collapse;'>\n";
+  table += '\t<tr>\n';
+  for (let fieldText of headerFields) {
+    table += createHeaderCell(fieldText);
+  }
+  table += '\t</tr>\n';
+
+  // table += '\t<tr>\n';
+  // for (let fieldText of dataFields) {
+  //   table += createDataCell(fieldText);
+  // }
+  // table += '\t</tr>\n';
+
+  table += '</table>';
+
+  return table;
+}
+
+function createHeaderCell(headerText) {
+  const headerStyle =
+    "\t\t<th style='background:#2972B8; color:white; padding:10px; border:1px solid lightgray; border-collapse:collapse;'>";
+
+  return headerStyle + headerText + '</th>\n';
+}
+
+function createDataCell(dataText) {
+  const dataStyle =
+    "\t\t<td>";
+
+  return dataStyle + dataText + '</td>\n';
+}

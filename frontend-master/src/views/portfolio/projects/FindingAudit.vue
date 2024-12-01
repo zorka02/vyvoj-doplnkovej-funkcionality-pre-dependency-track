@@ -198,8 +198,7 @@
           </b-button>
         </div>
       </b-form-group>
-      <b-form-group
-        style="margin-bottom: 0">
+      <b-form-group style="margin-bottom: 0">
         <b-row>
           <b-col sm="6">
             <b-input-group-form-input
@@ -346,6 +345,7 @@ import ProjectsAzureProjectSettings from '@/views/portfolio/projects/ProjectsAzu
 import ProjectDashboard from '@/views/portfolio/projects/ProjectDashboard.vue';
 import ProjectServices from '@/views/portfolio/projects/ProjectServices.vue';
 import BInputGroupFormInput from '@/forms/BInputGroupFormInput.vue';
+import { createReproStepsTable } from '@/shared/utils.js';
 
 export default {
   props: {
@@ -629,6 +629,7 @@ export default {
       } else if (this.vulnerability.severity === 'UNASSIGNED') {
         severity = '5 - Unassigned';
       }
+
       const fields = {
         '[System.Title]': `${this.prefix} : Issue for vulnerability : ${this.finding.vulnerability.vulnId}`,
         '[System.Description]': this.finding.vulnerability.description,
@@ -640,7 +641,14 @@ export default {
         '[Custom.CommentDT]': this.comment,
         '[Custom.DetailsDT]': this.analysisDetails,
         '[Custom.CVSSVECTOR]': this.vulnerability.cvssV3Vector,
-       // '[Custom.REPRO_STEPS]':
+        '[Custom.REPRO_STEPS]': createReproStepsTable(
+          this.projectUuid,
+          this.finding.component.name,
+          this.finding.component.version,
+          this.finding.vulnerability.vulnId,
+          'base score',
+          'investigation',
+        ),
       };
 
       url = `https://dev.azure.com/${organizationName}/${projectName}/_workItems/create/BUG_DT`;
@@ -682,7 +690,7 @@ export default {
           },
         )
         .then(() => {
-          this.$toastr.s(this.$t('message.updated'));
+          this.assessmentAuditTrailCreation();
         })
         .catch((error) => {
           if (error.response && error.response.data) {
@@ -695,6 +703,16 @@ export default {
             this.$toastr.w(this.$t('condition.unsuccessful_action'));
           }
         });
+    },
+    assessmentAuditTrailCreation: function () {
+      this.callRestEndpoint(
+        this.analysisState,
+        this.analysisJustification,
+        this.analysisResponse,
+        this.analysisDetails,
+        'Assessment was created',
+        null,
+      );
     },
   },
   beforeMount() {
