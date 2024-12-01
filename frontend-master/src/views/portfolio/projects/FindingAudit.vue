@@ -55,6 +55,38 @@
           trim
         />
       </b-form-group>
+
+      <b-row>
+        <b-col sm="5">
+          <b-input-group-form-input
+            id="prefix-input"
+            input-group-size="mb-3"
+            type="text"
+            v-model="prefix"
+            lazy="true"
+            autofocus="false"
+            :label="$t('message.prefix')"
+            :state="null"
+          />
+        </b-col>
+        <b-col sm="7">
+          <b-input-group-form-input
+            id="title-input"
+            input-group-size="mb-3"
+            type="text"
+            v-model="title"
+            lazy="true"
+            autofocus="false"
+            :label="$t('message.title')"
+            :state="null"
+          />
+        </b-col>
+      </b-row>
+      <div style="margin-bottom: 1rem">
+        <label for="tags-azure"> Tags </label>
+        <b-form-tags input-id="tags-azure" v-model="tagsValue"> </b-form-tags>
+      </div>
+
       <b-form-group
         v-if="finding.vulnerability.description"
         id="fieldset-3"
@@ -113,47 +145,6 @@
           trim
         />
       </b-form-group>
-      <div
-      style="margin-bottom: 1rem">
-        <b-input-group-form-input
-          id="prefix-input"
-          input-group-size="mb-3"
-          type="text"
-          v-model="prefix"
-          lazy="true"
-          autofocus="false"
-          :label="$t('message.prefix')"
-          :state="null"
-        />
-
-        <b-input-group-form-input
-          id="size-input"
-          input-group-size="mb-3"
-          type="number"
-          v-model="size"
-          lazy="true"
-          autofocus="false"
-          :label="this.$t('message.size')"
-          :state="null"
-        />
-
-        <b-form-group
-          id="fieldset-9"
-          :label="this.$t('message.priority')"
-          label-for="input-9"
-        >
-          <b-form-select
-            v-model="priority"
-            :options="priorityChoices"
-            style="flex: 0 1 auto; width: auto; margin-right: 2rem"
-            v-b-tooltip.hover
-            :title="this.$t('message.priority')"
-          />
-        </b-form-group>
-        <label for="tags-azure"> Tags </label>
-        <b-form-tags input-id="tags-azure" v-model="tagsValue"> </b-form-tags>
-      </div>
-
 
       <div class="pull-right">
         <b-button
@@ -206,6 +197,38 @@
             {{ this.$t('message.add_comment') }}
           </b-button>
         </div>
+      </b-form-group>
+      <b-form-group
+        style="margin-bottom: 0">
+        <b-row>
+          <b-col sm="6">
+            <b-input-group-form-input
+              id="size-input"
+              input-group-size="mb-3"
+              type="number"
+              v-model="size"
+              lazy="true"
+              autofocus="false"
+              :label="this.$t('message.size')"
+              :state="null"
+            />
+          </b-col>
+          <b-col>
+            <b-form-group
+              id="fieldset-9"
+              :label="this.$t('message.priority')"
+              label-for="input-9"
+            >
+              <b-form-select
+                v-model="priority"
+                :options="priorityChoices"
+                style="flex: 0 1 auto; width: auto"
+                v-b-tooltip.hover
+                :title="this.$t('message.priority')"
+              />
+            </b-form-group>
+          </b-col>
+        </b-row>
       </b-form-group>
       <b-form-group
         id="fieldset-9"
@@ -338,6 +361,7 @@ export default {
       isSuppressed: !!this.finding?.analysis?.isSuppressed,
       priority: '',
       tagsValue: [],
+      title: `Issue for vulnerability:  ${this.finding.vulnerability.vulnId}`,
       priorityChoices: [
         {
           value: '1',
@@ -606,13 +630,17 @@ export default {
         severity = '5 - Unassigned';
       }
       const fields = {
-        '[System.Title]': `${this.finding.component.name} : ${this.finding.vulnerability.vulnId}`,
+        '[System.Title]': `${this.prefix} : Issue for vulnerability : ${this.finding.vulnerability.vulnId}`,
         '[System.Description]': this.finding.vulnerability.description,
         '[Microsoft.VSTS.Common.Severity]': severity,
+        '[Microsoft.VSTS.Scheduling.Size]': this.size,
+        '[Microsoft.VSTS.Common.Priority]': this.priority,
         //  '[Custom.SeverityDT]': severity,
+        '[System.Tags]': this.tagsValue.join(';'),
         '[Custom.CommentDT]': this.comment,
         '[Custom.DetailsDT]': this.analysisDetails,
         '[Custom.CVSSVECTOR]': this.vulnerability.cvssV3Vector,
+       // '[Custom.REPRO_STEPS]':
       };
 
       url = `https://dev.azure.com/${organizationName}/${projectName}/_workItems/create/BUG_DT`;
@@ -635,6 +663,7 @@ export default {
             vulnerability: this.finding.vulnerability.vulnId,
             analysisDetails: this.analysisDetails,
             comment: this.comment,
+            //title: this.title,
             description: this.finding.vulnerability.description,
             severity: this.vulnerability.severity,
             username: this.currentUser.username,
