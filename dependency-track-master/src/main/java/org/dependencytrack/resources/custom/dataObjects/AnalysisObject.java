@@ -35,6 +35,7 @@ import jakarta.validation.constraints.Pattern;
 //TODO: Change the requirements for valid project,component and vulnerability regex.
 public record AnalysisObject
         (
+        String title,
         @Pattern(regexp = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", message = "The project must be a valid 36 character UUID") String projectUUID,
         @NotNull @Pattern(regexp = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", message = "The component must be a valid 36 character UUID") String component,
         @NotNull @Pattern(regexp = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", message = "The vulnerability must be a valid 36 character UUID") String vulnerability,
@@ -59,6 +60,7 @@ public record AnalysisObject
     public AnalysisObject(
 
             // Default fields
+            @JsonProperty(value = "title") String title,
             @JsonProperty(value = "projectUUID", required = true) String projectUUID,
             @JsonProperty(value = "component", required = true) String component,
             @JsonProperty(value = "vulnerability", required = true) String vulnerability,
@@ -82,6 +84,7 @@ public record AnalysisObject
 
     ) {
 
+        this.title = title;
         this.projectUUID = projectUUID;
         this.component = component;
         this.vulnerability = vulnerability;

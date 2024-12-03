@@ -88,7 +88,7 @@ public class AzureResource extends AlpineResource {
 
     private static List<FieldValuePair> getFieldValuePairs(AnalysisObject analysisObject) {
 
-        String title = analysisObject.prefix() + ": " + "Issue for vulnerability: " + analysisObject.vulnerability();
+        String title = analysisObject.prefix() + ": " + analysisObject.title();
         String description = analysisObject.description();
 
         String comment = analysisObject.comment();

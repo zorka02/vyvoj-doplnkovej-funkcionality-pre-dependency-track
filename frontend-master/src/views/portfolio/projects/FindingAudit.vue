@@ -671,7 +671,7 @@ export default {
             vulnerability: this.finding.vulnerability.vulnId,
             analysisDetails: this.analysisDetails,
             comment: this.comment,
-            //title: this.title,
+            title: this.title,
             description: this.finding.vulnerability.description,
             severity: this.vulnerability.severity,
             username: this.currentUser.username,
