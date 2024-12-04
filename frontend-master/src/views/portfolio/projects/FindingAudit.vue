@@ -762,7 +762,6 @@ export default {
     ProjectDependencyGraph,
     BootstrapToggle,
     CalculateNewSeverityModal,
-  },
-
+  }
 };
 </script>
