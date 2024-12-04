@@ -1,333 +1,355 @@
 <template>
-  <b-row class="expanded-row">
-    <b-col sm="6">
-      <!--      <h1>{{vulnerability}}</h1>-->
-      <div
-        v-if="
-          finding.vulnerability.aliases &&
-          finding.vulnerability.aliases.length > 0
-        "
-      >
-        <label>Aliases</label>
-        <b-card class="font-weight-bold">
-          <b-card-text>
-            <span
-              v-for="alias in resolveVulnAliases(
-                finding.vulnerability.aliases,
-                finding.vulnerability.source,
-              )"
-              :key="alias.vulnId"
-            >
-              <b-link
-                style="margin-right: 1rem"
-                :href="'/vulnerabilities/' + alias.source + '/' + alias.vulnId"
-                >{{ alias.vulnId }}</b-link
-              >
-            </span>
-          </b-card-text>
-        </b-card>
-      </div>
-      <b-form-group
-        v-if="finding.vulnerability.title"
-        id="fieldset-1"
-        :label="this.$t('message.title')"
-        label-for="input-1"
-      >
-        <b-form-input
-          id="input-1"
-          :value="finding.vulnerability.title"
-          class="form-control disabled"
-          readonly
-          trim
-        />
-      </b-form-group>
-      <b-form-group
-        v-if="finding.vulnerability.subtitle"
-        id="fieldset-2"
-        :label="this.$t('message.subtitle')"
-        label-for="input-2"
-      >
-        <b-form-input
-          id="input-2"
-          :value="finding.vulnerability.subtitle"
-          class="form-control disabled"
-          readonly
-          trim
-        />
-      </b-form-group>
-
-      <b-row>
-        <b-col sm="5">
-          <b-input-group-form-input
-            id="prefix-input"
-            input-group-size="mb-3"
-            type="text"
-            v-model="prefix"
-            lazy="true"
-            autofocus="false"
-            :label="$t('message.prefix')"
-            :state="null"
-          />
-        </b-col>
-        <b-col sm="7">
-          <b-input-group-form-input
-            id="title-input"
-            input-group-size="mb-3"
-            type="text"
-            v-model="title"
-            lazy="true"
-            autofocus="false"
-            :label="$t('message.title')"
-            :state="null"
-          />
-        </b-col>
-      </b-row>
-      <div style="margin-bottom: 1rem">
-        <label for="tags-azure"> Tags </label>
-        <b-form-tags input-id="tags-azure" v-model="tagsValue"> </b-form-tags>
-      </div>
-
-      <b-form-group
-        v-if="finding.vulnerability.description"
-        id="fieldset-3"
-        :label="this.$t('message.description')"
-        label-for="input-3"
-      >
-        <b-form-textarea
-          id="input-3"
-          :value="finding.vulnerability.description"
-          rows="7"
-          class="form-control disabled"
-          readonly
-          trim
-        />
-      </b-form-group>
-      <b-form-group
-        v-if="finding.vulnerability.recommendation"
-        id="fieldset-4"
-        :label="this.$t('message.recommendation')"
-        label-for="input-4"
-      >
-        <b-form-textarea
-          id="input-4"
-          :value="finding.vulnerability.recommendation"
-          rows="7"
-          class="form-control disabled"
-          readonly
-          trim
-        />
-      </b-form-group>
-      <b-form-group
-        v-if="finding.vulnerability.cvssV2Vector"
-        id="fieldset-5"
-        :label="this.$t('message.cvss_v2_vector')"
-        label-for="input-5"
-      >
-        <b-form-input
-          id="input-5"
-          :value="finding.vulnerability.cvssV2Vector"
-          class="form-control disabled"
-          readonly
-          trim
-        />
-      </b-form-group>
-      <b-form-group
-        v-if="finding.vulnerability.cvssV3Vector"
-        id="fieldset-6"
-        :label="this.$t('message.cvss_v3_vector')"
-        label-for="input-6"
-      >
-        <b-form-input
-          id="input-6"
-          :value="finding.vulnerability.cvssV3Vector"
-          class="form-control disabled"
-          readonly
-          trim
-        />
-      </b-form-group>
-
-      <div class="pull-right">
-        <b-button
-          variant="outline-primary"
-          @click="createAssessment"
-          style="margin-left: 1rem"
+  <div>
+    <b-row class="expanded-row">
+      <b-col sm="6">
+        <!--      <h1>{{vulnerability}}</h1>-->
+        <div
+          v-if="
+            finding.vulnerability.aliases &&
+            finding.vulnerability.aliases.length > 0
+          "
         >
-          Create Assessment
-          <img alt="GitHub logo" src="@/assets/img/azure_logo.png" width="25" />
-        </b-button>
-      </div>
-      <div class="pull-right">
-        <b-button variant="outline-primary" @click="openNewAzureWorkItem">
-          New Azure work item
-          <img alt="GitHub logo" src="@/assets/img/azure_logo.png" width="25" />
-        </b-button>
-      </div>
-    </b-col>
-    <b-col sm="6">
-      <b-form-group
-        id="fieldset-7"
-        :label="this.$t('message.audit_trail')"
-        label-for="auditTrailField"
-      >
-        <b-form-textarea
-          id="auditTrailField"
-          v-model="auditTrail"
-          rows="7"
-          class="form-control disabled"
-          readonly
-          trim
-        />
-      </b-form-group>
-      <b-form-group
-        id="fieldset-8"
-        v-if="this.isPermitted(this.PERMISSIONS.VULNERABILITY_ANALYSIS)"
-        :label="this.$t('message.comment')"
-        label-for="input-8"
-      >
-        <b-form-textarea
-          id="input-8"
-          v-model="comment"
-          rows="4"
-          class="form-control"
-          trim
-        />
-        <div class="pull-right">
-          <b-button size="sm" variant="outline-primary" @click="addComment"
-            ><span class="fa fa-comment-o"></span>
-            {{ this.$t('message.add_comment') }}
-          </b-button>
+          <label>Aliases</label>
+          <b-card class="font-weight-bold">
+            <b-card-text>
+              <span
+                v-for="alias in resolveVulnAliases(
+                  finding.vulnerability.aliases,
+                  finding.vulnerability.source,
+                )"
+                :key="alias.vulnId"
+              >
+                <b-link
+                  style="margin-right: 1rem"
+                  :href="
+                    '/vulnerabilities/' + alias.source + '/' + alias.vulnId
+                  "
+                  >{{ alias.vulnId }}</b-link
+                >
+              </span>
+            </b-card-text>
+          </b-card>
         </div>
-      </b-form-group>
-      <b-form-group style="margin-bottom: 0">
+        <b-form-group
+          v-if="finding.vulnerability.title"
+          id="fieldset-1"
+          :label="this.$t('message.title')"
+          label-for="input-1"
+        >
+          <b-form-input
+            id="input-1"
+            :value="finding.vulnerability.title"
+            class="form-control disabled"
+            readonly
+            trim
+          />
+        </b-form-group>
+        <b-form-group
+          v-if="finding.vulnerability.subtitle"
+          id="fieldset-2"
+          :label="this.$t('message.subtitle')"
+          label-for="input-2"
+        >
+          <b-form-input
+            id="input-2"
+            :value="finding.vulnerability.subtitle"
+            class="form-control disabled"
+            readonly
+            trim
+          />
+        </b-form-group>
+
         <b-row>
-          <b-col sm="6">
+          <b-col sm="5">
             <b-input-group-form-input
-              id="size-input"
+              id="prefix-input"
               input-group-size="mb-3"
-              type="number"
-              v-model="size"
+              type="text"
+              v-model="prefix"
               lazy="true"
               autofocus="false"
-              :label="this.$t('message.size')"
+              :label="$t('message.prefix')"
               :state="null"
             />
           </b-col>
-          <b-col>
-            <b-form-group
-              id="fieldset-9"
-              :label="this.$t('message.priority')"
-              label-for="input-9"
-            >
-              <b-form-select
-                v-model="priority"
-                :options="priorityChoices"
-                style="flex: 0 1 auto; width: auto"
-                v-b-tooltip.hover
-                :title="this.$t('message.priority')"
+          <b-col sm="7">
+            <b-input-group-form-input
+              id="title-input"
+              input-group-size="mb-3"
+              type="text"
+              v-model="title"
+              lazy="true"
+              autofocus="false"
+              :label="$t('message.title')"
+              :state="null"
+            />
+          </b-col>
+        </b-row>
+        <div style="margin-bottom: 1rem">
+          <label for="tags-azure"> Tags </label>
+          <b-form-tags input-id="tags-azure" v-model="tagsValue"> </b-form-tags>
+        </div>
+
+        <b-form-group
+          v-if="finding.vulnerability.description"
+          id="fieldset-3"
+          :label="this.$t('message.description')"
+          label-for="input-3"
+        >
+          <b-form-textarea
+            id="input-3"
+            :value="finding.vulnerability.description"
+            rows="7"
+            class="form-control disabled"
+            readonly
+            trim
+          />
+        </b-form-group>
+        <b-form-group
+          v-if="finding.vulnerability.recommendation"
+          id="fieldset-4"
+          :label="this.$t('message.recommendation')"
+          label-for="input-4"
+        >
+          <b-form-textarea
+            id="input-4"
+            :value="finding.vulnerability.recommendation"
+            rows="7"
+            class="form-control disabled"
+            readonly
+            trim
+          />
+        </b-form-group>
+        <b-form-group
+          v-if="finding.vulnerability.cvssV2Vector"
+          id="fieldset-5"
+          :label="this.$t('message.cvss_v2_vector')"
+          label-for="input-5"
+        >
+          <b-form-input
+            id="input-5"
+            :value="finding.vulnerability.cvssV2Vector"
+            class="form-control disabled"
+            readonly
+            trim
+          />
+        </b-form-group>
+        <b-form-group
+          v-if="finding.vulnerability.cvssV3Vector"
+          id="fieldset-6"
+          :label="this.$t('message.cvss_v3_vector')"
+          label-for="input-6"
+        >
+          <b-form-input
+            id="input-6"
+            :value="finding.vulnerability.cvssV3Vector"
+            class="form-control disabled"
+            readonly
+            trim
+          />
+        </b-form-group>
+        <div style="margin-bottom: 1rem">
+          <b-link
+            class="font-weight-bold font-xs text-muted"
+            v-b-modal.calculateNewSeverityModal
+            >{{ $t('message.calculate_new_severity') }}
+            <i class="fa fa-angle-right font-lg"></i
+          ></b-link>
+        </div>
+
+        <div class="pull-right">
+          <b-button
+            variant="outline-primary"
+            @click="createAssessment"
+            style="margin-left: 1rem"
+          >
+            Create Assessment
+            <img
+              alt="GitHub logo"
+              src="@/assets/img/azure_logo.png"
+              width="25"
+            />
+          </b-button>
+        </div>
+        <div class="pull-right">
+          <b-button variant="outline-primary" @click="openNewAzureWorkItem">
+            New Azure work item
+            <img
+              alt="GitHub logo"
+              src="@/assets/img/azure_logo.png"
+              width="25"
+            />
+          </b-button>
+        </div>
+      </b-col>
+      <b-col sm="6">
+        <b-form-group
+          id="fieldset-7"
+          :label="this.$t('message.audit_trail')"
+          label-for="auditTrailField"
+        >
+          <b-form-textarea
+            id="auditTrailField"
+            v-model="auditTrail"
+            rows="7"
+            class="form-control disabled"
+            readonly
+            trim
+          />
+        </b-form-group>
+        <b-form-group
+          id="fieldset-8"
+          v-if="this.isPermitted(this.PERMISSIONS.VULNERABILITY_ANALYSIS)"
+          :label="this.$t('message.comment')"
+          label-for="input-8"
+        >
+          <b-form-textarea
+            id="input-8"
+            v-model="comment"
+            rows="4"
+            class="form-control"
+            trim
+          />
+          <div class="pull-right">
+            <b-button size="sm" variant="outline-primary" @click="addComment"
+              ><span class="fa fa-comment-o"></span>
+              {{ this.$t('message.add_comment') }}
+            </b-button>
+          </div>
+        </b-form-group>
+        <b-form-group style="margin-bottom: 0">
+          <b-row>
+            <b-col sm="6">
+              <b-input-group-form-input
+                id="size-input"
+                input-group-size="mb-3"
+                type="number"
+                v-model="size"
+                lazy="true"
+                autofocus="false"
+                :label="this.$t('message.size')"
+                :state="null"
+                @change="handleSizeInput"
               />
+            </b-col>
+            <b-col>
+              <b-form-group
+                id="fieldset-9"
+                :label="this.$t('message.priority')"
+                label-for="input-9"
+              >
+                <b-form-select
+                  v-model="priority"
+                  :options="priorityChoices"
+                  style="flex: 0 1 auto; width: auto"
+                  v-b-tooltip.hover
+                  :title="this.$t('message.priority')"
+                />
+              </b-form-group>
+            </b-col>
+          </b-row>
+        </b-form-group>
+        <b-form-group
+          id="fieldset-9"
+          v-if="this.isPermitted(this.PERMISSIONS.VULNERABILITY_ANALYSIS)"
+          :label="this.$t('message.analysis')"
+          label-for="input-9"
+        >
+          <b-input-group id="input-9">
+            <b-form-select
+              v-model="analysisState"
+              :options="analysisChoices"
+              @change="makeAnalysis"
+              style="flex: 0 1 auto; width: auto; margin-right: 2rem"
+              v-b-tooltip.hover
+              :title="this.$t('message.analysis_tooltip')"
+            />
+            <bootstrap-toggle
+              v-model="isSuppressed"
+              :options="{
+                on: this.$t('message.suppressed'),
+                off: this.$t('message.suppress'),
+                onstyle: 'warning',
+                offstyle: 'outline-disabled',
+              }"
+              :disabled="analysisState === null"
+            />
+          </b-input-group>
+        </b-form-group>
+        <b-row v-if="this.isPermitted(this.PERMISSIONS.VULNERABILITY_ANALYSIS)">
+          <b-col sm="6">
+            <b-form-group
+              id="fieldset-10"
+              :label="this.$t('message.justification')"
+              label-for="input-10"
+            >
+              <b-input-group id="input-10">
+                <b-form-select
+                  v-model="analysisJustification"
+                  :options="justificationChoices"
+                  @change="makeAnalysis"
+                  :disabled="
+                    analysisState === null || analysisState !== 'NOT_AFFECTED'
+                  "
+                  v-b-tooltip.hover
+                  :title="$t('message.justification_tooltip')"
+                />
+              </b-input-group>
+            </b-form-group>
+          </b-col>
+          <b-col sm="6">
+            <b-form-group
+              id="fieldset-11"
+              :label="this.$t('message.response')"
+              label-for="input-11"
+            >
+              <b-input-group id="input-11">
+                <b-form-select
+                  v-model="analysisResponse"
+                  :options="responseChoices"
+                  :disabled="analysisState === null"
+                  @change="makeAnalysis"
+                  v-b-tooltip.hover
+                  :title="this.$t('message.response_tooltip')"
+                />
+              </b-input-group>
             </b-form-group>
           </b-col>
         </b-row>
-      </b-form-group>
-      <b-form-group
-        id="fieldset-9"
-        v-if="this.isPermitted(this.PERMISSIONS.VULNERABILITY_ANALYSIS)"
-        :label="this.$t('message.analysis')"
-        label-for="input-9"
-      >
-        <b-input-group id="input-9">
-          <b-form-select
-            v-model="analysisState"
-            :options="analysisChoices"
-            @change="makeAnalysis"
-            style="flex: 0 1 auto; width: auto; margin-right: 2rem"
+        <b-form-group
+          id="fieldset-12"
+          v-if="this.isPermitted(this.PERMISSIONS.VIEW_VULNERABILITY)"
+          :label="this.$t('message.details')"
+          label-for="analysisDetailsField"
+        >
+          <b-form-textarea
+            id="analysisDetailsField"
+            v-model="analysisDetails"
+            rows="7"
+            class="form-control"
+            :disabled="
+              analysisState === null ||
+              !this.isPermitted(this.PERMISSIONS.VULNERABILITY_ANALYSIS)
+            "
             v-b-tooltip.hover
-            :title="this.$t('message.analysis_tooltip')"
+            :title="this.$t('message.analysis_details_tooltip')"
           />
-          <bootstrap-toggle
-            v-model="isSuppressed"
-            :options="{
-              on: this.$t('message.suppressed'),
-              off: this.$t('message.suppress'),
-              onstyle: 'warning',
-              offstyle: 'outline-disabled',
-            }"
-            :disabled="analysisState === null"
-          />
-        </b-input-group>
-      </b-form-group>
-      <b-row v-if="this.isPermitted(this.PERMISSIONS.VULNERABILITY_ANALYSIS)">
-        <b-col sm="6">
-          <b-form-group
-            id="fieldset-10"
-            :label="this.$t('message.justification')"
-            label-for="input-10"
-          >
-            <b-input-group id="input-10">
-              <b-form-select
-                v-model="analysisJustification"
-                :options="justificationChoices"
-                @change="makeAnalysis"
-                :disabled="
-                  analysisState === null || analysisState !== 'NOT_AFFECTED'
-                "
-                v-b-tooltip.hover
-                :title="$t('message.justification_tooltip')"
-              />
-            </b-input-group>
-          </b-form-group>
-        </b-col>
-        <b-col sm="6">
-          <b-form-group
-            id="fieldset-11"
-            :label="this.$t('message.response')"
-            label-for="input-11"
-          >
-            <b-input-group id="input-11">
-              <b-form-select
-                v-model="analysisResponse"
-                :options="responseChoices"
-                :disabled="analysisState === null"
-                @change="makeAnalysis"
-                v-b-tooltip.hover
-                :title="this.$t('message.response_tooltip')"
-              />
-            </b-input-group>
-          </b-form-group>
-        </b-col>
-      </b-row>
-      <b-form-group
-        id="fieldset-12"
-        v-if="this.isPermitted(this.PERMISSIONS.VIEW_VULNERABILITY)"
-        :label="this.$t('message.details')"
-        label-for="analysisDetailsField"
-      >
-        <b-form-textarea
-          id="analysisDetailsField"
-          v-model="analysisDetails"
-          rows="7"
-          class="form-control"
-          :disabled="
-            analysisState === null ||
-            !this.isPermitted(this.PERMISSIONS.VULNERABILITY_ANALYSIS)
-          "
-          v-b-tooltip.hover
-          :title="this.$t('message.analysis_details_tooltip')"
-        />
-        <div class="pull-right">
-          <b-button
-            v-if="this.isPermitted(this.PERMISSIONS.VULNERABILITY_ANALYSIS)"
-            :disabled="analysisState === null"
-            size="sm"
-            variant="outline-primary"
-            @click="makeAnalysis"
-            ><span class="fa fa-comment-o"></span>
-            {{ this.$t('message.update_details') }}
-          </b-button>
-        </div>
-      </b-form-group>
-    </b-col>
-  </b-row>
+          <div class="pull-right">
+            <b-button
+              v-if="this.isPermitted(this.PERMISSIONS.VULNERABILITY_ANALYSIS)"
+              :disabled="analysisState === null"
+              size="sm"
+              variant="outline-primary"
+              @click="makeAnalysis"
+              ><span class="fa fa-comment-o"></span>
+              {{ this.$t('message.update_details') }}
+            </b-button>
+          </div>
+        </b-form-group>
+      </b-col>
+    </b-row>
+    <calculate-new-severity-modal />
+  </div>
 </template>
 
 <script>
@@ -346,6 +368,8 @@ import ProjectDashboard from '@/views/portfolio/projects/ProjectDashboard.vue';
 import ProjectServices from '@/views/portfolio/projects/ProjectServices.vue';
 import BInputGroupFormInput from '@/forms/BInputGroupFormInput.vue';
 import { createReproStepsTable } from '@/shared/utils.js';
+import CalculateNewSeverityModal from '@/views/portfolio/vulnerabilities/CalculateNewSeverityModal.vue';
+import VulnerabilityDetailsModal from '@/views/portfolio/vulnerabilities/VulnerabilityDetailsModal.vue';
 
 export default {
   props: {
@@ -355,7 +379,7 @@ export default {
   data() {
     return {
       prefix: '',
-      size: '',
+      size: '0',
       auditTrail: null,
       comment: '',
       isSuppressed: !!this.finding?.analysis?.isSuppressed,
@@ -586,6 +610,11 @@ export default {
         this.vulnerability = response.data;
       });
     },
+    handleSizeInput: function (event) {
+      if (Number(event) < 0) {
+        this.size = '0';
+      }
+    },
     openNewAzureWorkItem: async function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.projectUuid}`;
       const jwt = getToken();
@@ -720,6 +749,7 @@ export default {
     this.getVulnerabilityObject();
   },
   components: {
+    VulnerabilityDetailsModal,
     BInputGroupFormInput,
     ProjectServices,
     ProjectDashboard,
@@ -730,6 +760,7 @@ export default {
     ProjectPolicyViolations,
     ProjectDependencyGraph,
     BootstrapToggle,
+    CalculateNewSeverityModal,
   },
 };
 </script>

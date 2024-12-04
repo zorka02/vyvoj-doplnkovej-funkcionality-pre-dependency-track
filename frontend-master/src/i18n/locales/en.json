@@ -360,6 +360,7 @@
     "bom_format": "BOM Format",
     "bom_uploaded": "BOM uploaded",
     "browse": "Browse",
+    "calculate_new_severity": "Calculate severity with CVSSv3",
     "can_not_fix": "Can not fix",
     "cancel": "Cancel",
     "change_password": "Change Password",
