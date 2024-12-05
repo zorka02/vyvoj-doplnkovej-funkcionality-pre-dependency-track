@@ -229,7 +229,7 @@
                 autofocus="false"
                 :label="this.$t('message.size')"
                 :state="null"
-
+                min="0"
                 @change="handleSizeInput"
               />
             </b-col>
@@ -612,12 +612,6 @@ export default {
       });
     },
     handleSizeInput: function (event) {
-
-      const inputElement = document.getElementById("size-input-input");
-      if (inputElement) {
-        inputElement.setAttribute("min", "0");
-      }
-
       if (Number(event) < 0) {
         this.size = '0';
       }
@@ -768,12 +762,6 @@ export default {
     ProjectDependencyGraph,
     BootstrapToggle,
     CalculateNewSeverityModal,
-  },
-  mounted() {
-    const inputElement = document.getElementById("size-input-input");
-    if (inputElement) {
-      inputElement.setAttribute("min", "0");
-    }
-  },
+  }
 };
 </script>
