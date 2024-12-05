@@ -36,29 +36,70 @@ public class DatabaseResource {
     // | Section for insert queries |
     // #----------------------------#
 
-    // Takes in object which contains PAT, username and organization
-    // Checks if table already contains a combination of username
-    // and organization, if:
-    // Yes -> Updates the PAT value with value passed in object
+    // Takes in object which project UUID, component,  vulnerability
+    // CVSSv3 vector and an Azure Devops url
+    // Checks if table already contains a combination of 
+    // project UUID, component, vulnerability. 
+    // if:
+    // Yes -> Updates the id CVSS vector and Azure Devops URL
+    //        with values passed as argument
     // No  -> Inserts new entry into table with specified values
     // Returns:
-    //        - OK - if access token was saved or updated
-    //        - INTERNAL_SERVER_ERROR - otherwise
+    //        - OK - if work item was saved or updated
+    //        - throws AzureWorkItemException - otherwise
 
-    public static void saveWorkItem(WorkItemObject workItemObject, int workItemID) throws DatabaseException, AzureWorkItemException, ConnectionException {
+    public static void saveWorkItem(WorkItemObject workItemObject, int workItemID, String azureURL) throws DatabaseException, AzureWorkItemException, ConnectionException {
 
         createAllTables();
-
-        String query = "INSERT INTO WORKITEM(ID,vulnerability,component,project_UUID) VALUES (?,?,?,?)";
 
         try {
             Connection con = getConnection();
 
+            if(getWorkItemID(workItemObject) > 0) updateWorkItem(workItemObject, workItemID, con, azureURL);
+            else insertWorkItem(workItemObject,workItemID, con, azureURL);
+
+            con.close();
+
+        } catch (SQLException e) {
+            throw new AzureWorkItemException("Error while closing connection");
+        }
+    }
+
+    private static void updateWorkItem(WorkItemObject workItemObject, int workItemID, Connection con, String azureURL) throws AzureWorkItemException {
+
+        String query = "UPDATE WORKITEM SET id = ?, cvss_vector = ?, azure_url = ? WHERE vulnerability = ? AND component = ? AND project_UUID = ?";
+
+        try {
             PreparedStatement statement = con.prepareStatement(query);
+            statement.setInt(1, workItemID);
+            statement.setString(2,workItemObject.cvss_vector());
+            statement.setString(3, azureURL);
+
+            statement.setString(4, workItemObject.vulnerability());
+            statement.setString(5, workItemObject.component());
+            statement.setString(6, workItemObject.projectUUID());
+
+            statement.executeUpdate();
+        }catch (SQLException e) {
+            throw new AzureWorkItemException("Unable to update work item inside database");
+        }
+    }
+
+
+    private static void insertWorkItem(WorkItemObject workItemObject, int workItemID, Connection con, String azureURL) throws AzureWorkItemException {
+
+        String query = "INSERT INTO WORKITEM(ID,vulnerability, component, project_UUID, cvss_vector, azure_url) VALUES (?,?,?,?,?,?)";
+
+
+        try {
+            PreparedStatement statement = con.prepareStatement(query);
+
             statement.setInt(1, workItemID);
             statement.setString(2, workItemObject.vulnerability());
             statement.setString(3, workItemObject.component());
             statement.setString(4, workItemObject.projectUUID());
+            statement.setString(5,workItemObject.cvss_vector());
+            statement.setString(6, azureURL);
 
             statement.executeUpdate();
 
@@ -82,17 +123,8 @@ public class DatabaseResource {
     @Path("/savePAT")
     public Response saveAccessToken(AccessTokenObject accessTokenObject) {
 
-        try{
-            createAllTables();
-        }catch(ConnectionException e){
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
-        }
-
-        try{
-            insertOrganizationIfNotExists(accessTokenObject.organization());
-        }catch (DatabaseException | ConnectionException e){
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
-        }
+        Response response = satisfiedConstraints(accessTokenObject.organization());
+        if(response != null) return response;
 
         if(invalidValues(accessTokenObject)) return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(DANGEROUS_PAYLOAD).build();
 
@@ -136,32 +168,24 @@ public class DatabaseResource {
     @Path("/saveAzureProjectInfo")
     public Response saveProjectInfo(ProjectData projectData) {
 
-        try{
-            createAllTables();
-        }catch(ConnectionException e){
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
-        }
-
-        try {
-            insertOrganizationIfNotExists(projectData.organization());
-        } catch (DatabaseException | ConnectionException e) {
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
-        }
+        Response response = satisfiedConstraints(projectData.organization());
+        if(response != null) return response;
 
         if(invalidProjectValues(projectData)) return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(DANGEROUS_PAYLOAD).build();
 
         String query;
         try {
 
-            if(organizationPairExists(projectData)) query = "UPDATE projects SET alias = ?, organization = ? WHERE UUID = ?";
-            else query = "INSERT INTO projects(alias, organization, UUID) VALUES (?,?,?)";
+            if(organizationPairExists(projectData)) query = "UPDATE projects SET alias = ?, organization = ?, use_api = ? WHERE UUID = ?";
+            else query = "INSERT INTO projects(alias, organization, use_api, UUID) VALUES (?,?,?,?)";
 
             Connection con = getConnection();
 
             PreparedStatement statement = con.prepareStatement(query);
             statement.setString(1, projectData.azureAlias());
             statement.setString(2, projectData.organization());
-            statement.setString(3, projectData.UUID());
+            statement.setBoolean(3, projectData.useApi());
+            statement.setString(4, projectData.UUID());
 
             statement.executeUpdate();
 
@@ -566,6 +590,7 @@ public class DatabaseResource {
     // Column 1: UUID         | CHAR(52)
     // Column 2: alias        | VARCHAR(50)
     // Column 3: organization | VARCHAR(50)
+    // Column 4: use_api      | BOOLEAN
     // PRIMARY KEY (UUID)
     // FOREIGN KEY(organization) REFERENCES ORGANIZATION(organization_name)
 
@@ -582,8 +607,9 @@ public class DatabaseResource {
         String CREATE_TABLE = "CREATE TABLE PROJECTS("
                 + "UUID CHAR(52) NOT NULL PRIMARY KEY,"
                 + "alias VARCHAR(50) NOT NULL,"
-                + "organization VARCHAR(50) NOT NULL," +
-                "FOREIGN KEY(organization) REFERENCES ORGANIZATION(organization_name));";
+                + "organization VARCHAR(50) NOT NULL,"
+                + "use_api BOOLEAN DEFAULT TRUE,"
+                + "FOREIGN KEY(organization) REFERENCES ORGANIZATION(organization_name));";
 
         createIfNotExists(TABLE_EXISTS, CREATE_TABLE);
     }
@@ -597,6 +623,8 @@ public class DatabaseResource {
     // Column 2: vulnerability  | VARCHAR(52)
     // Column 3: component      | VARCHAR(52)
     // Column 4: project_UUID   | CHAR(52)
+    // Column 5: cvss_vector    | VARCHAR(120)
+    // Column 6: azure_url      | VARCHAR(120)
     // PRIMARY KEY (vulnerability,component,project_UUID)
     // FOREIGN KEY(project_UUID) REFERENCES PROJECT(UUID)
 
@@ -614,9 +642,11 @@ public class DatabaseResource {
                 + "ID INT NOT NULL ,"
                 + "vulnerability VARCHAR(52) NOT NULL,"
                 + "component VARCHAR(52) NOT NULL,"
-                + "project_UUID CHAR(52) NOT NULL," +
-                "PRIMARY KEY(vulnerability,component,project_UUID)," +
-                "FOREIGN KEY(project_UUID) REFERENCES PROJECTS(UUID));";
+                + "project_UUID CHAR(52) NOT NULL,"
+                + "cvss_vector VARCHAR(120) NOT NULL,"
+                + "azure_url VARCHAR(120),"
+                + "PRIMARY KEY(vulnerability,component,project_UUID),"
+                + "FOREIGN KEY(project_UUID) REFERENCES PROJECTS(UUID));";
 
         createIfNotExists(TABLE_EXISTS, CREATE_TABLE);
     }
@@ -625,11 +655,23 @@ public class DatabaseResource {
     // #------------------------#
     // | Section for validation |
     // #------------------------#
-    
-    // Checks whether the access token values carry any unsafe characters
-    // that could lead to unexpected behavior or could allow SQL injection.
-    // Returns: true if any part of input object contains invalid or
-    // unsafe values otherwise false.
+
+
+    private Response satisfiedConstraints(String organization) {
+        try{
+            createAllTables();
+        }catch(ConnectionException e){
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
+        }
+
+        try{
+            insertOrganizationIfNotExists(organization);
+        }catch (DatabaseException | ConnectionException e){
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
+        }
+
+        return null;
+    }
 
     private static boolean invalidProjectValues(ProjectData projectData){
         if(hasUnsafeCharacters(projectData.UUID())) return true;

@@ -48,7 +48,8 @@ public class AzureResource extends AlpineResource {
 
             List<FieldValuePair> fvList = getFieldValuePairs(analysisObject);
 
-            WorkItemObject workItemObject = new WorkItemObject(analysisObject.projectUUID(),analysisObject.component(),analysisObject.vulnerability());
+            // TODO: set null as azure, fix later
+            WorkItemObject workItemObject = new WorkItemObject(analysisObject.projectUUID(),analysisObject.component(),analysisObject.vulnerability(), analysisObject.cvssV3Vector(), null);
             String pat = DatabaseResource.getAccessToken(analysisObject.username(), projectData.organization());
             int workItemID = getWorkItemID(projectData.organization(), projectData.project(), pat, workItemObject);
 
