@@ -57,9 +57,9 @@ public class AzureDevOpsWorkItemsService {
                 throw new ConnectionException("Failed to create bug. Response code: " + response.statusCode() + " " + response.body());
 
             int id =  new JSONObject(response.body()).getInt("id");
-            DatabaseResource.saveWorkItem(workItemObject,id);
 
             String workItemURL = new JSONObject(response.body()).getJSONObject("_links").getJSONObject("html").getString("href");
+            DatabaseResource.saveWorkItem(workItemObject,id, workItemURL);
 
         } catch (IOException | InterruptedException e) {
             throw new ConnectionException("Unable to establish connection to Azure DevOps API", e);

@@ -20,7 +20,7 @@ public enum Severity {
         if(DTSeverityValue.isEmpty()) return UNASSIGNED.AzureSeverityString;
 
         for (Severity item : Severity.values()) {
-            if (item.DTseverityString.equals(DTSeverityValue)) {
+            if (item.DTseverityString.equalsIgnoreCase(DTSeverityValue)) {
                 return item.AzureSeverityString;
             }
         }
