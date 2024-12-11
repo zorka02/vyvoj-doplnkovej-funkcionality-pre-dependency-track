@@ -72,10 +72,11 @@ import $ from 'jquery';
 import permissionsMixin from '../../../mixins/permissionsMixin';
 import BInputGroupFormInput from '@/forms/BInputGroupFormInput.vue';
 import { getToken } from '@/shared/permissions';
+import globalVarsMixin from '@/mixins/globalVarsMixin';
 
 export default {
   components: { BInputGroupFormInput },
-  mixins: [permissionsMixin],
+  mixins: [permissionsMixin, globalVarsMixin],
   props: {
     uuid: String,
   },
@@ -108,7 +109,7 @@ export default {
           UUID: this.uuid,
           azureAlias: this.alias,
           organization: this.organization,
-          useApi: true,
+          useApi: this.selected === 'API',
         })
         .then(() => {
           this.$toastr.s(this.$t('admin.azure_project_settings'));
@@ -189,8 +190,9 @@ export default {
         })
         .then((response) => {
           const data = response.data;
-
+          console.log(data);
           this.selected = data || 'URL';
+
         })
         .catch((error) => {
           if (error.response && error.response.data) {

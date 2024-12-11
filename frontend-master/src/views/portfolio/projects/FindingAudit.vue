@@ -629,14 +629,24 @@ export default {
       }
     },
     loadAzureAssessmentMethodType: function () {
-      let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_ASSESSMENT_METHOD_TYPE}/${this.uuid}`;
+      let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_ASSESSMENT_METHOD_TYPE}/${this.projectUuid}`;
+      const jwt = getToken();
 
       this.axios
-        .post(url, {
-          UUID: this.uuid,
-        })
+        .post(
+          url,
+          {
+            UUID: this.projectUuid,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${jwt}`,
+            },
+          },
+        )
         .then((response) => {
           const data = response.data;
+          console.log(data);
           this.selected = data || 'URL';
         })
         .catch((error) => {
@@ -795,6 +805,8 @@ export default {
   beforeMount() {
     this.finding && this.getAnalysis();
     this.getVulnerabilityObject();
+  },
+  bef() {
     this.loadAzureAssessmentMethodType();
   },
   components: {
