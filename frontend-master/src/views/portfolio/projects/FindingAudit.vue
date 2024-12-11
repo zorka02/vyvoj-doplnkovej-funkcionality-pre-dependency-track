@@ -158,6 +158,7 @@
 
         <div class="pull-right">
           <b-button
+            v-if="selected === 'API'"
             variant="outline-primary"
             @click="createAssessment"
             style="margin-left: 1rem"
@@ -171,7 +172,11 @@
           </b-button>
         </div>
         <div class="pull-right">
-          <b-button variant="outline-primary" @click="openNewAzureWorkItem">
+          <b-button
+            v-if="selected === 'URL'"
+            variant="outline-primary"
+            @click="openNewAzureWorkItem"
+          >
             {{ $t('message.create_assessment_url') }}
             <img
               alt="GitHub logo"
@@ -385,6 +390,8 @@ export default {
       isSuppressed: !!this.finding?.analysis?.isSuppressed,
       priority: '',
       cvssV3Vector: '',
+      baseScore: '',
+      selected: '',
       tagsValue: [],
       title: `Issue for vulnerability:  ${this.finding.vulnerability.vulnId}`,
       priorityChoices: [
@@ -489,8 +496,9 @@ export default {
   mixins: [permissionsMixin, globalVarsMixin],
   methods: {
     handleCvssV3Vector: function (value) {
-      console.log(value);
-      this.cvssV3Vector = value;
+      this.cvssV3Vector = value.cvssV3Vector;
+      this.baseScore = value.baseScore;
+      this.severity = value.severity;
     },
     resolveVulnAliases: function (aliases, vulnSource) {
       return common.resolveVulnAliases(
@@ -620,6 +628,28 @@ export default {
         this.size = '0';
       }
     },
+    loadAzureAssessmentMethodType: function () {
+      let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_ASSESSMENT_METHOD_TYPE}/${this.uuid}`;
+
+      this.axios
+        .post(url, {
+          UUID: this.uuid,
+        })
+        .then((response) => {
+          const data = response.data;
+          this.selected = data || 'URL';
+        })
+        .catch((error) => {
+          if (error.response && error.response.data) {
+            const errorMessage = error.response.data;
+            this.$toastr.w(
+              errorMessage || this.$t('condition.unsuccessful_action'),
+            );
+          } else {
+            this.$toastr.w(this.$t('condition.unsuccessful_action'));
+          }
+        });
+    },
     openNewAzureWorkItem: async function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.projectUuid}`;
       const jwt = getToken();
@@ -654,13 +684,25 @@ export default {
       }
 
       let severity;
-      if (this.vulnerability.severity === 'CRITICAL') {
+      if (
+        this.vulnerability.severity === 'CRITICAL' ||
+        this.severity === 'CRITICAL'
+      ) {
         severity = '1 - Critical';
-      } else if (this.vulnerability.severity === 'HIGH') {
+      } else if (
+        this.vulnerability.severity === 'HIGH' ||
+        this.severity === 'HIGH'
+      ) {
         severity = '2 - High';
-      } else if (this.vulnerability.severity === 'MEDIUM') {
+      } else if (
+        this.vulnerability.severity === 'MEDIUM' ||
+        this.severity === 'MEDIUM'
+      ) {
         severity = '3 - Medium';
-      } else if (this.vulnerability.severity === 'UNASSIGNED') {
+      } else if (
+        this.vulnerability.severity === 'UNASSIGNED' ||
+        this.severity === 'UNASSIGNED'
+      ) {
         severity = '5 - Unassigned';
       }
 
@@ -674,10 +716,8 @@ export default {
         '[System.Tags]': this.tagsValue.join(';'),
         '[Custom.CommentDT]': this.comment,
         '[Custom.DetailsDT]': this.analysisDetails,
-        '[Custom.CVSSVECTOR]':
-          this.cvssV3Vector === ''
-            ? this.vulnerability.cvssV3Vector
-            : this.cvssV3Vector,
+        '[Custom.CVSSVECTOR]': (this.cvssV3Vector =
+          this.cvssV3Vector || this.vulnerability.cvssV3Vector),
         // '[Custom.REPRO_STEPS]': createReproStepsTable(
         //   this.projectUuid,
         //   this.finding.component.name,
@@ -710,19 +750,15 @@ export default {
             comment: this.comment,
             title: this.title,
             description: this.finding.vulnerability.description,
-            severity: this.vulnerability.severity,
+            severity: this.severity || this.vulnerability.severity,
             username: this.currentUser.username,
             priority: this.priority,
             size: this.size,
             prefix: this.prefix,
             tags: this.tagsValue.join(','),
-            baseScore: '5',
+            baseScore: this.baseScore || 5,
             componentVersion: this.finding.component.version,
-            //cvssV3Vector: this.vulnerability.cvssV3Vector,
-            cvssV3Vector:
-              this.cvssV3Vector === ''
-                ? this.vulnerability.cvssV3Vector
-                : this.cvssV3Vector,
+            cvssV3Vector: this.cvssV3Vector || this.vulnerability.cvssV3Vector,
           },
           {
             headers: {
@@ -759,6 +795,7 @@ export default {
   beforeMount() {
     this.finding && this.getAnalysis();
     this.getVulnerabilityObject();
+    this.loadAzureAssessmentMethodType();
   },
   components: {
     VulnerabilityDetailsModal,
@@ -776,4 +813,3 @@ export default {
   },
 };
 </script>
-

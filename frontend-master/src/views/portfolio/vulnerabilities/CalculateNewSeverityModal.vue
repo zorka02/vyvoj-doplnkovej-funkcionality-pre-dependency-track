@@ -192,7 +192,6 @@
       </b-tab>
     </b-tabs>
     <template v-slot:modal-footer="{ cancel }">
-
       <b-button size="md" variant="secondary" @click="cancel()">{{
         $t('message.close')
       }}</b-button>
@@ -238,7 +237,7 @@ export default {
       selectableAliases: [],
       affectedVersionAttributions: [],
       vulnerability: {
-        vulnId: null, // This has to be null on initial load so that the vulnId gets populated.
+        vulnId: null,
         source: 'INTERNAL',
         affectedComponents: [],
       },
@@ -845,8 +844,27 @@ export default {
       this.getAttributions();
     },
     updateVulnerability: function () {
-      this.$emit('cvss-v3', this.generateCvssV3Vector());
+      this.$emit('cvss-v3', {
+        cvssV3Vector: this.generateCvssV3Vector(),
+        baseScore: this.cvssV3Score.baseScore,
+        severity: this.computedCvssSeverity(),
+      });
       this.$root.$emit('bv::hide::modal', 'calculateNewSeverityModal');
+    },
+    computedCvssSeverity: function () {
+      let severity = 'UNASSIGNED';
+      if (this.cvssV3Score && this.cvssV3Score.baseScore) {
+        if (this.cvssV3Score.baseScore >= 9) {
+          severity = 'CRITICAL';
+        } else if (this.cvssV3Score.baseScore >= 7) {
+          severity = 'HIGH';
+        } else if (this.cvssV3Score.baseScore >= 4) {
+          severity = 'MEDIUM';
+        } else if (this.cvssV3Score.baseScore > 0) {
+          severity = 'LOW';
+        }
+      }
+      return severity;
     },
 
     updateCweSelection: function (selections) {

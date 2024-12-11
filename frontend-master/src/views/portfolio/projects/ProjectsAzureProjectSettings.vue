@@ -91,11 +91,10 @@ export default {
     this.loadAzureProjectSettings();
   },
   methods: {
-
     initializeTooltips: function () {
       $('[data-toggle="tooltip"]').tooltip();
     },
-    updateSettings: function() {
+    updateSettings: function () {
       this.setAliasOrganizationSettings();
       if (this.selected === 'API') {
         this.setPatOrganizationSettings();
@@ -190,8 +189,7 @@ export default {
         .then((response) => {
           const data = response.data;
 
-          this.selected = data || "URL";
-
+          this.selected = data || 'URL';
         })
         .catch((error) => {
           if (error.response && error.response.data) {
@@ -203,7 +201,6 @@ export default {
             this.$toastr.w(this.$t('condition.unsuccessful_action'));
           }
         });
-
     },
   },
 };
