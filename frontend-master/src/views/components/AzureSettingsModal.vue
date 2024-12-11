@@ -7,10 +7,10 @@
     no-stacking
     :title="$t('message.profile_azure_settings')"
   >
-<!--    <b-form-group label="Assessment creation" v-slot="{ ariaDescribedby }">-->
-<!--      <b-form-radio v-model="selected" :aria-describedby="ariaDescribedby" name="some-radios" value="A">Through AzureDevops Personal Access Token</b-form-radio>-->
-<!--      <b-form-radio v-model="selected" :aria-describedby="ariaDescribedby" name="some-radios" value="B">Through link</b-form-radio>-->
-<!--    </b-form-group>-->
+    <!--    <b-form-group label="Assessment creation" v-slot="{ ariaDescribedby }">-->
+    <!--      <b-form-radio v-model="selected" :aria-describedby="ariaDescribedby" name="some-radios" value="A">Through AzureDevops Personal Access Token</b-form-radio>-->
+    <!--      <b-form-radio v-model="selected" :aria-describedby="ariaDescribedby" name="some-radios" value="B">Through link</b-form-radio>-->
+    <!--    </b-form-group>-->
 
     <b-input-group-form-input
       id="organization-input"
@@ -71,11 +71,13 @@ export default {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_SAVE_PAT}`;
       const jwt = getToken();
       this.axios
-        .post(url, {
-          username: this.currentUser.username,
-          organization: this.organization,
-          pat: this.pat,
-        },
+        .post(
+          url,
+          {
+            username: this.currentUser.username,
+            organization: this.organization,
+            pat: this.pat,
+          },
           {
             headers: {
               Authorization: `Bearer ${jwt}`,

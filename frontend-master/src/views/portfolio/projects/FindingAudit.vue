@@ -2,7 +2,6 @@
   <div>
     <b-row class="expanded-row">
       <b-col sm="6">
-        <!--      <h1>{{vulnerability}}</h1>-->
         <div
           v-if="
             finding.vulnerability.aliases &&
@@ -349,8 +348,7 @@
         </b-form-group>
       </b-col>
     </b-row>
-    <calculate-new-severity-modal @cvss-v3-vector="handleCvssV3Vector" />
-    <div> {{ cvssV3Vector }} </div>
+    <calculate-new-severity-modal @cvss-v3="handleCvssV3Vector" />
   </div>
 </template>
 
@@ -491,6 +489,7 @@ export default {
   mixins: [permissionsMixin, globalVarsMixin],
   methods: {
     handleCvssV3Vector: function (value) {
+      console.log(value);
       this.cvssV3Vector = value;
     },
     resolveVulnAliases: function (aliases, vulnSource) {
@@ -675,15 +674,18 @@ export default {
         '[System.Tags]': this.tagsValue.join(';'),
         '[Custom.CommentDT]': this.comment,
         '[Custom.DetailsDT]': this.analysisDetails,
-        '[Custom.CVSSVECTOR]': this.vulnerability.cvssV3Vector,
-        '[Custom.REPRO_STEPS]': createReproStepsTable(
-          this.projectUuid,
-          this.finding.component.name,
-          this.finding.component.version,
-          this.finding.vulnerability.vulnId,
-          'base score',
-          'investigation',
-        ),
+        '[Custom.CVSSVECTOR]':
+          this.cvssV3Vector === ''
+            ? this.vulnerability.cvssV3Vector
+            : this.cvssV3Vector,
+        // '[Custom.REPRO_STEPS]': createReproStepsTable(
+        //   this.projectUuid,
+        //   this.finding.component.name,
+        //   this.finding.component.version,
+        //   this.finding.vulnerability.vulnId,
+        //   'base score',
+        //   'investigation',
+        // ),
       };
 
       url = `https://dev.azure.com/${organizationName}/${projectName}/_workItems/create/BUG_DT`;
@@ -716,7 +718,11 @@ export default {
             tags: this.tagsValue.join(','),
             baseScore: '5',
             componentVersion: this.finding.component.version,
-            cvssV3Vector: this.vulnerability.cvssV3Vector,
+            //cvssV3Vector: this.vulnerability.cvssV3Vector,
+            cvssV3Vector:
+              this.cvssV3Vector === ''
+                ? this.vulnerability.cvssV3Vector
+                : this.cvssV3Vector,
           },
           {
             headers: {
@@ -767,6 +773,6 @@ export default {
     ProjectDependencyGraph,
     BootstrapToggle,
     CalculateNewSeverityModal,
-  }
+  },
 };
 </script>
