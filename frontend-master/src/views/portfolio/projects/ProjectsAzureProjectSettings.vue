@@ -41,21 +41,22 @@
             </b-form-radio>
           </b-form-radio-group>
         </b-form-group>
-        <div class="mt-3">
-          Selected: <strong>{{ selected }}</strong>
-        </div>
-        <b-input-group-form-input
-          id="api-key-input"
-          input-group-size="mb-3"
-          type="password"
-          v-model="pat"
-          lazy="true"
-          feedback="true"
-          autofocus="false"
-          :label="$t('message.pat')"
-          :feedback-text="$t('admin.required_pat')"
-          v-bind:disabled="selected !== 'api'"
-        />
+<!--        <div class="mt-3">-->
+<!--          Selected: <strong>{{ selected }}</strong>-->
+<!--        </div>-->
+        <b-form-group :disabled="selected !== 'API'">
+          <b-input-group-form-input
+            id="api-key-input"
+            input-group-size="mb-3"
+            type="password"
+            v-model="pat"
+            lazy="true"
+            feedback="true"
+            autofocus="false"
+            :label="$t('message.pat')"
+            :feedback-text="$t('admin.required_pat')"
+          />
+        </b-form-group>
       </b-col>
     </b-row>
     <div style="text-align: right">
@@ -91,11 +92,10 @@ export default {
     this.loadAzureProjectSettings();
   },
   methods: {
-
     initializeTooltips: function () {
       $('[data-toggle="tooltip"]').tooltip();
     },
-    updateSettings: function() {
+    updateSettings: function () {
       this.setAliasOrganizationSettings();
       if (this.selected === 'API') {
         this.setPatOrganizationSettings();
@@ -190,8 +190,7 @@ export default {
         .then((response) => {
           const data = response.data;
 
-          this.selected = data || "URL";
-
+          this.selected = data || 'URL';
         })
         .catch((error) => {
           if (error.response && error.response.data) {
@@ -203,7 +202,6 @@ export default {
             this.$toastr.w(this.$t('condition.unsuccessful_action'));
           }
         });
-
     },
   },
 };
