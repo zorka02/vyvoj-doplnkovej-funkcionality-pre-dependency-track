@@ -1,5 +1,9 @@
 <template>
-  <div class="animated fadeIn" v-permission="PERMISSIONS.VIEW_PORTFOLIO">
+  <div
+    :key="this.key"
+    class="animated fadeIn"
+    v-permission="PERMISSIONS.VIEW_PORTFOLIO"
+  >
     <b-card :no-body="true" footer-class="px-3 py-2 card-footer-action">
       <b-card-body class="p-3 clearfix">
         <b-row>
@@ -355,15 +359,19 @@
           v-on:showSuppressedViolations="showSuppressedViolations = $event"
         />
       </b-tab>
-<!--      new tab here-->
-      <b-tab ref="azureprojectsettings" @click="routeTo('azureProjectSettings')">
+      <!--      new tab here-->
+      <b-tab
+        ref="azureprojectsettings"
+        @click="routeTo('azureProjectSettings')"
+      >
         <template v-slot:title
-        ><i class="fa fa-duotone fa-solid fa-gear"></i> {{ $t('message.azure_project_settings') }}
-          </template
-        >
-      <projects-azure-project-settings
-        :uuid="this.uuid"
-      />
+          ><i class="fa fa-duotone fa-solid fa-gear"></i>
+          {{ $t('message.azure_project_settings') }}
+        </template>
+        <projects-azure-project-settings
+          :uuid="this.uuid"
+          @creation-method="handleChangeCreationMethod"
+        />
       </b-tab>
     </b-tabs>
     <project-details-modal
@@ -447,6 +455,7 @@ export default {
       trackColor: this.getStyle('--component-active-color'),
       uuid: null,
       project: {},
+      key: 0,
       currentCritical: 0,
       currentHigh: 0,
       currentMedium: 0,
@@ -472,6 +481,9 @@ export default {
     };
   },
   methods: {
+    handleChangeCreationMethod: function (value) {
+      this.key += value;
+    },
     cloneDeep: function (component) {
       return cloneDeep(component);
     },

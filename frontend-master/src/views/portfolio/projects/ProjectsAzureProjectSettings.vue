@@ -112,6 +112,8 @@ export default {
           useApi: this.selected === 'API',
         })
         .then(() => {
+          this.$emit('creation-method', 1);
+          });
           this.$toastr.s(this.$t('admin.azure_project_settings'));
         })
         .catch((error) => {
