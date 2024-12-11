@@ -9,7 +9,7 @@
     <b-tabs class="body-bg-color" style="border: 0; padding: 0">
       <b-tab class="body-bg-color" style="border: 0; padding: 0">
         <template v-slot:title
-        ><i class="fa fa-calculator"></i>
+          ><i class="fa fa-calculator"></i>
           {{ $t('message.cvss_v3') }}</template
         >
         <b-card>
@@ -25,7 +25,7 @@
                 :percent="cvssV3Score.baseScore * 10"
                 :size="90"
                 :animate="true"
-              >{{ cvssV3Score.baseScore.toFixed(1) }}</vue-easy-pie-chart
+                >{{ cvssV3Score.baseScore.toFixed(1) }}</vue-easy-pie-chart
               >
               <h6>{{ $t('message.cvss_base_score_short') }}</h6>
             </b-col>
@@ -40,7 +40,7 @@
                 :percent="cvssV3Score.impactSubScore * 10"
                 :size="90"
                 :animate="true"
-              >{{ cvssV3Score.impactSubScore.toFixed(1) }}</vue-easy-pie-chart
+                >{{ cvssV3Score.impactSubScore.toFixed(1) }}</vue-easy-pie-chart
               >
               <h6>{{ $t('message.cvss_impact') }}</h6>
             </b-col>
@@ -55,7 +55,7 @@
                 :percent="cvssV3Score.exploitabilitySubScore * 10"
                 :size="90"
                 :animate="true"
-              >{{
+                >{{
                   cvssV3Score.exploitabilitySubScore.toFixed(1)
                 }}</vue-easy-pie-chart
               >
@@ -201,18 +201,18 @@
         "
         v-show="!isReadonly"
         v-permission="PERMISSIONS.VULNERABILITY_MANAGEMENT"
-      >{{ $t('message.delete') }}</b-button
+        >{{ $t('message.delete') }}</b-button
       >
       <b-button size="md" variant="secondary" @click="cancel()">{{
-          $t('message.close')
-        }}</b-button>
+        $t('message.close')
+      }}</b-button>
       <b-button
         size="md"
         variant="primary"
         @click="updateVulnerability()"
         v-show="true"
         v-permission="PERMISSIONS.VULNERABILITY_MANAGEMENT"
-      >{{ $t('message.update') }}</b-button
+        >{{ $t('message.update') }}</b-button
       >
     </template>
     <select-cwe-modal v-on:selection="updateCweSelection" />
@@ -862,37 +862,8 @@ export default {
       this.getAttributions();
     },
     updateVulnerability: function () {
-      let url = `${this.$api.BASE_URL}/${this.$api.URL_VULNERABILITY}`;
-      this.axios
-        .post(url, {
-          uuid: this.vulnerability.uuid,
-          vulnId: this.vulnerability.vulnId,
-          source: 'INTERNAL',
-          title: this.vulnerability.title,
-          description: this.vulnerability.description,
-          detail: this.vulnerability.detail,
-          recommendation: this.vulnerability.recommendation,
-          references: this.vulnerability.references,
-          created: this.vulnerability.created,
-          published: this.vulnerability.published,
-          updated: this.vulnerability.updated,
-          severity: this.vulnerability.severity,
-          cvssV2Vector: this.generateCvssV2Vector(),
-          cvssV3Vector: this.generateCvssV3Vector(),
-          owaspRRVector: this.generateOwaspRRVector(),
-          cwes: this.selectableCwes,
-          affectedComponents: this.vulnerability.affectedComponents,
-        })
-        .then((response) => {
-          this.$emit('vulnerabilityUpdated', response.data);
-          this.$toastr.s(this.$t('message.vulnerability_updated'));
-        })
-        .catch((error) => {
-          this.$toastr.w(this.$t('condition.unsuccessful_action'));
-        })
-        .finally(() => {
-          this.$root.$emit('bv::hide::modal', 'vulnerabilityDetailsModal');
-        });
+      this.$emit('cvssV3Vector', this.generateCvssV3Vector());
+      this.$root.$emit('bv::hide::modal', 'calculateNewSeverityModal');
     },
     deleteVulnerability: function () {
       this.$root.$emit('bv::hide::modal', 'vulnerabilityDetailsModal');

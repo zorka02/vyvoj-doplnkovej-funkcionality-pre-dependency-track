@@ -422,6 +422,8 @@
     "cpe": "CPE",
     "cpe_full": "Common Platform Enumeration (CPE)",
     "create": "Create",
+    "create_assessment_api": "Create Assessment (API)",
+    "create_assessment_url": "Create Assessment (URL)",
     "create_component_property": "Create Component Property",
     "create_license_group": "Create License Group",
     "create_policy": "Create Policy",
