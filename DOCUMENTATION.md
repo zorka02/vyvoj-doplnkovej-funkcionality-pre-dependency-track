@@ -1,5 +1,42 @@
 # Documentation
 
+This project extends Dependency-Track, a third-party component analysis tool, by introducing a new feature that allows users to create custom assessments for specific vulnerabilities. These assessments can then be sent to Azure DevOps by creating a new work item for each component vulnerability assessment.
+
+## Assessment sending
+
+Before sending an assessment, a specific work item template must be available in the user's Azure DevOps project.
+
+There are two ways of creating a work item in Azure:
+- Through the Azure DevOps API
+- Through a customized URL for creating a new work item
+
+[//]: # (The user can select their preferred method in the Azure Project Settings tab within a specific project in Dependency-Track.)
+
+#### Azure DevOps API method
+
+This method relies on an Azure Personal Access Token to send the assessment to Azure. Each project must have its own Personal Access Token, Azure DevOps organization, and the name of the corresponding project in Azure DevOps(or "alias") configured in the "Azure Project Settings" tab.
+
+Once a custom assessment is created, the user can click the "Create Assessment (API)" button to send it to Azure DevOps.
+
+#### New work item URL method
+
+This method requires Azure DevOps organization, and the name of the corresponding project in Azure DevOps(or "alias") set in the "Azure Project Settings" tab.
+
+After creating a custom assessment, the user can click the "Create Assessment (URL)" button to open a pre-filled new work item form in a separate tab.
+
+
+#### Method comparison
+| Azure DevOps API method                            | Custom URL method                                                                     |
+|----------------------------------------------------|---------------------------------------------------------------------------------------|
+| Requires a user's PAT to function                  | Doesn't require a PAT                                                                 |
+| Less secure - security risk of PAT exposal         | More secure                                                                           |
+| Generally more standard way of connecting services | Less standard way of connecting services                                              |
+| No query limits                                    | Has a query limit of 3000 characters - URL doesn't function if this limit is exceeded |
+  
+
+
+
+
 ## General setup
 
 ### Prerequisites
@@ -195,6 +232,9 @@ Package containing main classes for managing added functionality.
 
 
 ## Frontend (frontend-master)
+
+
+
 `openNewAzureWorkItem`
 	Class: **FindingAudit**
 	It creates a link to a URL for creating a new work item (Bug) in Azure DevOps.
