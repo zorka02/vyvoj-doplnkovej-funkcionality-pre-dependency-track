@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div :key="keyFindingAudit">
     <b-row class="expanded-row">
       <b-col sm="6">
         <div
@@ -380,6 +380,7 @@ export default {
   props: {
     finding: Object,
     projectUuid: String,
+    keyFindingAudit: Number,
   },
   data() {
     return {

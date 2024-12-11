@@ -119,7 +119,7 @@ import ProjectUploadVexModal from './ProjectUploadVexModal';
 
 export default {
   props: {
-    keyFindingAudit: String,
+    keyFindingAudit: Number,
     uuid: String,
   },
   mixins: [bootstrapTableMixin, permissionsMixin],
@@ -388,7 +388,6 @@ export default {
         detailViewIcon: true,
         detailViewByClick: false,
         detailFormatter: (index, row) => {
-          console.log(this.keyFindingAudit);
           return (
             row &&
             this.vueFormatter({
@@ -396,7 +395,7 @@ export default {
               propsData: {
                 finding: row,
                 projectUuid: this.uuid,
-                key: this.keyFindingAudit,
+                keyFindingAudit: this.keyFindingAudit,
               },
               ...FindingAudit,
             })
