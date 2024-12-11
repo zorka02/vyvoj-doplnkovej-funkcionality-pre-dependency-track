@@ -444,6 +444,36 @@ public class DatabaseResource {
         return new ProjectOrganizationPair(organization,projectName);
     }
 
+    @POST
+    @Path("/getWorkItemCreationMethod/{projectUUID}")
+    public static String getWorkItemCreationMethod(@PathParam("projectUUID") String projectUUID) {
+
+        String query = "SELECT use_api FROM PROJECTS WHERE UUID = ? LIMIT 1";
+
+        boolean useApi;
+        try {
+            Connection con = getConnection();
+            PreparedStatement statement = con.prepareStatement(query);
+
+            statement.setString(1, projectUUID);
+
+            ResultSet rs = statement.executeQuery();
+
+            rs.next();
+
+            useApi = rs.getBoolean(1);
+
+            rs.close();
+            con.close();
+
+            if(useApi) return "API";
+            else return "URL";
+
+        }catch (SQLException | ConnectionException ignore) {
+            return "";
+        }
+    }
+
 
 
     // #----------------------------#
