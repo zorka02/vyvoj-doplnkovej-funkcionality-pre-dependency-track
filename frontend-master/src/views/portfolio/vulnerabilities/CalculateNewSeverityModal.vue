@@ -192,17 +192,7 @@
       </b-tab>
     </b-tabs>
     <template v-slot:modal-footer="{ cancel }">
-      <b-button
-        size="md"
-        variant="outline-danger"
-        @click="deleteVulnerability()"
-        :disabled="
-          vulnerability.components && vulnerability.components.length > 0
-        "
-        v-show="!isReadonly"
-        v-permission="PERMISSIONS.VULNERABILITY_MANAGEMENT"
-        >{{ $t('message.delete') }}</b-button
-      >
+
       <b-button size="md" variant="secondary" @click="cancel()">{{
         $t('message.close')
       }}</b-button>
@@ -846,14 +836,7 @@ export default {
       }
     },
   },
-  computed: {
-    isReadonly() {
-      return (
-        this.isNotPermitted(this.PERMISSIONS.VULNERABILITY_MANAGEMENT) ||
-        this.vulnerability.source !== 'INTERNAL'
-      );
-    },
-  },
+
   methods: {
     onShow: function () {
       this.parseCvssV2Vector();
@@ -862,24 +845,10 @@ export default {
       this.getAttributions();
     },
     updateVulnerability: function () {
-      this.$emit('cvssV3Vector', this.generateCvssV3Vector());
+      this.$emit('cvss-v3', this.generateCvssV3Vector());
       this.$root.$emit('bv::hide::modal', 'calculateNewSeverityModal');
     },
-    deleteVulnerability: function () {
-      this.$root.$emit('bv::hide::modal', 'vulnerabilityDetailsModal');
-      let url =
-        `${this.$api.BASE_URL}/${this.$api.URL_VULNERABILITY}/` +
-        this.vulnerability.uuid;
-      this.axios
-        .delete(url)
-        .then((response) => {
-          this.$toastr.s(this.$t('message.vulnerability_deleted'));
-          this.$router.replace({ path: '/vulnerabilities' });
-        })
-        .catch((error) => {
-          this.$toastr.w(this.$t('condition.unsuccessful_action'));
-        });
-    },
+
     updateCweSelection: function (selections) {
       this.$root.$emit('bv::hide::modal', 'selectCweModal');
       for (let i = 0; i < selections.length; i++) {
@@ -999,34 +968,7 @@ export default {
       }
       return vector;
     },
-    generateCvssV2Vector: function () {
-      if (
-        this.cvssv2Vector.av != null &&
-        this.cvssv2Vector.ac != null &&
-        this.cvssv2Vector.au != null &&
-        this.cvssv2Vector.c != null &&
-        this.cvssv2Vector.i != null &&
-        this.cvssv2Vector.a != null
-      ) {
-        let vector =
-          '(AV:' +
-          this.cvssv2Vector.av +
-          '/AC:' +
-          this.cvssv2Vector.ac +
-          '/Au:' +
-          this.cvssv2Vector.au +
-          '/C:' +
-          this.cvssv2Vector.c +
-          '/I:' +
-          this.cvssv2Vector.i +
-          '/A:' +
-          this.cvssv2Vector.a +
-          ')';
-        this.retrieveCvssScore(vector, 2);
-        return vector;
-      }
-      return null;
-    },
+
     generateCvssV3Vector: function () {
       if (
         this.cvssv3Vector.av != null &&
@@ -1061,31 +1003,7 @@ export default {
       }
       return null;
     },
-    generateOwaspRRVector: function () {
-      if (
-        this.owaspRRVector.sl != null &&
-        this.owaspRRVector.m != null &&
-        this.owaspRRVector.o != null &&
-        this.owaspRRVector.s != null &&
-        this.owaspRRVector.ed != null &&
-        this.owaspRRVector.ee != null &&
-        this.owaspRRVector.a != null &&
-        this.owaspRRVector.id != null &&
-        this.owaspRRVector.lc != null &&
-        this.owaspRRVector.li != null &&
-        this.owaspRRVector.lav != null &&
-        this.owaspRRVector.lac != null &&
-        this.owaspRRVector.fd != null &&
-        this.owaspRRVector.rd != null &&
-        this.owaspRRVector.nc != null &&
-        this.owaspRRVector.pv != null
-      ) {
-        let vector = `SL:${this.owaspRRVector.sl}/M:${this.owaspRRVector.m}/O:${this.owaspRRVector.o}/S:${this.owaspRRVector.s}/ED:${this.owaspRRVector.ed}/EE:${this.owaspRRVector.ee}/A:${this.owaspRRVector.a}/ID:${this.owaspRRVector.id}/LC:${this.owaspRRVector.lc}/LI:${this.owaspRRVector.li}/LAV:${this.owaspRRVector.lav}/LAC:${this.owaspRRVector.lac}/FD:${this.owaspRRVector.fd}/RD:${this.owaspRRVector.rd}/NC:${this.owaspRRVector.nc}/PV:${this.owaspRRVector.pv}`;
-        this.retrieveOwaspRRScore(vector);
-        return vector;
-      }
-      return null;
-    },
+
     retrieveCvssScore: function (vector, cvssVersion) {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_CALCULATOR_CVSS}`;
       this.axios
