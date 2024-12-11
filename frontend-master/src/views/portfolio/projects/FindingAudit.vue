@@ -163,7 +163,7 @@
             @click="createAssessment"
             style="margin-left: 1rem"
           >
-            Create Assessment
+            {{ $t('message.create_assessment_api') }}
             <img
               alt="GitHub logo"
               src="@/assets/img/azure_logo.png"
@@ -173,7 +173,7 @@
         </div>
         <div class="pull-right">
           <b-button variant="outline-primary" @click="openNewAzureWorkItem">
-            New Azure work item
+            {{ $t('message.create_assessment_url') }}
             <img
               alt="GitHub logo"
               src="@/assets/img/azure_logo.png"
@@ -349,7 +349,8 @@
         </b-form-group>
       </b-col>
     </b-row>
-    <calculate-new-severity-modal />
+    <calculate-new-severity-modal @cvss-v3-vector="handleCvssV3Vector" />
+    <div> {{ cvssV3Vector }} </div>
   </div>
 </template>
 
@@ -385,6 +386,7 @@ export default {
       comment: '',
       isSuppressed: !!this.finding?.analysis?.isSuppressed,
       priority: '',
+      cvssV3Vector: '',
       tagsValue: [],
       title: `Issue for vulnerability:  ${this.finding.vulnerability.vulnId}`,
       priorityChoices: [
@@ -488,6 +490,9 @@ export default {
   },
   mixins: [permissionsMixin, globalVarsMixin],
   methods: {
+    handleCvssV3Vector: function (value) {
+      this.cvssV3Vector = value;
+    },
     resolveVulnAliases: function (aliases, vulnSource) {
       return common.resolveVulnAliases(
         vulnSource ? vulnSource : this.source,
