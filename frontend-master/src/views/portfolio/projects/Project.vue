@@ -1,6 +1,5 @@
 <template>
   <div
-    :key="this.key"
     class="animated fadeIn"
     v-permission="PERMISSIONS.VIEW_PORTFOLIO"
   >
@@ -286,6 +285,7 @@
         </template>
         <project-findings
           :key="this.uuid"
+          :keyFindingAudit="this.keyFindingAudit"
           :uuid="this.uuid"
           v-on:total="totalFindingsIncludingAliases = $event"
         />
@@ -455,7 +455,7 @@ export default {
       trackColor: this.getStyle('--component-active-color'),
       uuid: null,
       project: {},
-      key: 0,
+      keyFindingAudit: 0,
       currentCritical: 0,
       currentHigh: 0,
       currentMedium: 0,
@@ -482,7 +482,7 @@ export default {
   },
   methods: {
     handleChangeCreationMethod: function (value) {
-      this.key += value;
+      this.keyFindingAudit += value;
     },
     cloneDeep: function (component) {
       return cloneDeep(component);

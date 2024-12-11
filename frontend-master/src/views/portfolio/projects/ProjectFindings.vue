@@ -119,6 +119,7 @@ import ProjectUploadVexModal from './ProjectUploadVexModal';
 
 export default {
   props: {
+    keyFindingAudit: String,
     uuid: String,
   },
   mixins: [bootstrapTableMixin, permissionsMixin],
@@ -394,6 +395,7 @@ export default {
               propsData: {
                 finding: row,
                 projectUuid: this.uuid,
+                key: this.keyFindingAudit,
               },
               ...FindingAudit,
             })
