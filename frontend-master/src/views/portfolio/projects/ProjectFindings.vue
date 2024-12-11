@@ -388,6 +388,7 @@ export default {
         detailViewIcon: true,
         detailViewByClick: false,
         detailFormatter: (index, row) => {
+          console.log(this.keyFindingAudit);
           return (
             row &&
             this.vueFormatter({
