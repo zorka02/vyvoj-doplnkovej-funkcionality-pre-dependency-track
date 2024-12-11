@@ -14,7 +14,7 @@ There are two ways of creating a work item in Azure:
 
 #### Azure DevOps API method
 
-This method relies on an Azure Personal Access Token to send the assessment to Azure. Each project must have its own Personal Access Token, Azure DevOps organization, and the name of the corresponding project in Azure DevOps(or "alias") configured in the "Azure Project Settings" tab.
+This method relies on an Azure Personal Access Token to send the assessment to Azure DevOps. Each project must have its own Personal Access Token, Azure DevOps organization, and the name of the corresponding project in Azure DevOps (or "alias") configured in the "Azure Project Settings" tab.
 
 Once a custom assessment is created, the user can click the "Create Assessment (API)" button to send it to Azure DevOps.
 

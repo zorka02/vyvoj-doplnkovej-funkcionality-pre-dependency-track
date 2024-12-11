@@ -806,7 +806,7 @@ export default {
     this.finding && this.getAnalysis();
     this.getVulnerabilityObject();
   },
-  bef() {
+  mounted() {
     this.loadAzureAssessmentMethodType();
   },
   components: {

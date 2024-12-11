@@ -41,9 +41,9 @@
             </b-form-radio>
           </b-form-radio-group>
         </b-form-group>
-<!--        <div class="mt-3">-->
-<!--          Selected: <strong>{{ selected }}</strong>-->
-<!--        </div>-->
+        <!--        <div class="mt-3">-->
+        <!--          Selected: <strong>{{ selected }}</strong>-->
+        <!--        </div>-->
         <b-form-group :disabled="selected !== 'API'">
           <b-input-group-form-input
             id="api-key-input"
@@ -113,7 +113,6 @@ export default {
         })
         .then(() => {
           this.$emit('creation-method', 1);
-          });
           this.$toastr.s(this.$t('admin.azure_project_settings'));
         })
         .catch((error) => {
@@ -194,7 +193,6 @@ export default {
           const data = response.data;
           console.log(data);
           this.selected = data || 'URL';
-
         })
         .catch((error) => {
           if (error.response && error.response.data) {
