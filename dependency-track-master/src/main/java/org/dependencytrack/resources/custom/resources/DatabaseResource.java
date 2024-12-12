@@ -126,7 +126,7 @@ public class DatabaseResource {
         Response response = satisfiedConstraints(accessTokenObject.organization());
         if(response != null) return response;
 
-        if(invalidValues(accessTokenObject)) return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(DANGEROUS_PAYLOAD).build();
+        if(invalidValues(accessTokenObject) || accessTokenObject.pat().isBlank()) return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(DANGEROUS_PAYLOAD).build();
 
         String query;
         try {
@@ -176,8 +176,8 @@ public class DatabaseResource {
         String query;
         try {
 
-            if(organizationPairExists(projectData)) query = "UPDATE projects SET alias = ?, organization = ?, use_api = ? WHERE UUID = ?";
-            else query = "INSERT INTO projects(alias, organization, use_api, UUID) VALUES (?,?,?,?)";
+            if(organizationPairExists(projectData)) query = "UPDATE projects SET alias = ?, organization = ?, use_api = ?, tags = ?, prefix = ?  WHERE UUID = ?";
+            else query = "INSERT INTO projects(alias, organization, use_api, tags, prefix, UUID) VALUES (?,?,?,?,?,?)";
 
             Connection con = getConnection();
 
@@ -185,7 +185,9 @@ public class DatabaseResource {
             statement.setString(1, projectData.azureAlias());
             statement.setString(2, projectData.organization());
             statement.setBoolean(3, projectData.useApi());
-            statement.setString(4, projectData.UUID());
+            statement.setString(4, projectData.tags());
+            statement.setString(5, projectData.prefix());
+            statement.setString(6, projectData.UUID());
 
             statement.executeUpdate();
 
@@ -474,6 +476,74 @@ public class DatabaseResource {
         }
     }
 
+    @POST
+    @Path("/getProjectInfo/{projectUUID}")
+    public static ProjectData getProjectInfo(@PathParam("projectUUID") String projectUUID) {
+
+        String query = "SELECT * FROM PROJECTS WHERE UUID = ? LIMIT 1";
+
+        String UUID, organization, alias, prefix, tags;
+
+        boolean useApi;
+
+        try {
+            Connection con = getConnection();
+            PreparedStatement statement = con.prepareStatement(query);
+
+            statement.setString(1, projectUUID);
+
+            ResultSet rs = statement.executeQuery();
+
+            rs.next();
+
+            UUID = rs.getString("UUID");
+            organization = rs.getString("organization");
+            alias = rs.getString("alias");
+            prefix = rs.getString("prefix");
+            tags = rs.getString("tags");
+
+            useApi = rs.getBoolean("use_api");
+
+            rs.close();
+            con.close();
+
+        }catch (SQLException | ConnectionException ignore) {
+            return new ProjectData(projectUUID,"","","","",false);
+        }
+        return new ProjectData(UUID,organization,alias,prefix,tags,useApi);
+    }
+
+
+    @POST
+    @Path("/getAzureURL")
+    public static String getAzureItemURL(WorkItemObject workItemObject) {
+
+        String query = "SELECT azure_url FROM WORKITEM WHERE project_UUID = ? AND component = ? AND vulnerability = ?";
+
+        String url;
+        try{
+            Connection con = getConnection();
+            PreparedStatement statement = con.prepareStatement(query);
+
+            statement.setString(1, workItemObject.projectUUID());
+            statement.setString(2, workItemObject.component());
+            statement.setString(3, workItemObject.vulnerability());
+
+            ResultSet rs = statement.executeQuery();
+
+            rs.next();
+
+            url = rs.getString(1);
+
+            rs.close();
+            con.close();
+
+            return url;
+
+        }catch (SQLException | ConnectionException ignore) {
+            return "";
+        }
+    }
 
 
     // #----------------------------#
@@ -639,6 +709,8 @@ public class DatabaseResource {
                 + "alias VARCHAR(50) NOT NULL,"
                 + "organization VARCHAR(50) NOT NULL,"
                 + "use_api BOOLEAN DEFAULT TRUE,"
+                + "tags VARCHAR(255),"
+                + "prefix VARCHAR(50),"
                 + "FOREIGN KEY(organization) REFERENCES ORGANIZATION(organization_name));";
 
         createIfNotExists(TABLE_EXISTS, CREATE_TABLE);
