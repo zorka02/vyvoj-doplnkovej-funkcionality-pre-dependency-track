@@ -638,7 +638,7 @@ export default {
       }
     },
     loadAzureAssessmentMethodType: function () {
-      let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_ASSESSMENT_METHOD_TYPE}/${this.projectUuid}`;
+      let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.projectUuid}`;
       const jwt = getToken();
 
       this.axios
@@ -655,8 +655,9 @@ export default {
         )
         .then((response) => {
           const data = response.data;
-          console.log(data);
-          this.selected = data || 'URL';
+          this.selected = data.useApi || 'URL';
+          this.prefix = data.prefix;
+          this.tagsValue = data.tags;
         })
         .catch((error) => {
           if (error.response && error.response.data) {
