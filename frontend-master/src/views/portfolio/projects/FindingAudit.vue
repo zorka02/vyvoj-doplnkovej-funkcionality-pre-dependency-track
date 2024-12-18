@@ -803,6 +803,7 @@ export default {
       );
     },
     forceUpdateFindingAudit() {
+      console.log(1);
       this.$forceUpdate();
     },
   },
@@ -812,6 +813,9 @@ export default {
   },
   mounted() {
     this.loadAzureAssessmentMethodType();
+    EventBus.$on('updateFindingAudit', this.forceUpdateFindingAudit);
+  },
+  updated() {
     EventBus.$on('updateFindingAudit', this.forceUpdateFindingAudit);
   },
   components: {
