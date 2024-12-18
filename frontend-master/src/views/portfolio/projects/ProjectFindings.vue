@@ -400,7 +400,6 @@ export default {
                 finding: row,
                 projectUuid: this.uuid,
               },
-              key: this.keyFindingAudit,
               ...updatedFindingAudit,
             })
           );
