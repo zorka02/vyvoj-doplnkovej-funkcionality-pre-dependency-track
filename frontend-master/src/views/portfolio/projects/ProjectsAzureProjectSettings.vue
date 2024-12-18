@@ -91,6 +91,7 @@ import permissionsMixin from '../../../mixins/permissionsMixin';
 import BInputGroupFormInput from '@/forms/BInputGroupFormInput.vue';
 import { getToken } from '@/shared/permissions';
 import globalVarsMixin from '@/mixins/globalVarsMixin';
+import EventBus from '@/shared/eventbus';
 
 export default {
   components: { BInputGroupFormInput },
@@ -130,7 +131,7 @@ export default {
           useApi: this.selected === 'API',
         })
         .then(() => {
-          this.$emit('creation-method', 1);
+          EventBus.$emit('updateFindingAudit');
           this.$toastr.s(this.$t('admin.azure_project_settings'));
         })
         .catch((error) => {
@@ -188,7 +189,6 @@ export default {
           const data = response.data;
           this.alias = data.project || null;
           this.organization = data.organization || null;
-          // this.$toastr.s(this.$t('admin.azure_project_settings_loaded'));
         })
         .catch((error) => {
           if (error.response && error.response.data) {

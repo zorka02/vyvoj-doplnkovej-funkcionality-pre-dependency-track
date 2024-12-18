@@ -375,6 +375,7 @@ import BInputGroupFormInput from '@/forms/BInputGroupFormInput.vue';
 
 import CalculateNewSeverityModal from '@/views/portfolio/vulnerabilities/CalculateNewSeverityModal.vue';
 import VulnerabilityDetailsModal from '@/views/portfolio/vulnerabilities/VulnerabilityDetailsModal.vue';
+import EventBus from '@/shared/eventbus';
 
 export default {
   props: {
@@ -801,6 +802,9 @@ export default {
         null,
       );
     },
+    forceUpdateFindingAudit() {
+      this.$forceUpdate();
+    },
   },
   beforeMount() {
     this.finding && this.getAnalysis();
@@ -808,6 +812,7 @@ export default {
   },
   mounted() {
     this.loadAzureAssessmentMethodType();
+    EventBus.$on('updateFindingAudit', this.forceUpdateFindingAudit);
   },
   components: {
     VulnerabilityDetailsModal,
