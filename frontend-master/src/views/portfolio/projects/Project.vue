@@ -285,7 +285,6 @@
         </template>
         <project-findings
           :key="this.uuid"
-          :keyFindingAudit="this.keyFindingAudit"
           :uuid="this.uuid"
           v-on:total="totalFindingsIncludingAliases = $event"
         />
@@ -370,7 +369,6 @@
         </template>
         <projects-azure-project-settings
           :uuid="this.uuid"
-          @creation-method="handleChangeCreationMethod"
         />
       </b-tab>
     </b-tabs>
@@ -481,10 +479,6 @@ export default {
     };
   },
   methods: {
-    handleChangeCreationMethod: function () {
-      console.log("change assessment creation");
-      this.keyFindingAudit += 1;
-    },
     cloneDeep: function (component) {
       return cloneDeep(component);
     },
