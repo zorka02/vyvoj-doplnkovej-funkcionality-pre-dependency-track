@@ -657,8 +657,7 @@ export default {
           const data = response.data;
           this.selected = data.useApi || 'URL';
           this.prefix = data.prefix;
-          this.tagsValue = data.tags;
-          console.log(data.tags);
+          this.tagsValue = data.tags.split(',');
         })
         .catch((error) => {
           if (error.response && error.response.data) {
