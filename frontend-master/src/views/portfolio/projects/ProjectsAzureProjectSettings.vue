@@ -3,6 +3,22 @@
     <b-row class="expanded-row">
       <b-col sm="6">
         <b-input-group-form-input
+          style="width: 50%"
+          id="prefix-input"
+          input-group-size="mb-3"
+          type="text"
+          v-model="prefix"
+          lazy="true"
+          autofocus="false"
+          :label="$t('message.prefix')"
+          :state="null"
+        />
+        <div style="margin-bottom: 1rem; width: 50%">
+          <label for="tags-azure"> Tags </label>
+          <b-form-tags input-id="tags-azure" v-model="tagsValue"> </b-form-tags>
+        </div>
+        <b-input-group-form-input
+          style="width: 30%"
           id="azure-alias-input"
           input-group-size="mb-3"
           type="text"
@@ -15,6 +31,7 @@
           :feedback-text="$t('admin.required_azure_alias')"
         />
         <b-input-group-form-input
+          style="width: 30%"
           id="organization-input"
           input-group-size="mb-3"
           type="text"
@@ -46,6 +63,7 @@
         <!--        </div>-->
         <b-form-group :disabled="selected !== 'API'">
           <b-input-group-form-input
+            style="width: 80%"
             id="api-key-input"
             input-group-size="mb-3"
             type="password"
