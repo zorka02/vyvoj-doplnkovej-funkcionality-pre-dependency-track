@@ -395,7 +395,7 @@ export default {
               propsData: {
                 finding: row,
                 projectUuid: this.uuid,
-                keyFindingAudit: this.keyFindingAudit,
+                key: this.keyFindingAudit,
               },
               ...FindingAudit,
             })

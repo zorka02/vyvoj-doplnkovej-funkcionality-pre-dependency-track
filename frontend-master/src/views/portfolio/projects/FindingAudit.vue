@@ -1,5 +1,5 @@
 <template>
-  <div :key="keyFindingAudit">
+  <div>
     <b-row class="expanded-row">
       <b-col sm="6">
         <div
@@ -375,26 +375,14 @@ import BInputGroupFormInput from '@/forms/BInputGroupFormInput.vue';
 
 import CalculateNewSeverityModal from '@/views/portfolio/vulnerabilities/CalculateNewSeverityModal.vue';
 import VulnerabilityDetailsModal from '@/views/portfolio/vulnerabilities/VulnerabilityDetailsModal.vue';
-import { reactive, watch } from 'vue';
 
 export default {
   props: {
     finding: Object,
     projectUuid: String,
-    keyFindingAudit: Number,
-  },
-  setup(props) {
-    const key = reactive({ ...props.keyFindingAudit });
-    watch(
-      () => props.keyFindingAudit,
-      (newVal) => {
-        Object.assign(key, newVal);
-      },
-    );
   },
   data() {
     return {
-      key: this.keyFindingAudit,
       prefix: '',
       size: '0',
       auditTrail: null,
