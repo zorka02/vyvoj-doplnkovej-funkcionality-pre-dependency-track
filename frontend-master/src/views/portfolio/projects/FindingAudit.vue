@@ -78,6 +78,8 @@
               type="text"
               v-model="title"
               lazy="true"
+              required="true"
+              feedback="true"
               autofocus="false"
               :label="$t('message.title')"
               :state="null"
@@ -86,7 +88,13 @@
         </b-row>
         <div style="margin-bottom: 1rem">
           <label for="tags-azure"> Tags </label>
-          <b-form-tags input-id="tags-azure" v-model="tagsValue"> </b-form-tags>
+          <b-form-tags
+            v-model="tagsValue"
+            feedback="true"
+            input-id="tags-azure"
+            required="true"
+          >
+          </b-form-tags>
         </div>
 
         <b-form-group
@@ -147,75 +155,6 @@
             trim
           />
         </b-form-group>
-
-        <b-form-group
-            v-if="finding.vulnerability.description"
-            id="fieldset-3"
-            :label="this.$t('message.custom_severity_assessment')"
-            label-for="input-3"
-          >
-            <b-col class="text-center">
-              <vue-easy-pie-chart
-                :bar-color="baseColor"
-                :track-color="recessedColor"
-                :scale-color="primaryColor"
-                line-cap="butt"
-                :line-width="5"
-                :scale-length="5"
-                :percent="baseScore * 10"
-                :size="90"
-                :animate="true"
-              >{{
-                  baseScore ? baseScore.toFixed(1) : 'N/A'
-                }}</vue-easy-pie-chart
-              >
-              <h6>{{ $t('message.cvss_base_score_short') }}</h6>
-            </b-col>
-            <calculate-new-severity-modal @cvss-v3="updateBaseScore" />
-
-            <b-col class="text-center">
-              <vue-easy-pie-chart
-                :bar-color="primaryColor"
-                :track-color="recessedColor"
-                :scale-color="primaryColor"
-                line-cap="butt"
-                :line-width="5"
-                :scale-length="5"
-                :percent="baseScore * 10"
-                :size="90"
-                :animate="true"
-              >{{
-                  baseScore ? baseScore.toFixed(1) : 'N/A'
-                }}</vue-easy-pie-chart
-              >
-              <h6>{{ $t('message.cvss_base_score_short') }}</h6>
-            </b-col>
-            <calculate-new-severity-modal @cvss-v3="updateBaseScore" />
-          </b-form-group>
-
-          <div v-if="severity !== null" style="margin-top: 1rem;">
-            <div style="height: 40px">
-              <div
-                class="text-center pull-left severity-bug-icon"
-                v-bind:style="{ background: severityColor }"
-              >
-                <i
-                  class="fa fa-bug"
-                  style="font-size: 20px; padding: 10px"
-                  aria-hidden="true"
-                ></i>
-              </div>
-              <div class="text-center pull-left severity-bug-label">
-                <div style="font-size: 20px; padding: 6px">
-                  {{ severityLabel }}
-                </div>
-              </div>
-            </div>
-          </div>
-          <calculate-new-severity-modal
-            @cvss-v3="updateSeverity"
-          />
-
         <div style="margin-bottom: 1rem">
           <b-link
             class="font-weight-bold font-xs text-muted"
@@ -444,7 +383,7 @@ import BInputGroupFormInput from '@/forms/BInputGroupFormInput.vue';
 
 import CalculateNewSeverityModal from '@/views/portfolio/vulnerabilities/CalculateNewSeverityModal.vue';
 import VulnerabilityDetailsModal from '@/views/portfolio/vulnerabilities/VulnerabilityDetailsModal.vue';
-import VueEasyPieChart from 'vue-easy-pie-chart';
+import EventBus from '@/shared/eventbus';
 
 export default {
   props: {
@@ -461,7 +400,6 @@ export default {
       priority: '',
       cvssV3Vector: '',
       baseScore: '',
-      severity: '',
       selected: '',
       tagsValue: [],
       title: `Issue for vulnerability:  ${this.finding.vulnerability.vulnId}`,
@@ -564,61 +502,8 @@ export default {
       this.getVulnerabilityObject();
     },
   },
-  computed: {
-    severityLabel() {
-      switch (this.severity) {
-        case 'CRITICAL':
-          return this.$t('severity.critical_severity');
-        case 'HIGH':
-          return this.$t('severity.high_severity');
-        case 'MEDIUM':
-          return this.$t('severity.medium_severity');
-        case 'LOW':
-          return this.$t('severity.low_severity');
-        case 'INFO':
-          return this.$t('severity.info_severity');
-        default:
-          return this.$t('severity.unassigned_severity');
-      }
-    },
-    baseColor() {
-      if (this.baseScore >= 9.0) {
-        return this.criticalColor;
-      } else if (this.baseScore >= 7.0) {
-        return this.highColor;
-      } else if (this.baseScore >= 4.0) {
-        return this.mediumColor;
-      } else if (this.baseScore > 0) {
-        return this.lowColor;
-      } else {
-        return this.primaryColor; // fallback color when baseScore is not set or invalid
-      }
-    },
-    severityColor() {
-      switch (this.severity) {
-        case 'CRITICAL':
-          return '#FF6A69';
-        case 'HIGH':
-          return '#FF8D00';
-        case 'MEDIUM':
-          return '#FFC800';
-        case 'LOW':
-          return '#48C373';
-        case 'INFO':
-          return '#767676';
-        default:
-          return '#767676';
-      }
-    },
-  },
   mixins: [permissionsMixin, globalVarsMixin],
   methods: {
-    updateBaseScore(cvssData) {
-      this.baseScore = cvssData.baseScore;
-    },
-    updateScore(cvssData) {
-      this.score = cvssData.score;
-    },
     handleCvssV3Vector: function (value) {
       this.cvssV3Vector = value.cvssV3Vector;
       this.baseScore = value.baseScore;
@@ -753,7 +638,7 @@ export default {
       }
     },
     loadAzureAssessmentMethodType: function () {
-      let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_ASSESSMENT_METHOD_TYPE}/${this.projectUuid}`;
+      let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.projectUuid}`;
       const jwt = getToken();
 
       this.axios
@@ -770,8 +655,9 @@ export default {
         )
         .then((response) => {
           const data = response.data;
-          console.log(data);
-          this.selected = data || 'URL';
+          this.selected = data.useApi || 'URL';
+          this.prefix = data.prefix;
+          this.tagsValue = data.tags.split(',');
         })
         .catch((error) => {
           if (error.response && error.response.data) {
@@ -925,6 +811,9 @@ export default {
         null,
       );
     },
+    forceUpdateFindingAudit() {
+      this.loadAzureAssessmentMethodType();
+    },
   },
   beforeMount() {
     this.finding && this.getAnalysis();
@@ -932,6 +821,7 @@ export default {
   },
   mounted() {
     this.loadAzureAssessmentMethodType();
+    EventBus.$on('updateFindingAudit', this.forceUpdateFindingAudit);
   },
   components: {
     VulnerabilityDetailsModal,
@@ -946,7 +836,6 @@ export default {
     ProjectDependencyGraph,
     BootstrapToggle,
     CalculateNewSeverityModal,
-    VueEasyPieChart,
   },
 };
 </script>
