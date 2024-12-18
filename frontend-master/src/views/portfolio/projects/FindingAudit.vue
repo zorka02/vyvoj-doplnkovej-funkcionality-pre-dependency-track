@@ -658,6 +658,7 @@ export default {
           this.selected = data.useApi || 'URL';
           this.prefix = data.prefix;
           this.tagsValue = data.tags;
+          console.log(data.tags);
         })
         .catch((error) => {
           if (error.response && error.response.data) {

@@ -133,6 +133,8 @@ export default {
           UUID: this.uuid,
           azureAlias: this.alias,
           organization: this.organization,
+          tags: this.tagsValue,
+          prefix: this.prefix,
           useApi: this.selected === 'API',
         })
         .then(() => {
