@@ -17,8 +17,11 @@
           <label for="tags-azure"> Tags </label>
           <b-form-tags input-id="tags-azure" v-model="tagsValue"> </b-form-tags>
         </div>
+        <hr class="hr-line"
+        style="margin-top: 2rem"
+        />
         <b-input-group-form-input
-          style="width: 30%"
+          style="width: 50%"
           id="azure-alias-input"
           input-group-size="mb-3"
           type="text"
@@ -31,7 +34,7 @@
           :feedback-text="$t('admin.required_azure_alias')"
         />
         <b-input-group-form-input
-          style="width: 30%"
+          style="width: 50%"
           id="organization-input"
           input-group-size="mb-3"
           type="text"
@@ -106,6 +109,8 @@ export default {
       alias: null,
       pat: '',
       selected: 'URL',
+      prefix: '',
+      tagsValue: [],
     };
   },
   mounted() {

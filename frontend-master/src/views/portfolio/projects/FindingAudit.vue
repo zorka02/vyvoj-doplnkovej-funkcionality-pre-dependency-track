@@ -78,6 +78,8 @@
               type="text"
               v-model="title"
               lazy="true"
+              required="true"
+              feedback="true"
               autofocus="false"
               :label="$t('message.title')"
               :state="null"
@@ -86,7 +88,13 @@
         </b-row>
         <div style="margin-bottom: 1rem">
           <label for="tags-azure"> Tags </label>
-          <b-form-tags input-id="tags-azure" v-model="tagsValue"> </b-form-tags>
+          <b-form-tags
+            v-model="tagsValue"
+            feedback="true"
+            input-id="tags-azure"
+            required="true"
+          >
+          </b-form-tags>
         </div>
 
         <b-form-group
