@@ -396,8 +396,8 @@ export default {
                 finding: row,
                 projectUuid: this.uuid,
               },
-              ...FindingAudit,
               key: this.keyFindingAudit,
+              ...FindingAudit,
             })
           );
         },
