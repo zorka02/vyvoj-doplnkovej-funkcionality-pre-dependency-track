@@ -390,7 +390,6 @@ export default {
         detailFormatter: (index, row) => {
           const updatedFindingAudit = {
             ...FindingAudit,
-            key: this.keyFindingAudit,
           };
           return (
             row &&
