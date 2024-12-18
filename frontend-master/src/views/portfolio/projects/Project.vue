@@ -481,8 +481,9 @@ export default {
     };
   },
   methods: {
-    handleChangeCreationMethod: function (value) {
-      this.keyFindingAudit += value;
+    handleChangeCreationMethod: function () {
+      console.log("change assessment creation");
+      this.keyFindingAudit += 1;
     },
     cloneDeep: function (component) {
       return cloneDeep(component);

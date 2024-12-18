@@ -388,6 +388,10 @@ export default {
         detailViewIcon: true,
         detailViewByClick: false,
         detailFormatter: (index, row) => {
+          const updatedFindingAudit = {
+            ...FindingAudit,
+            key: this.keyFindingAudit,
+          };
           return (
             row &&
             this.vueFormatter({
@@ -397,7 +401,7 @@ export default {
                 projectUuid: this.uuid,
               },
               key: this.keyFindingAudit,
-              ...FindingAudit,
+              ...updatedFindingAudit,
             })
           );
         },
