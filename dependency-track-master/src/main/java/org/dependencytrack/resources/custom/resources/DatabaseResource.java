@@ -6,7 +6,6 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Response;
 import org.dependencytrack.resources.custom.dataObjects.ProjectData;
 import org.dependencytrack.resources.custom.dataObjects.AccessTokenObject;
-import org.dependencytrack.resources.custom.common.ProjectOrganizationPair;
 import org.dependencytrack.resources.custom.dataObjects.WorkItemObject;
 import org.dependencytrack.resources.custom.exceptions.AzureWorkItemException;
 import org.dependencytrack.resources.custom.exceptions.ConnectionException;
@@ -38,8 +37,8 @@ public class DatabaseResource {
 
     // Takes in object which project UUID, component,  vulnerability
     // CVSSv3 vector and an Azure Devops url
-    // Checks if table already contains a combination of 
-    // project UUID, component, vulnerability. 
+    // Checks if table already contains a combination of
+    // project UUID, component, vulnerability.
     // if:
     // Yes -> Updates the id CVSS vector and Azure Devops URL
     //        with values passed as argument
@@ -126,7 +125,7 @@ public class DatabaseResource {
         Response response = satisfiedConstraints(accessTokenObject.organization());
         if(response != null) return response;
 
-        if(invalidValues(accessTokenObject)) return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(DANGEROUS_PAYLOAD).build();
+        if(invalidValues(accessTokenObject) || accessTokenObject.pat().isBlank()) return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(DANGEROUS_PAYLOAD).build();
 
         String query;
         try {
@@ -141,7 +140,7 @@ public class DatabaseResource {
             statement.setString(2, accessTokenObject.username());
             statement.setString(3, accessTokenObject.organization());
 
-             statement.executeUpdate();
+            statement.executeUpdate();
 
             con.close();
 
@@ -166,7 +165,7 @@ public class DatabaseResource {
 
     @POST
     @Path("/saveAzureProjectInfo")
-    public Response saveProjectInfo(ProjectData projectData) {
+    public Response saveProjectData(ProjectData projectData) {
 
         Response response = satisfiedConstraints(projectData.organization());
         if(response != null) return response;
@@ -176,8 +175,8 @@ public class DatabaseResource {
         String query;
         try {
 
-            if(organizationPairExists(projectData)) query = "UPDATE projects SET alias = ?, organization = ?, use_api = ? WHERE UUID = ?";
-            else query = "INSERT INTO projects(alias, organization, use_api, UUID) VALUES (?,?,?,?)";
+            if(organizationPairExists(projectData)) query = "UPDATE projects SET alias = ?, organization = ?, use_api = ?, tags = ?, prefix = ?  WHERE UUID = ?";
+            else query = "INSERT INTO projects(alias, organization, use_api, tags, prefix, UUID) VALUES (?,?,?,?,?,?)";
 
             Connection con = getConnection();
 
@@ -185,7 +184,9 @@ public class DatabaseResource {
             statement.setString(1, projectData.azureAlias());
             statement.setString(2, projectData.organization());
             statement.setBoolean(3, projectData.useApi());
-            statement.setString(4, projectData.UUID());
+            statement.setString(4, projectData.tags());
+            statement.setString(5, projectData.prefix());
+            statement.setString(6, projectData.UUID());
 
             statement.executeUpdate();
 
@@ -381,22 +382,22 @@ public class DatabaseResource {
         String query = "SELECT PAT FROM PAT WHERE username = ? AND organization = ? LIMIT 1";
 
         try{
-        Connection con = getConnection();
-        PreparedStatement statement = con.prepareStatement(query);
+            Connection con = getConnection();
+            PreparedStatement statement = con.prepareStatement(query);
 
-        statement.setString(1, username);
-        statement.setString(2, organization);
+            statement.setString(1, username);
+            statement.setString(2, organization);
 
-        ResultSet rs = statement.executeQuery();
+            ResultSet rs = statement.executeQuery();
 
-        rs.next();
+            rs.next();
 
-        String pat = rs.getString("PAT");
+            String pat = rs.getString("PAT");
 
-        rs.close();
-        con.close();
+            rs.close();
+            con.close();
 
-        return pat;
+            return pat;
         }catch (SQLException e){
             int errorCode = e.getErrorCode();
 
@@ -405,44 +406,6 @@ public class DatabaseResource {
         }
     }
 
-    // Takes in project UUID
-    // Executes query that find organization and
-    // project name in Azure devops that belongs
-    // to specified UUID.
-    // Returns:
-    //         - ProjectOrganizationPair object if match was found
-    //         - Empty ProjectOrganizationPair of no match was found
-
-    @POST
-    @Path("/getProjectInfo/{projectUUID}")
-    public static ProjectOrganizationPair getProjectData(@PathParam("projectUUID") String projectUUID) {
-
-        String query = "SELECT organization, alias FROM PROJECTS WHERE UUID = ? LIMIT 1";
-
-        String organization;
-        String projectName;
-        try {
-            Connection con = getConnection();
-            PreparedStatement statement = con.prepareStatement(query);
-
-            statement.setString(1, projectUUID);
-
-            ResultSet rs = statement.executeQuery();
-
-            rs.next();
-
-            organization = rs.getString("organization");
-            projectName = rs.getString("alias");
-
-            rs.close();
-            con.close();
-
-        }catch (SQLException | ConnectionException ignore) {
-            return new ProjectOrganizationPair("","");
-        }
-
-        return new ProjectOrganizationPair(organization,projectName);
-    }
 
     @POST
     @Path("/getWorkItemCreationMethod/{projectUUID}")
@@ -474,6 +437,83 @@ public class DatabaseResource {
         }
     }
 
+
+    // Takes in project UUID
+    // Executes query that find organization and
+    // project name in Azure devops that belongs
+    // to specified UUID.
+    // Returns:
+    //         - ProjectData object if match was found
+    //         - Empty ProjectData of no match was found
+
+    @POST
+    @Path("/getProjectInfo/{projectUUID}")
+    public static ProjectData getProjectInfo(@PathParam("projectUUID") String projectUUID) {
+
+        String query = "SELECT * FROM PROJECTS WHERE UUID = ? LIMIT 1";
+
+        String UUID, organization, alias, prefix, tags;
+
+        boolean useApi;
+
+        try {
+            Connection con = getConnection();
+            PreparedStatement statement = con.prepareStatement(query);
+
+            statement.setString(1, projectUUID);
+
+            ResultSet rs = statement.executeQuery();
+
+            rs.next();
+
+            UUID = rs.getString("UUID");
+            organization = rs.getString("organization");
+            alias = rs.getString("alias");
+            prefix = rs.getString("prefix");
+            tags = rs.getString("tags");
+
+            useApi = rs.getBoolean("use_api");
+
+            rs.close();
+            con.close();
+
+        }catch (SQLException | ConnectionException ignore) {
+            return new ProjectData(projectUUID,"","","","",false);
+        }
+        return new ProjectData(UUID,organization,alias,prefix,tags,useApi);
+    }
+
+
+    @POST
+    @Path("/getAzureURL")
+    public static String getAzureItemURL(WorkItemObject workItemObject) {
+
+        String query = "SELECT azure_url FROM WORKITEM WHERE project_UUID = ? AND component = ? AND vulnerability = ?";
+
+        String url;
+        try{
+            Connection con = getConnection();
+            PreparedStatement statement = con.prepareStatement(query);
+
+            statement.setString(1, workItemObject.projectUUID());
+            statement.setString(2, workItemObject.component());
+            statement.setString(3, workItemObject.vulnerability());
+
+            ResultSet rs = statement.executeQuery();
+
+            rs.next();
+
+            url = rs.getString(1);
+
+            rs.close();
+            con.close();
+
+            return url;
+
+        }catch (SQLException | ConnectionException ignore) {
+            return "";
+        }
+    }
 
 
     // #----------------------------#
@@ -591,7 +631,7 @@ public class DatabaseResource {
     // Column 3: organization | VARCHAR(50)
     // PRIMARY KEY (username,organization)
     // FOREIGN KEY(organization) REFERENCES ORGANIZATION(organization_name)
-    
+
     private static void createAccessTokenTable() throws ConnectionException, SQLException {
 
         if(tablesExists) return;
@@ -639,6 +679,8 @@ public class DatabaseResource {
                 + "alias VARCHAR(50) NOT NULL,"
                 + "organization VARCHAR(50) NOT NULL,"
                 + "use_api BOOLEAN DEFAULT TRUE,"
+                + "tags VARCHAR(255),"
+                + "prefix VARCHAR(50),"
                 + "FOREIGN KEY(organization) REFERENCES ORGANIZATION(organization_name));";
 
         createIfNotExists(TABLE_EXISTS, CREATE_TABLE);

@@ -8,11 +8,11 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.dependencytrack.auth.Permissions;
-import org.dependencytrack.resources.custom.common.ProjectOrganizationPair;
 import org.dependencytrack.resources.custom.common.FieldValuePair;
 import org.dependencytrack.resources.custom.common.Severity;
 import org.dependencytrack.resources.custom.common.Util;
 import org.dependencytrack.resources.custom.dataObjects.AnalysisObject;
+import org.dependencytrack.resources.custom.dataObjects.ProjectData;
 import org.dependencytrack.resources.custom.dataObjects.WorkItemObject;
 import org.dependencytrack.resources.custom.exceptions.AzureWorkItemException;
 import org.dependencytrack.resources.custom.exceptions.ConnectionException;
@@ -42,8 +42,8 @@ public class AzureResource extends AlpineResource {
     public Response azureBugManager(AnalysisObject analysisObject) {
 
         try {
-            ProjectOrganizationPair projectData = DatabaseResource.getProjectData(analysisObject.projectUUID());
-            if(projectData.project().isEmpty() || projectData.organization().isEmpty())
+            ProjectData projectData = DatabaseResource.getProjectInfo(analysisObject.projectUUID());
+            if(projectData.azureAlias().isEmpty() || projectData.organization().isEmpty())
                 return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("No associated organization and alias found").build();
 
             List<FieldValuePair> fvList = getFieldValuePairs(analysisObject);
@@ -51,7 +51,7 @@ public class AzureResource extends AlpineResource {
             // TODO: set null as azure, fix later
             WorkItemObject workItemObject = new WorkItemObject(analysisObject.projectUUID(),analysisObject.component(),analysisObject.vulnerability(), analysisObject.cvssV3Vector(), null);
             String pat = DatabaseResource.getAccessToken(analysisObject.username(), projectData.organization());
-            int workItemID = getWorkItemID(projectData.organization(), projectData.project(), pat, workItemObject);
+            int workItemID = getWorkItemID(projectData.organization(), projectData.azureAlias(), pat, workItemObject);
 
             if(workItemID == -1) return createAzureBug(workItemObject,fvList, projectData, pat);
             else return updateAzureBug(fvList, projectData, pat, Integer.toString(workItemID));
@@ -62,12 +62,12 @@ public class AzureResource extends AlpineResource {
     }
 
 
-    public Response createAzureBug(WorkItemObject workItemObject,List<FieldValuePair> fvList, ProjectOrganizationPair projectOrganizationPair, String pat) {
+    public Response createAzureBug(WorkItemObject workItemObject,List<FieldValuePair> fvList, ProjectData projectData, String pat) {
 
         String workItem = "BUG_DT";
 
         try{
-            createAzureDevOpsIssue(workItemObject,projectOrganizationPair.organization(), projectOrganizationPair.project(), pat, workItem, fvList);
+            createAzureDevOpsIssue(workItemObject,projectData.organization(), projectData.azureAlias(), pat, workItem, fvList);
         } catch (ConnectionException | AzureWorkItemException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
@@ -75,10 +75,10 @@ public class AzureResource extends AlpineResource {
         return Response.status(Response.Status.OK).entity("Work item created").build();
     }
 
-    public Response updateAzureBug(List<FieldValuePair> fvList, ProjectOrganizationPair projectOrganizationPair, String pat, String workItemID) {
+    public Response updateAzureBug(List<FieldValuePair> fvList, ProjectData projectData, String pat, String workItemID) {
 
         try{
-            updateAzureDevOpsIssue(projectOrganizationPair.organization(), projectOrganizationPair.project(), pat, workItemID, fvList);
+            updateAzureDevOpsIssue(projectData.organization(), projectData.azureAlias(), pat, workItemID, fvList);
         } catch (ConnectionException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
