@@ -848,6 +848,8 @@ export default {
         cvssV3Vector: this.generateCvssV3Vector(),
         baseScore: this.cvssV3Score.baseScore,
         severity: this.computedCvssSeverity(),
+        impactSubScore: this.cvssV3Score.impactSubScore,
+        exploitabilitySubScore: this.cvssV3Score.exploitabilitySubScore,
       });
       this.$root.$emit('bv::hide::modal', 'calculateNewSeverityModal');
     },

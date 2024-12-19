@@ -3,6 +3,25 @@
     <b-row class="expanded-row">
       <b-col sm="6">
         <b-input-group-form-input
+          style="width: 50%"
+          id="prefix-input"
+          input-group-size="mb-3"
+          type="text"
+          v-model="prefix"
+          lazy="true"
+          autofocus="false"
+          :label="$t('message.prefix')"
+          :state="null"
+        />
+        <div style="margin-bottom: 1rem; width: 50%">
+          <label for="tags-azure"> Tags </label>
+          <b-form-tags input-id="tags-azure" v-model="tagsValue"> </b-form-tags>
+        </div>
+        <hr class="hr-line"
+        style="margin-top: 2rem"
+        />
+        <b-input-group-form-input
+          style="width: 50%"
           id="azure-alias-input"
           input-group-size="mb-3"
           type="text"
@@ -15,6 +34,7 @@
           :feedback-text="$t('admin.required_azure_alias')"
         />
         <b-input-group-form-input
+          style="width: 50%"
           id="organization-input"
           input-group-size="mb-3"
           type="text"
@@ -46,6 +66,7 @@
         <!--        </div>-->
         <b-form-group :disabled="selected !== 'API'">
           <b-input-group-form-input
+            style="width: 80%"
             id="api-key-input"
             input-group-size="mb-3"
             type="password"
@@ -73,6 +94,7 @@ import permissionsMixin from '../../../mixins/permissionsMixin';
 import BInputGroupFormInput from '@/forms/BInputGroupFormInput.vue';
 import { getToken } from '@/shared/permissions';
 import globalVarsMixin from '@/mixins/globalVarsMixin';
+import EventBus from '@/shared/eventbus';
 
 export default {
   components: { BInputGroupFormInput },
@@ -87,6 +109,8 @@ export default {
       alias: null,
       pat: '',
       selected: 'URL',
+      prefix: '',
+      tagsValue: [],
     };
   },
   mounted() {
@@ -109,10 +133,12 @@ export default {
           UUID: this.uuid,
           azureAlias: this.alias,
           organization: this.organization,
+          tags: this.tagsValue.join(','),
+          prefix: this.prefix,
           useApi: this.selected === 'API',
         })
         .then(() => {
-          this.$emit('creation-method', 1);
+          EventBus.$emit('updateFindingAudit');
           this.$toastr.s(this.$t('admin.azure_project_settings'));
         })
         .catch((error) => {
@@ -170,7 +196,6 @@ export default {
           const data = response.data;
           this.alias = data.project || null;
           this.organization = data.organization || null;
-          // this.$toastr.s(this.$t('admin.azure_project_settings_loaded'));
         })
         .catch((error) => {
           if (error.response && error.response.data) {

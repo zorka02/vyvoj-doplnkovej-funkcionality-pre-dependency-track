@@ -508,3 +508,10 @@ td a.detail-icon {
   display: inline;
   white-space: nowrap;
 }
+
+.hr-line {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  border: 0;
+  border-top: 1px solid rgba(37, 61, 85, 1);
+}

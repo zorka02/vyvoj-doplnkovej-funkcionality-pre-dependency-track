@@ -437,6 +437,74 @@ public class DatabaseResource {
         }
     }
 
+    @POST
+    @Path("/getProjectInfo/{projectUUID}")
+    public static ProjectData getProjectInfo(@PathParam("projectUUID") String projectUUID) {
+
+        String query = "SELECT * FROM PROJECTS WHERE UUID = ? LIMIT 1";
+
+        String UUID, organization, alias, prefix, tags;
+
+        boolean useApi;
+
+        try {
+            Connection con = getConnection();
+            PreparedStatement statement = con.prepareStatement(query);
+
+            statement.setString(1, projectUUID);
+
+            ResultSet rs = statement.executeQuery();
+
+            rs.next();
+
+            UUID = rs.getString("UUID");
+            organization = rs.getString("organization");
+            alias = rs.getString("alias");
+            prefix = rs.getString("prefix");
+            tags = rs.getString("tags");
+
+            useApi = rs.getBoolean("use_api");
+
+            rs.close();
+            con.close();
+
+        }catch (SQLException | ConnectionException ignore) {
+            return new ProjectData(projectUUID,"","","","",false);
+        }
+        return new ProjectData(UUID,organization,alias,prefix,tags,useApi);
+    }
+
+
+    @POST
+    @Path("/getAzureURL")
+    public static String getAzureItemURL(WorkItemObject workItemObject) {
+
+        String query = "SELECT azure_url FROM WORKITEM WHERE project_UUID = ? AND component = ? AND vulnerability = ?";
+
+        String url;
+        try{
+            Connection con = getConnection();
+            PreparedStatement statement = con.prepareStatement(query);
+
+            statement.setString(1, workItemObject.projectUUID());
+            statement.setString(2, workItemObject.component());
+            statement.setString(3, workItemObject.vulnerability());
+
+            ResultSet rs = statement.executeQuery();
+
+            rs.next();
+
+            url = rs.getString(1);
+
+            rs.close();
+            con.close();
+
+            return url;
+
+        }catch (SQLException | ConnectionException ignore) {
+            return "";
+        }
+    }
 
     // Takes in project UUID
     // Executes query that find organization and
