@@ -173,7 +173,8 @@
               padding-right: 2px;
               margin: 0;
               align-items: center;
-            ">
+            "
+          >
             <b-col class="text-center">
               <vue-easy-pie-chart
                 :bar-color="baseColor"
@@ -189,7 +190,6 @@
                 {{ baseScore ? baseScore.toFixed(1) : '0.0' }}
               </vue-easy-pie-chart>
               <h6>{{ $t('message.cvss_base_score_short') }}</h6>
-              <calculate-new-severity-modal @cvss-v3="updateBaseScore" />
             </b-col>
             <b-col class="text-center">
               <vue-easy-pie-chart
@@ -206,7 +206,6 @@
                 {{ impactSubScore ? impactSubScore.toFixed(1) : '0.0' }}
               </vue-easy-pie-chart>
               <h6>{{ $t('message.cvss_impact') }}</h6>
-              <calculate-new-severity-modal @cvss-v3="updateImpactSubScore" />
             </b-col>
             <b-col class="text-center">
               <vue-easy-pie-chart
@@ -227,9 +226,6 @@
                 }}
               </vue-easy-pie-chart>
               <h6>{{ $t('message.cvss_exploitability') }}</h6>
-              <calculate-new-severity-modal
-                @cvss-v3="updateExploitabilitySubScore"
-              />
             </b-col>
           </b-row>
           <b-row
@@ -267,7 +263,6 @@
                     </div>
                   </div>
                 </div>
-                <calculate-new-severity-modal @cvss-v3="updateSeverity" />
               </div>
             </b-col>
             <b-col class="pull-right text-right">
@@ -681,24 +676,16 @@ export default {
   },
   mixins: [permissionsMixin, globalVarsMixin],
   methods: {
-    updateBaseScore(cvssData) {
-      this.baseScore = cvssData.baseScore;
-    },
-    updateSeverity(cvssData) {
-      this.severity = cvssData.severity;
-    },
-    updateImpactSubScore(cvssData) {
-      this.impactSubScore = cvssData.impactSubScore;
-    },
-    updateExploitabilitySubScore(cvssData) {
-      this.exploitabilitySubScore = cvssData.exploitabilitySubScore;
-    },
     handleCvssV3Vector: function (value) {
       this.cvssV3Vector = value.cvssV3Vector;
       this.baseScore = value.baseScore;
       this.impactSubScore = value.impactSubScore;
       this.severity = value.severity;
       this.exploitabilitySubScore = value.exploitabilitySubScore;
+      this.exploitabilitySubScore = value.exploitabilitySubScore;
+      this.impactSubScore = value.impactSubScore;
+      this.severity = value.severity;
+      this.baseScore = value.baseScore;
     },
     resolveVulnAliases: function (aliases, vulnSource) {
       return common.resolveVulnAliases(
