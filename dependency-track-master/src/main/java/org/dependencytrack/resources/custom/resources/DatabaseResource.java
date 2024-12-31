@@ -490,6 +490,19 @@ public class DatabaseResource {
 
         String query = "SELECT azure_url FROM WORKITEM WHERE project_UUID = ? AND component = ? AND vulnerability = ?";
 
+        return getWorkItemColumnValue(workItemObject, query);
+    }
+
+    @POST
+    @Path("/getWorkItemCVSS")
+    public static String getWorkItemCVSS(WorkItemObject workItemObject) {
+
+        String query = "SELECT cvss_vector FROM WORKITEM WHERE project_UUID = ? AND component = ? AND vulnerability = ?";
+
+        return getWorkItemColumnValue(workItemObject, query);
+    }
+
+    private static String getWorkItemColumnValue(WorkItemObject workItemObject, String query) {
         String url;
         try{
             Connection con = getConnection();
