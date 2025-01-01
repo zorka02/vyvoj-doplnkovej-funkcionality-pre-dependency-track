@@ -69,6 +69,7 @@
               autofocus="false"
               :label="$t('message.prefix')"
               :state="null"
+              required="true"
             />
           </b-col>
           <b-col sm="7">
@@ -92,7 +93,6 @@
             v-model="tagsValue"
             feedback="true"
             input-id="tags-azure"
-            required="true"
           >
           </b-form-tags>
         </div>
@@ -280,7 +280,7 @@
 
         <div class="pull-right">
           <b-button
-            v-if="selected === 'API'"
+            v-if="selectedAssessmentCreation === 'API'"
             variant="outline-primary"
             @click="createAssessment"
             style="margin-left: 1rem"
@@ -295,7 +295,7 @@
         </div>
         <div class="pull-right">
           <b-button
-            v-if="selected === 'URL'"
+            v-if="selectedAssessmentCreation === 'URL'"
             variant="outline-primary"
             @click="openNewAzureWorkItem"
           >
@@ -475,7 +475,12 @@
         </b-form-group>
       </b-col>
     </b-row>
-    <calculate-new-severity-modal @cvss-v3="handleCvssV3Vector" />
+    <calculate-new-severity-modal
+      v-if="this.cvssV3Vector"
+      :newVulnerability="this.vulnerability"
+      ref="new_severity"
+      @cvss-v3="handleCvssV3Vector"
+    />
   </div>
 </template>
 
@@ -520,12 +525,13 @@ export default {
       comment: '',
       isSuppressed: !!this.finding?.analysis?.isSuppressed,
       priority: '',
+      vulnerability: null,
       cvssV3Vector: '',
       baseScore: '',
       severity: '',
       exploitabilitySubScore: '',
       impactSubScore: '',
-      selected: '',
+      selectedAssessmentCreation: '',
       tagsValue: [],
       title: `Issue for vulnerability:  ${this.finding.vulnerability.vulnId}`,
       priorityChoices: [
@@ -682,10 +688,12 @@ export default {
       this.impactSubScore = value.impactSubScore;
       this.severity = value.severity;
       this.exploitabilitySubScore = value.exploitabilitySubScore;
-      this.exploitabilitySubScore = value.exploitabilitySubScore;
-      this.impactSubScore = value.impactSubScore;
-      this.severity = value.severity;
-      this.baseScore = value.baseScore;
+
+      this.vulnerability.cvssV3Vector = value.cvssV3Vector;
+      this.vulnerability.baseScore = value.baseScore;
+      this.vulnerability.impactSubScore = value.impactSubScore;
+      this.vulnerability.severity = value.severity;
+      this.vulnerability.exploitabilitySubScore = value.exploitabilitySubScore;
     },
     resolveVulnAliases: function (aliases, vulnSource) {
       return common.resolveVulnAliases(
@@ -808,6 +816,7 @@ export default {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_VULNERABILITY}/source/${this.finding.vulnerability.source}/vuln/${this.finding.vulnerability.vulnId}`;
       this.axios.get(url).then((response) => {
         this.vulnerability = response.data;
+        this.loadCvssv3Vector();
       });
     },
     handleSizeInput: function (event) {
@@ -815,7 +824,7 @@ export default {
         this.size = '0';
       }
     },
-    loadAzureAssessmentMethodType: function () {
+    loadAzureSettings: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.projectUuid}`;
       const jwt = getToken();
 
@@ -833,11 +842,52 @@ export default {
         )
         .then((response) => {
           const data = response.data;
-          this.selected = data.useApi || 'URL';
+          this.selectedAssessmentCreation = data.useApi ? 'API' : 'URL';
           this.prefix = data.prefix;
           this.tagsValue = data.tags.split(',');
         })
         .catch((error) => {
+          if (error.response && error.response.data) {
+            const errorMessage = error.response.data;
+            this.$toastr.w(
+              errorMessage || this.$t('condition.unsuccessful_action'),
+            );
+          } else {
+            this.$toastr.w(this.$t('condition.unsuccessful_action'));
+          }
+        });
+    },
+    loadCvssv3Vector: function () {
+      let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_WORK_ITEM_CVSS}`;
+      const jwt = getToken();
+
+      this.axios
+        .post(
+          url,
+          {
+            projectUUID: this.projectUuid,
+            component: this.finding.component.name,
+            vulnerability: this.finding.vulnerability.vulnId,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${jwt}`,
+            },
+          },
+        )
+        .then((response) => {
+          console.log(response.data);
+          this.cvssV3Vector = response.data || this.vulnerability.cvssV3Vector;
+          this.vulnerability.cvssv3Vector = this.cvssV3Vector;
+          this.$nextTick(() => {
+            this.$refs.new_severity.retrieveCvssScore(
+              this.cvssV3Vector,
+              3,
+            );
+          });
+        })
+        .catch((error) => {
+          console.log(error);
           if (error.response && error.response.data) {
             const errorMessage = error.response.data;
             this.$toastr.w(
@@ -870,7 +920,7 @@ export default {
         } else {
           this.$toastr.w(this.$t('condition.unsuccessful_action'));
         }
-        // return;
+        return;
       }
 
       let organizationName = responseData.organization;
@@ -937,6 +987,7 @@ export default {
 
       const jwt = getToken();
 
+      console.log(this.vulnerability.cvssV3Vector);
       this.axios
         .post(
           url,
@@ -956,7 +1007,7 @@ export default {
             tags: this.tagsValue.join(','),
             baseScore: this.baseScore || 5,
             componentVersion: this.finding.component.version,
-            cvssV3Vector: this.cvssV3Vector || this.vulnerability.cvssV3Vector,
+            cvssV3Vector: this.vulnerability.cvssV3Vector,
           },
           {
             headers: {
@@ -968,6 +1019,7 @@ export default {
           this.assessmentAuditTrailCreation();
         })
         .catch((error) => {
+          console.log(error);
           if (error.response && error.response.data) {
             const errorMessage = error.response.data;
 
@@ -990,15 +1042,16 @@ export default {
       );
     },
     forceUpdateFindingAudit() {
-      this.loadAzureAssessmentMethodType();
+      this.loadAzureSettings();
     },
   },
   beforeMount() {
     this.finding && this.getAnalysis();
-    this.getVulnerabilityObject();
   },
   mounted() {
-    this.loadAzureAssessmentMethodType();
+    this.getVulnerabilityObject();
+    this.loadAzureSettings();
+
     EventBus.$on('updateFindingAudit', this.forceUpdateFindingAudit);
   },
   components: {

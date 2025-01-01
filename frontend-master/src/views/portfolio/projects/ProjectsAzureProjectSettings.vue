@@ -17,9 +17,7 @@
           <label for="tags-azure"> Tags </label>
           <b-form-tags input-id="tags-azure" v-model="tagsValue"> </b-form-tags>
         </div>
-        <hr class="hr-line"
-        style="margin-top: 2rem"
-        />
+        <hr class="hr-line" style="margin-top: 2rem" />
         <b-input-group-form-input
           style="width: 50%"
           id="azure-alias-input"
@@ -117,16 +115,28 @@ export default {
     this.loadAzureProjectSettings();
   },
   methods: {
+    messageAction: function () {
+      this.$toastr.s(this.$t('admin.azure_project_settings'));
+    },
     initializeTooltips: function () {
       $('[data-toggle="tooltip"]').tooltip();
     },
     updateSettings: function () {
-      this.setAliasOrganizationSettings();
+      this.setAliasOrganizationSettings(
+        this.selected === 'URL' ? this.messageAction : null,
+      );
+
       if (this.selected === 'API') {
-        this.setPatOrganizationSettings();
+        if (this.pat) {
+          this.setPatOrganizationSettings(
+            this.selected === 'API' ? this.messageAction : null,
+          );
+        } else {
+          this.$toastr.w('PAT field is empty!');
+        }
       }
     },
-    setAliasOrganizationSettings: function () {
+    setAliasOrganizationSettings: function (messageAction) {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_SAVE_AZURE_PROJECT}`;
       this.axios
         .post(url, {
@@ -138,10 +148,13 @@ export default {
           useApi: this.selected === 'API',
         })
         .then(() => {
+          if (typeof messageAction === 'function') {
+            messageAction();
+          }
           EventBus.$emit('updateFindingAudit');
-          this.$toastr.s(this.$t('admin.azure_project_settings'));
         })
         .catch((error) => {
+          console.log(error);
           if (error.response && error.response.data) {
             const errorMessage = error.response.data;
 
@@ -153,7 +166,7 @@ export default {
           }
         });
     },
-    setPatOrganizationSettings: function () {
+    setPatOrganizationSettings: function (messageAction) {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_SAVE_PAT}`;
       const jwt = getToken();
       this.axios
@@ -171,9 +184,12 @@ export default {
           },
         )
         .then(() => {
-          this.$toastr.s(this.$t('message.pat_updated'));
+          if (typeof messageAction === 'function') {
+            messageAction();
+          }
         })
         .catch((error) => {
+          console.log(error);
           if (error.response && error.response.data) {
             const errorMessage = error.response.data;
 
@@ -194,7 +210,7 @@ export default {
         })
         .then((response) => {
           const data = response.data;
-          this.alias = data.project || null;
+          this.alias = data.azureAlias || null;
           this.organization = data.organization || null;
         })
         .catch((error) => {

@@ -214,6 +214,7 @@ import SelectCweModal from './SelectCweModal';
 import VueEasyPieChart from 'vue-easy-pie-chart';
 import { getStyle } from '@coreui/coreui/dist/js/coreui-utilities';
 import common from '../../../shared/common';
+import EventBus from '@/shared/eventbus';
 
 export default {
   name: 'VulnerabilityDetailsVulnerabilityModal',
@@ -223,6 +224,7 @@ export default {
     VueEasyPieChart,
   },
   props: {
+    newVulnerability: Object,
     vulnProp: Object,
   },
   data() {
@@ -236,6 +238,7 @@ export default {
       selectableCwes: [],
       selectableAliases: [],
       affectedVersionAttributions: [],
+      isFirstMount: true,
       vulnerability: {
         vulnId: null,
         source: 'INTERNAL',
@@ -842,6 +845,7 @@ export default {
       this.parseCvssV3Vector();
       this.parseOwaspRRVector();
       this.getAttributions();
+      this.retrieveCvssScore(this.vulnerability.cvssV3Vector, 3);
     },
     updateVulnerability: function () {
       this.$emit('cvss-v3', {
@@ -1039,6 +1043,14 @@ export default {
             this.cvssV3Score.impactSubScore = response.data.impactSubScore;
             this.cvssV3Score.exploitabilitySubScore =
               response.data.exploitabilitySubScore;
+
+            this.$emit('cvss-v3', {
+              cvssV3Vector: vector,
+              baseScore: this.cvssV3Score.baseScore,
+              severity: this.computedCvssSeverity(),
+              impactSubScore: this.cvssV3Score.impactSubScore,
+              exploitabilitySubScore: this.cvssV3Score.exploitabilitySubScore,
+            });
           }
         })
         .catch((error) => {
@@ -1175,6 +1187,12 @@ export default {
       }
       return s;
     },
+  },
+  beforeMount() {
+    this.vulnerability = this.newVulnerability;
+    this.parseCvssV3Vector();
+  },
+  mounted() {
   },
 };
 </script>

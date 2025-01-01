@@ -44,7 +44,7 @@ public record AnalysisObject
         @NotNull String description,
         @NotNull String severity,
         String username,
-
+    
         String priority,
         String size,
         String prefix,
