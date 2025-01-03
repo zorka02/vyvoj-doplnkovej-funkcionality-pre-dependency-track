@@ -109,6 +109,47 @@ public class DatabaseResource {
         }
     }
 
+
+    // Takes in object which contains project UUID, component,
+    // vulnerability, CVSSv3 vector and Azure Devops url
+    // Checks if table already contains a combination of
+    // project UUID, component, vulnerability.
+    // if:
+    // Yes -> Updates the id CVSS vector and Azure Devops URL
+    //        with values passed as argument
+    // No  -> Inserts new entry into table with specified values
+    // Returns:
+    //        - OK - if work item was saved or updated
+    //        - INTERNAL SERVER ERROR - otherwise
+
+    @POST
+    @Path("/saveWorkItemURL")
+    public Response saveWorkItemURL(WorkItemObject workItemObject, int workItemID, String azureURL) {
+
+        try {
+            createAllTables();
+        } catch (ConnectionException e) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(NO_DATABASE_CONNECTION).build();
+        }
+
+        try {
+
+            Connection con = getConnection();
+
+            if(getWorkItemID(workItemObject) > 0) updateWorkItem(workItemObject, workItemID, con, azureURL);
+            else insertWorkItem(workItemObject,workItemID, con, azureURL);
+
+            con.close();
+
+        }catch (SQLException | AzureWorkItemException e) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
+        }catch (ConnectionException e) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(NO_DATABASE_CONNECTION).build();
+        }
+
+        return Response.status(Response.Status.OK).entity("Work item saved").build();
+    }
+
     // Takes in object which contains PAT, username and organization
     // Checks if table already contains a combination of username
     // and organization, if:
