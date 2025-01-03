@@ -284,7 +284,8 @@
     "vulnsource_osv_base_url": "OSV Base URL",
     "welcome_message": "Welcome Message",
     "welcome_message_desc": "Customize the welcome message that appears on the start page of Dependency-Track before users sign in.",
-    "welcome_message_enable": "Enable welcome message"
+    "welcome_message_enable": "Enable welcome message",
+    "work_item_id_required": "Enter a valid Azure work item ID"
   },
   "condition": {
     "forbidden": "Forbidden (403)",

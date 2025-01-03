@@ -7,30 +7,30 @@
     no-stacking
     :title="$t('message.work_item_id')"
   >
-    <div>
-      Please insert the ID of a new work item in Azure.
+    <div>Please insert the ID of a new work item in Azure.</div>
+    <div style="margin-top: 1rem">
+      <div>New work item ID:</div>
+      <b-input-group-form-input
+        style="width: 30%; margin-top: 0.4rem"
+        id="organization-input"
+        input-group-size="mb-3"
+        type="text"
+        v-model="workItemId"
+        lazy="true"
+        required="true"
+        feedback="true"
+        autofocus="false"
+        :feedback-text="$t('admin.work_item_id_required')"
+      />
     </div>
-
-    <b-input-group-form-input
-      id="organization-input"
-      input-group-size="mb-3"
-      type="text"
-      v-model="organization"
-      lazy="true"
-      required="true"
-      feedback="true"
-      autofocus="false"
-      :label="$t('message.organization')"
-      :feedback-text="$t('admin.required_organization')"
-    />
 
     <template v-slot:modal-footer="{ cancel }">
       <b-button size="md" variant="secondary" @click="cancel()">{{
-          $t('message.close')
-        }}</b-button>
-      <b-button size="md" variant="primary" @click="updateAzureSettings()">{{
-          $t('message.update')
-        }}</b-button>
+        $t('message.close')
+      }}</b-button>
+      <b-button size="md" variant="primary" @click="saveWorkItemLink">{{
+        $t('message.update')
+      }}</b-button>
     </template>
   </b-modal>
 </template>
@@ -48,14 +48,16 @@ export default {
   },
   data: () => {
     return {
-      organization: null,
-      pat: null,
+      workItemId: '',
     };
   },
   methods: {
-    resetValues: function () {
-      this.organization = null;
-      this.pat = null;
+    saveWorkItemLink: function () {
+      if (this.workItemId === '') {
+        this.$toastr.w(this.$t('admin.work_item_id_required'));
+      }
+      this.$emit('work-item-updated', { workItemId: this.workItemId });
+      this.$root.$emit('bv::hide::modal', 'workItemIdModal');
     },
   },
 };

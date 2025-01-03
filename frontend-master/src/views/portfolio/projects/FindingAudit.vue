@@ -494,11 +494,11 @@
       </b-col>
     </b-row>
     <calculate-new-severity-modal
-      v-if="this.cvssV3Vector"
-      :newVulnerability="this.vulnerability"
+      :vulnProp="this.vulnerability"
       ref="new_severity"
       @cvss-v3="handleCvssV3Vector"
     />
+    <work-item-id-modal @work-item-updated="loadAssessmentLinkUrl" />
   </div>
 </template>
 
@@ -849,6 +849,38 @@ export default {
         window.open(this.assessmentLink, '_blank');
       }
     },
+    loadAssessmentLinkUrl: async function (value) {
+
+      let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.projectUuid}`;
+      const jwt = getToken();
+
+      let response, responseData;
+      try {
+        response = await this.axios.post(url, {
+          headers: {
+            Authorization: `Bearer ${jwt}`,
+          },
+        });
+        responseData = await response.data;
+      } catch (error) {
+        if (error.response && error.response.data) {
+          const errorMessage = error.response.data;
+
+          this.$toastr.w(
+            errorMessage || this.$t('condition.unsuccessful_action'),
+          );
+        } else {
+          this.$toastr.w(this.$t('condition.unsuccessful_action'));
+        }
+        return;
+      }
+
+      let organizationName = responseData.organization;
+      let projectName = responseData.azureAlias;
+
+      this.assessmentLink = `https://dev.azure.com/${organizationName}/${projectName}/_workitems/edit/${value.workItemId}/`;
+
+    },
     loadAssessmentLink: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_WORK_ITEM_LINK}`;
       const jwt = getToken();
@@ -937,7 +969,11 @@ export default {
           this.cvssV3Vector = response.data || this.vulnerability.cvssV3Vector;
           this.vulnerability.cvssv3Vector = this.cvssV3Vector;
           this.$nextTick(() => {
+            if (!this.cvssV3Vector) {
+              this.cvssV3Vector = '';
+            }
             this.$refs.new_severity.retrieveCvssScore(this.cvssV3Vector, 3);
+
           });
         })
         .catch((error) => {
@@ -980,8 +1016,8 @@ export default {
       let organizationName = responseData.organization;
       let projectName = responseData.azureAlias;
 
-      console.log("Organization" + organizationName);
-      console.log("Alias" + projectName);
+      console.log('Organization' + organizationName);
+      console.log('Alias' + projectName);
 
       if (!organizationName || !projectName) {
         this.$toastr.w(this.$t('organization_or_project_missing'));
@@ -1038,8 +1074,6 @@ export default {
       const completeUrl = `${url}?${queryParams}`;
 
       window.open(completeUrl, '_blank');
-
-
     },
     createAssessment: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_CREATE_ASSESSMENT}`;
@@ -1111,7 +1145,7 @@ export default {
   mounted() {
     this.getVulnerabilityObject();
     this.loadAzureSettings();
-    // this.loadAssessmentLink();
+    this.loadAssessmentLink();
 
     EventBus.$on('updateFindingAudit', this.forceUpdateFindingAudit);
   },

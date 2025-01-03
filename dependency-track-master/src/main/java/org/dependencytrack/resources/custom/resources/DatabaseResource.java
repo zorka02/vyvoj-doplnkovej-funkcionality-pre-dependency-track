@@ -300,6 +300,7 @@ public class DatabaseResource {
         return exists;
     }
 
+
     // Takes in object with UUID, Azure alias and organization
     // Checks if the UUID has already assigned organization
     // and Azure Devops alias.
