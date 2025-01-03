@@ -35,6 +35,48 @@ public class DatabaseResource {
     // | Section for insert queries |
     // #----------------------------#
 
+    // Takes in object which contains project UUID, component,
+    // vulnerability, CVSSv3 vector and Azure Devops url
+    // Checks if table already contains a combination of
+    // project UUID, component, vulnerability.
+    // if:
+    // Yes -> Updates the id CVSS vector and Azure Devops URL
+    //        with values passed as argument
+    // No  -> Inserts new entry into table with specified values
+    // Returns:
+    //        - OK - if work item was saved or updated
+    //        - INTERNAL SERVER ERROR - otherwise
+
+    @POST
+    @Path("/saveWorkItemURL")
+    public Response saveWorkItemURL(WorkItemObject workItemObject) {
+
+        try {
+            createAllTables();
+        } catch (ConnectionException e) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(NO_DATABASE_CONNECTION).build();
+        }
+
+        String urlSubstring = workItemObject.azure_url().substring(0,workItemObject.azure_url().length() - 1);
+        int workItemID = Integer.parseInt(urlSubstring.substring(urlSubstring.lastIndexOf('/') + 1));
+        try {
+
+            Connection con = getConnection();
+
+            if(getWorkItemID(workItemObject) > 0) updateWorkItem(workItemObject,workItemID, con, workItemObject.azure_url());
+            else insertWorkItem(workItemObject, workItemID, con, workItemObject.azure_url());
+
+            con.close();
+
+        }catch (SQLException | AzureWorkItemException e) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
+        }catch (ConnectionException e) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(NO_DATABASE_CONNECTION).build();
+        }
+
+        return Response.status(Response.Status.OK).entity("Work item saved").build();
+    }
+
     // Takes in object which project UUID, component,  vulnerability
     // CVSSv3 vector and an Azure Devops url
     // Checks if table already contains a combination of
@@ -110,45 +152,6 @@ public class DatabaseResource {
     }
 
 
-    // Takes in object which contains project UUID, component,
-    // vulnerability, CVSSv3 vector and Azure Devops url
-    // Checks if table already contains a combination of
-    // project UUID, component, vulnerability.
-    // if:
-    // Yes -> Updates the id CVSS vector and Azure Devops URL
-    //        with values passed as argument
-    // No  -> Inserts new entry into table with specified values
-    // Returns:
-    //        - OK - if work item was saved or updated
-    //        - INTERNAL SERVER ERROR - otherwise
-
-    @POST
-    @Path("/saveWorkItemURL")
-    public static Response saveWorkItemURL(WorkItemObject workItemObject, int workItemID, String azureURL) {
-
-        try {
-            createAllTables();
-        } catch (ConnectionException e) {
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(NO_DATABASE_CONNECTION).build();
-        }
-
-        try {
-
-            Connection con = getConnection();
-
-            if(getWorkItemID(workItemObject) > 0) updateWorkItem(workItemObject, workItemID, con, azureURL);
-            else insertWorkItem(workItemObject,workItemID, con, azureURL);
-
-            con.close();
-
-        }catch (SQLException | AzureWorkItemException e) {
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
-        }catch (ConnectionException e) {
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(NO_DATABASE_CONNECTION).build();
-        }
-
-        return Response.status(Response.Status.OK).entity("Work item saved").build();
-    }
 
     // Takes in object which contains PAT, username and organization
     // Checks if table already contains a combination of username
@@ -300,40 +303,6 @@ public class DatabaseResource {
         return exists;
     }
 
-    // Takes in username and organization
-    // Checks if the combination of username and
-    // organization has assigned PAT.
-    // Returns:
-    //         - true if entry exists,
-    //         - false otherwise.
-
-    @POST
-    @Path("/accessTokenExists")
-    public static boolean accessTokenExist(String username, String organization){
-
-        String query = "SELECT username FROM PAT WHERE username = ? AND organization = ?";
-
-        boolean exists;
-        try {
-            Connection con = getConnection();
-
-            PreparedStatement statement = con.prepareStatement(query);
-            statement.setString(1, username);
-            statement.setString(2, organization);
-
-            ResultSet rs = statement.executeQuery();
-            exists = rs.next();
-
-            con.close();
-
-        }catch (SQLException  | ConnectionException e) {
-            return false;
-        }
-
-        return exists;
-    }
-
-
     // Takes in object with UUID, Azure alias and organization
     // Checks if the UUID has already assigned organization
     // and Azure Devops alias.
@@ -393,6 +362,41 @@ public class DatabaseResource {
 
         return exists;
     }
+
+    // Takes in username and organization
+    // Checks if the combination of username and
+    // organization has assigned PAT.
+    // Returns:
+    //         - true if entry exists,
+    //         - false otherwise.
+
+    @POST
+    @Path("/accessTokenAssigned")
+    public boolean accessTokenAssigned(AccessTokenObject accessTokenObject) {
+
+        String query = "SELECT username FROM PAT WHERE username = ? AND organization = ?";
+
+        boolean exists;
+        try {
+            Connection con = getConnection();
+
+            PreparedStatement statement = con.prepareStatement(query);
+            statement.setString(1, accessTokenObject.username());
+            statement.setString(2, accessTokenObject.organization());
+
+            ResultSet rs = statement.executeQuery();
+            exists = rs.next();
+
+            con.close();
+
+        }catch (SQLException  | ConnectionException e) {
+            return false;
+        }
+
+        return exists;
+    }
+
+
 
     // #----------------------------#
     // | Section for select queries |
@@ -850,6 +854,5 @@ public class DatabaseResource {
         String regex = "[,<>;/']";
         return Pattern.compile(regex).matcher(stringToVerify).find();
     }
-
 
 }
