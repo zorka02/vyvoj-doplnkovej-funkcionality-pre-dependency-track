@@ -124,7 +124,7 @@ public class DatabaseResource {
 
     @POST
     @Path("/saveWorkItemURL")
-    public Response saveWorkItemURL(WorkItemObject workItemObject, int workItemID, String azureURL) {
+    public static Response saveWorkItemURL(WorkItemObject workItemObject, int workItemID, String azureURL) {
 
         try {
             createAllTables();
