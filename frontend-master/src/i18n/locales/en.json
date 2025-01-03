@@ -348,6 +348,7 @@
     "apply_vex": "Apply VEX",
     "apply_vex_tooltip": "Apply analyses from a Vulnerability Exploitability eXchange (VEX) document to this project.",
     "approved": "Approved",
+    "assessment_link": "Work item link",
     "attributed_on": "Attributed On",
     "audit_trail": "Audit Trail",
     "audit_vulnerabilities": "Audit Vulnerabilities",

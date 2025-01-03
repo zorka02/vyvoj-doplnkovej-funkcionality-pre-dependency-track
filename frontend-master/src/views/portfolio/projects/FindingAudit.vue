@@ -278,6 +278,23 @@
           </b-row>
         </b-form-group>
 
+        <b-form-group
+          label="Assessment Link"
+          label-for="assessment-link"
+          style="width: 100%; cursor: pointer"
+        >
+          <div @click="openLink">
+            <b-form-input
+              id="assessment-link"
+              size="mb-3"
+              type="text"
+              v-model="assessmentLink"
+              :readonly="true"
+              :placeholder="this.$t('message.assessment_link')"
+            />
+          </div>
+        </b-form-group>
+
         <div class="pull-right">
           <b-button
             v-if="selectedAssessmentCreation === 'API'"
@@ -533,6 +550,7 @@ export default {
       impactSubScore: '',
       selectedAssessmentCreation: '',
       tagsValue: [],
+      assessmentLink: '',
       title: `Issue for vulnerability:  ${this.finding.vulnerability.vulnId}`,
       priorityChoices: [
         {
@@ -824,6 +842,43 @@ export default {
         this.size = '0';
       }
     },
+    openLink() {
+      if (this.assessmentLink) {
+        window.open(this.assessmentLink, '_blank');
+      }
+    },
+    loadAssessmentLink: function () {
+      let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_WORK_ITEM_LINK}`;
+      const jwt = getToken();
+
+      this.axios
+        .post(
+          url,
+          {
+            projectUUID: this.projectUuid,
+            component: this.finding.component.name,
+            vulnerability: this.finding.vulnerability.vulnId,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${jwt}`,
+            },
+          },
+        )
+        .then((response) => {
+          this.assessmentLink = response.data || '';
+        })
+        .catch((error) => {
+          if (error.response && error.response.data) {
+            const errorMessage = error.response.data;
+            this.$toastr.w(
+              errorMessage || this.$t('condition.unsuccessful_action'),
+            );
+          } else {
+            this.$toastr.w(this.$t('condition.unsuccessful_action'));
+          }
+        });
+    },
     loadAzureSettings: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.projectUuid}`;
       const jwt = getToken();
@@ -880,10 +935,7 @@ export default {
           this.cvssV3Vector = response.data || this.vulnerability.cvssV3Vector;
           this.vulnerability.cvssv3Vector = this.cvssV3Vector;
           this.$nextTick(() => {
-            this.$refs.new_severity.retrieveCvssScore(
-              this.cvssV3Vector,
-              3,
-            );
+            this.$refs.new_severity.retrieveCvssScore(this.cvssV3Vector, 3);
           });
         })
         .catch((error) => {
@@ -1017,6 +1069,7 @@ export default {
         )
         .then(() => {
           this.assessmentAuditTrailCreation();
+          // this.loadAssessmentLink();
         })
         .catch((error) => {
           console.log(error);
@@ -1051,6 +1104,7 @@ export default {
   mounted() {
     this.getVulnerabilityObject();
     this.loadAzureSettings();
+    // this.loadAssessmentLink();
 
     EventBus.$on('updateFindingAudit', this.forceUpdateFindingAudit);
   },
