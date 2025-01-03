@@ -300,6 +300,40 @@ public class DatabaseResource {
         return exists;
     }
 
+    // Takes in username and organization
+    // Checks if the combination of username and
+    // organization has assigned PAT.
+    // Returns:
+    //         - true if entry exists,
+    //         - false otherwise.
+
+    @POST
+    @Path("/accessTokenExists")
+    public static boolean accessTokenExist(String username, String organization){
+
+        String query = "SELECT username FROM PAT WHERE username = ? AND organization = ?";
+
+        boolean exists;
+        try {
+            Connection con = getConnection();
+
+            PreparedStatement statement = con.prepareStatement(query);
+            statement.setString(1, username);
+            statement.setString(2, organization);
+
+            ResultSet rs = statement.executeQuery();
+            exists = rs.next();
+
+            con.close();
+
+        }catch (SQLException  | ConnectionException e) {
+            return false;
+        }
+
+        return exists;
+    }
+
+
     // Takes in object with UUID, Azure alias and organization
     // Checks if the UUID has already assigned organization
     // and Azure Devops alias.
