@@ -480,7 +480,7 @@ public class DatabaseResource {
         }catch (SQLException | ConnectionException ignore) {
             return new ProjectData(projectUUID,"","","","",false);
         }
-        return new ProjectData(UUID,organization,alias,prefix,tags,useApi);
+        return new ProjectData(UUID,alias,organization,prefix,tags,useApi);
     }
 
 

@@ -314,6 +314,7 @@
           <b-button
             v-if="selectedAssessmentCreation === 'URL'"
             variant="outline-primary"
+            v-b-modal.workItemIdModal
             @click="openNewAzureWorkItem"
           >
             {{ $t('message.create_assessment_url') }}
@@ -522,6 +523,7 @@ import VulnerabilityDetailsModal from '@/views/portfolio/vulnerabilities/Vulnera
 import EventBus from '@/shared/eventbus';
 import VueEasyPieChart from 'vue-easy-pie-chart';
 import { getStyle } from '@coreui/coreui/dist/js/coreui-utilities';
+import WorkItemIdModal from '@/views/components/WorkItemIdModal.vue';
 
 export default {
   props: {
@@ -976,7 +978,10 @@ export default {
       }
 
       let organizationName = responseData.organization;
-      let projectName = responseData.project;
+      let projectName = responseData.azureAlias;
+
+      console.log("Organization" + organizationName);
+      console.log("Alias" + projectName);
 
       if (!organizationName || !projectName) {
         this.$toastr.w(this.$t('organization_or_project_missing'));
@@ -1033,6 +1038,8 @@ export default {
       const completeUrl = `${url}?${queryParams}`;
 
       window.open(completeUrl, '_blank');
+
+
     },
     createAssessment: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_CREATE_ASSESSMENT}`;
@@ -1069,7 +1076,7 @@ export default {
         )
         .then(() => {
           this.assessmentAuditTrailCreation();
-          // this.loadAssessmentLink();
+          this.loadAssessmentLink();
         })
         .catch((error) => {
           console.log(error);
@@ -1122,6 +1129,7 @@ export default {
     BootstrapToggle,
     CalculateNewSeverityModal,
     VueEasyPieChart,
+    WorkItemIdModal,
   },
 };
 </script>

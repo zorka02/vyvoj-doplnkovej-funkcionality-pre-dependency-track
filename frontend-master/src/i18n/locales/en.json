@@ -597,6 +597,7 @@
     "operational_risk": "Operational Risk",
     "operator": "Operator",
     "organization": "Organization",
+    "organization_or_project_missing": "Organization or project missing",
     "osi_approved": "OSI Approved",
     "outdated_only": "Outdated only",
     "overview": "Overview",
@@ -886,6 +887,7 @@
     "weakness": "Weakness",
     "will_not_fix": "Will not fix",
     "workaround_available": "Workaround available",
+    "work_item_id": "Work Item ID",
     "x_trust_boundary": "Cross Trust Boundary"
   },
   "operator": {

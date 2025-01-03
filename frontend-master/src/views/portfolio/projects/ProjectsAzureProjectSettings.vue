@@ -200,7 +200,6 @@ export default {
             this.$toastr.w(this.$t('condition.unsuccessful_action'));
           }
         });
-      this.$root.$emit('bv::hide::modal', 'azureSettingsModal');
     },
     loadAzureProjectSettings: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.uuid}`;
@@ -212,6 +211,8 @@ export default {
           const data = response.data;
           this.alias = data.azureAlias || null;
           this.organization = data.organization || null;
+          this.prefix = data.prefix || null;
+          this.tagsValue = data.tags.split(',') || [];
         })
         .catch((error) => {
           if (error.response && error.response.data) {
@@ -232,7 +233,7 @@ export default {
         })
         .then((response) => {
           const data = response.data;
-          console.log(data);
+          //console.log(data);
           this.selected = data || 'URL';
         })
         .catch((error) => {
