@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.3",
-  "serialNumber": "urn:uuid:6f3af7cf-658e-4621-801c-add61d37ca01",
+  "serialNumber": "urn:uuid:dc23c0a5-4b7a-4ab9-9d0b-c3bd47dc62b1",
   "version": 1,
   "metadata": {
-    "timestamp": "2025-01-03T11:41:53.585Z",
+    "timestamp": "2025-01-03T17:24:53.390Z",
     "tools": [
       {
         "vendor": "CycloneDX",
@@ -1465,8 +1465,7 @@
     {
       "ref": "pkg:npm/axios@1.7.4",
       "dependsOn": [
-        "pkg:npm/buffer@4.9.2",
-        "pkg:npm/process@0.11.10"
+        "pkg:npm/buffer@4.9.2"
       ]
     },
     {
@@ -1492,7 +1491,8 @@
     {
       "ref": "pkg:npm/bootstrap-vue@2.23.1",
       "dependsOn": [
-        "pkg:npm/portal-vue@2.1.7"
+        "pkg:npm/portal-vue@2.1.7",
+        "pkg:npm/process@0.11.10"
       ]
     },
     {

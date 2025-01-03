@@ -224,7 +224,6 @@ export default {
     VueEasyPieChart,
   },
   props: {
-    newVulnerability: Object,
     vulnProp: Object,
   },
   data() {
@@ -841,10 +840,9 @@ export default {
 
   methods: {
     onShow: function () {
-      this.parseCvssV2Vector();
       this.parseCvssV3Vector();
-      this.parseOwaspRRVector();
-      this.getAttributions();
+      // this.parseOwaspRRVector();
+      // this.getAttributions();
       this.retrieveCvssScore(this.vulnerability.cvssV3Vector, 3);
     },
     updateVulnerability: function () {
@@ -883,38 +881,7 @@ export default {
         });
       }
     },
-    parseCvssV2Vector: function () {
-      const vector = {};
-      if (this.vulnerability && this.vulnerability.cvssV2Vector) {
-        this.vulnerability.cvssV2Vector.split('/').forEach((v) => {
-          const temp = v.split(':');
-          vector[temp[0].replace(/[^a-z]/gi, '')] = temp[1].replace(
-            /[^a-z]/gi,
-            '',
-          );
-        });
-        this.cvssv2Vector.ac = vector.AC;
-        this.cvssv2Vector.av = vector.AV;
-        this.cvssv2Vector.au = vector.Au;
-        this.cvssv2Vector.c = vector.C;
-        this.cvssv2Vector.i = vector.I;
-        this.cvssv2Vector.a = vector.A;
-        if (
-          this.vulnerability.cvssV2BaseScore &&
-          this.vulnerability.cvssV2ImpactSubScore &&
-          this.vulnerability.cvssV2ExploitabilitySubScore
-        ) {
-          this.cvssV2Score.baseScore = this.vulnerability.cvssV2BaseScore;
-          this.cvssV2Score.impactSubScore =
-            this.vulnerability.cvssV2ImpactSubScore;
-          this.cvssV2Score.exploitabilitySubScore =
-            this.vulnerability.cvssV2ExploitabilitySubScore;
-        } else {
-          this.retrieveCvssScore(this.vulnerability.cvssV2Vector, 2);
-        }
-      }
-      return vector;
-    },
+
     parseCvssV3Vector: function () {
       const vector = {};
       if (this.vulnerability && this.vulnerability.cvssV3Vector) {
@@ -1029,6 +996,14 @@ export default {
     },
 
     retrieveCvssScore: function (vector, cvssVersion) {
+      if (
+        !this.vulnerability ||
+        !this.vulnerability.cvssV3Vector ||
+        this.vulnerability.cvssV3Vector.length === 0
+      ) {
+        return;
+      }
+
       let url = `${this.$api.BASE_URL}/${this.$api.URL_CALCULATOR_CVSS}`;
       this.axios
         .get(url, { params: { vector: vector } })
@@ -1055,6 +1030,7 @@ export default {
         })
         .catch((error) => {
           this.$toastr.w(this.$t('condition.unsuccessful_action'));
+          console.log(error);
         });
     },
     retrieveOwaspRRScore: function (vector) {
@@ -1188,11 +1164,9 @@ export default {
       return s;
     },
   },
-  beforeMount() {
-    this.vulnerability = this.newVulnerability;
-    this.parseCvssV3Vector();
-  },
+
   mounted() {
+    this.parseCvssV3Vector();
   },
 };
 </script>
