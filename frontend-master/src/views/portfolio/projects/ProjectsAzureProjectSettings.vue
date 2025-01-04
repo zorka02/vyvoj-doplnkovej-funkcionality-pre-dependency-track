@@ -64,10 +64,11 @@
         <!--        </div>-->
         <div v-if="selected === 'API'" style="font-size: 1rem; font-weight: bold;">
           <div v-if="patExists" style="color: lightgreen">
-            <i class="fa fa-check-circle " style="color: green" />
+            <i class="fa fa-check-circle" />
             PAT is already set up in this project. If you wish set up a new PAT, you can enter it below.
           </div>
-          <div v-else>
+          <div v-else style="color: red">
+            <i class="fa fa-exclamation-circle" />
             No PAT is set up for this project yet. Please enter a PAT if you wish to create assessments through API.
           </div>
         </div>
