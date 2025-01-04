@@ -997,10 +997,11 @@ export default {
           this.cvssV3Vector = response.data || this.vulnerability.cvssV3Vector;
           this.vulnerability.cvssv3Vector = this.cvssV3Vector;
           this.$nextTick(() => {
-            if (!this.cvssV3Vector) {
-              this.cvssV3Vector = '';
+            if (this.cvssV3Vector) {
+              this.$refs.new_severity.retrieveCvssScore(this.cvssV3Vector, 3);
+              this.$refs.new_severity.passCvssScore(this.cvssV3Vector);
+
             }
-            this.$refs.new_severity.retrieveCvssScore(this.cvssV3Vector, 3);
           });
         })
         .catch((error) => {

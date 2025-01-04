@@ -384,7 +384,13 @@ export default {
   methods: {
     onShow: function () {
       this.parseCvssV3Vector();
-      this.retrieveCvssScore(this.vulnerability.cvssV3Vector, 3);
+      if (
+        this.vulnerability &&
+        this.vulnerability.cvssV3Vector &&
+        this.vulnerability.cvssV3Vector.length > 0
+      ) {
+        this.retrieveCvssScore(this.vulnerability.cvssV3Vector, 3);
+      }
     },
     updateVulnerability: function () {
       this.$emit('cvss-v3', {
@@ -413,6 +419,7 @@ export default {
     },
     parseCvssV3Vector: function () {
       const vector = {};
+      console.log("parse " + this.vulnerability.cvssV3Vector);
       if (this.vulnerability && this.vulnerability.cvssV3Vector) {
         this.vulnerability.cvssV3Vector.split('/').forEach((v) => {
           const temp = v.split(':');
@@ -474,20 +481,15 @@ export default {
           '/A:' +
           this.cvssv3Vector.a +
           ')';
+
+
         this.retrieveCvssScore(vector, 3);
         return vector;
       }
       return null;
     },
     retrieveCvssScore: function (vector, cvssVersion) {
-      console.log(this.vulnerability.cvssV3Vector);
-      if (
-        !this.vulnerability ||
-        !this.vulnerability.cvssV3Vector ||
-        this.vulnerability.cvssV3Vector.length === 0
-      ) {
-        return;
-      }
+      console.log("retrieve " + this.vulnerability.cvssV3Vector);
 
       let url = `${this.$api.BASE_URL}/${this.$api.URL_CALCULATOR_CVSS}`;
       this.axios
@@ -503,7 +505,6 @@ export default {
             this.cvssV3Score.impactSubScore = response.data.impactSubScore;
             this.cvssV3Score.exploitabilitySubScore =
               response.data.exploitabilitySubScore;
-            this.updateVulnerability();
           }
         })
         .catch((error) => {
@@ -512,6 +513,15 @@ export default {
         });
     },
 
+    passCvssScore: function (vector) {
+      this.$emit('cvss-v3', {
+        cvssV3Vector: vector,
+        baseScore: this.cvssV3Score.baseScore,
+        severity: this.computedCvssSeverity(),
+        impactSubScore: this.cvssV3Score.impactSubScore,
+        exploitabilitySubScore: this.cvssV3Score.exploitabilitySubScore,
+      });
+    },
     severityColor(score) {
       if (!score) {
         return this.primaryColor;
@@ -548,7 +558,13 @@ export default {
   },
 
   mounted() {
-    this.parseCvssV3Vector();
+    if (
+      this.vulnerability &&
+      this.vulnerability.cvssV3Vector &&
+      this.vulnerability.cvssV3Vector.length > 0
+    ) {
+      this.parseCvssV3Vector();
+    }
   },
 };
 </script>
