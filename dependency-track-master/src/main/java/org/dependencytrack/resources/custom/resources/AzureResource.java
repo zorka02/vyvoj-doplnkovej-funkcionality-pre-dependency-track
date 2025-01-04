@@ -58,8 +58,6 @@ public class AzureResource extends AlpineResource {
 
         }catch (ConnectionException | DatabaseException | AzureWorkItemException e){
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
-        }catch (Exception e){
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
     }
 
