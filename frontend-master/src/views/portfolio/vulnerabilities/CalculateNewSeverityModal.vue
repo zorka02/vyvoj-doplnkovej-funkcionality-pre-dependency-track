@@ -503,6 +503,7 @@ export default {
             this.cvssV3Score.impactSubScore = response.data.impactSubScore;
             this.cvssV3Score.exploitabilitySubScore =
               response.data.exploitabilitySubScore;
+            this.updateVulnerability();
           }
         })
         .catch((error) => {
@@ -548,7 +549,6 @@ export default {
 
   mounted() {
     this.parseCvssV3Vector();
-    this.updateVulnerability();
   },
 };
 </script>
