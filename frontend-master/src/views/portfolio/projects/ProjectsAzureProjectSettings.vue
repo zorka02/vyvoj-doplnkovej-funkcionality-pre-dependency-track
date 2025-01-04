@@ -62,9 +62,14 @@
         <!--        <div class="mt-3">-->
         <!--          Selected: <strong>{{ selected }}</strong>-->
         <!--        </div>-->
-        <div v-if="selected === 'API'">
-          <div v-if="patExists">PAT exists</div>
-          <div v-else>PAT does not exist</div>
+        <div v-if="selected === 'API'" style="font-size: 1rem; font-weight: bold;">
+          <div v-if="patExists" style="color: lightgreen">
+            <i class="fa fa-check-circle " style="color: green" />
+            PAT is already set up in this project. If you wish set up a new PAT, you can enter it below.
+          </div>
+          <div v-else>
+            No PAT is set up for this project yet. Please enter a PAT if you wish to create assessments through API.
+          </div>
         </div>
 
         <b-form-group :disabled="selected !== 'API'">

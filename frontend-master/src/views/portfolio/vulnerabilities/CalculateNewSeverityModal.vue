@@ -419,7 +419,6 @@ export default {
     },
     parseCvssV3Vector: function () {
       const vector = {};
-      console.log('parse ' + this.vulnerability.cvssV3Vector);
       if (this.vulnerability && this.vulnerability.cvssV3Vector) {
         this.vulnerability.cvssV3Vector.split('/').forEach((v) => {
           const temp = v.split(':');

@@ -878,9 +878,8 @@ export default {
       let projectName = responseData.azureAlias;
 
       this.assessmentLink = `https://dev.azure.com/${organizationName}/${projectName}/_workitems/edit/${value.workItemId}/`;
-
+      console.log(this.assessmentLink);
       url = `${this.$api.BASE_URL}/${this.$api.URL_SAVE_WORK_ITEM_LINK}`;
-      console.log('createAssesmentWithUrl:' + this.cvssV3Vector);
       try {
         response = await this.axios.post(
           url,
@@ -1113,6 +1112,24 @@ export default {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_CREATE_ASSESSMENT}`;
 
       const jwt = getToken();
+      console.log({
+        projectUUID: this.projectUuid,
+        component: this.finding.component.name,
+        vulnerability: this.finding.vulnerability.vulnId,
+        analysisDetails: this.analysisDetails,
+        comment: this.comment,
+        title: this.title,
+        description: this.finding.vulnerability.description,
+        severity: this.severity || this.vulnerability.severity,
+        username: this.currentUser.username,
+        priority: this.priority,
+        size: this.size,
+        prefix: this.prefix,
+        tags: this.tagsValue.join(','),
+        baseScore: this.baseScore || 5,
+        componentVersion: this.finding.component.version,
+        cvssV3Vector: this.vulnerability.cvssV3Vector,
+      });
 
       this.axios
         .post(
