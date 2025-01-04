@@ -62,6 +62,11 @@
         <!--        <div class="mt-3">-->
         <!--          Selected: <strong>{{ selected }}</strong>-->
         <!--        </div>-->
+        <div v-if="selected === 'API'">
+          <div v-if="patExists">PAT exists</div>
+          <div v-else>PAT does not exist</div>
+        </div>
+
         <b-form-group :disabled="selected !== 'API'">
           <b-input-group-form-input
             style="width: 80%"
@@ -109,64 +114,91 @@ export default {
       selected: 'URL',
       prefix: '',
       tagsValue: [],
+      patExists: false,
     };
   },
   mounted() {
     this.loadAzureProjectSettings();
   },
   methods: {
-    messageAction: function () {
-      this.$toastr.s(this.$t('admin.azure_project_settings'));
-    },
     initializeTooltips: function () {
       $('[data-toggle="tooltip"]').tooltip();
     },
-    updateSettings: function () {
-      this.setAliasOrganizationSettings(
-        this.selected === 'URL' ? this.messageAction : null,
-      );
+    doesPatExist: async function () {
+      let url = `${this.$api.BASE_URL}/${this.$api.URL_PAT_EXISTS}`;
+      const jwt = getToken();
+      console.log(this.organization);
+      let response;
+      try {
+        response = await this.axios.post(
+          url,
+          {
+            username: this.currentUser.username,
+            organization: this.organization,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${jwt}`,
+            },
+          },
+        );
+        this.patExists = response.data;
+        console.log(this.patExists);
+      } catch (error) {
+        console.log(error);
+        if (error.response && error.response.data) {
+          const errorMessage = error.response.data;
 
-      if (this.selected === 'API') {
-        if (this.pat) {
-          this.setPatOrganizationSettings(
-            this.selected === 'API' ? this.messageAction : null,
+          this.$toastr.w(
+            errorMessage || this.$t('condition.unsuccessful_action'),
           );
         } else {
-          this.$toastr.w('PAT field is empty!');
+          this.$toastr.w(this.$t('condition.unsuccessful_action'));
         }
       }
     },
-    setAliasOrganizationSettings: function (messageAction) {
+    updateSettings: function () {
+      this.setAliasOrganizationSettings();
+
+      if (this.selected === 'API') {
+        this.doesPatExist();
+        if (!this.patExists && this.pat === '') {
+          this.$toastr.w('PAT is not defined for this organization!');
+        } else if (this.patExists && this.pat === '') {
+          this.$toastr.s('PAT has been loaded from database');
+        } else {
+          this.setPatOrganizationSettings();
+        }
+        this.doesPatExist();
+      }
+    },
+    setAliasOrganizationSettings: async function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_SAVE_AZURE_PROJECT}`;
-      this.axios
-        .post(url, {
+      try {
+        await this.axios.post(url, {
           UUID: this.uuid,
           azureAlias: this.alias,
           organization: this.organization,
           tags: this.tagsValue.join(','),
           prefix: this.prefix,
           useApi: this.selected === 'API',
-        })
-        .then(() => {
-          if (typeof messageAction === 'function') {
-            messageAction();
-          }
-          EventBus.$emit('updateFindingAudit');
-        })
-        .catch((error) => {
-          console.log(error);
-          if (error.response && error.response.data) {
-            const errorMessage = error.response.data;
-
-            this.$toastr.w(
-              errorMessage || this.$t('condition.unsuccessful_action'),
-            );
-          } else {
-            this.$toastr.w(this.$t('condition.unsuccessful_action'));
-          }
         });
+        this.$toastr.s('Azure settings updated');
+        EventBus.$emit('updateFindingAudit');
+      } catch (error) {
+        console.log(error);
+        if (error.response && error.response.data) {
+          const errorMessage = error.response.data;
+
+          this.$toastr.w(
+            errorMessage || this.$t('condition.unsuccessful_action'),
+          );
+        } else {
+          this.$toastr.w(this.$t('condition.unsuccessful_action'));
+        }
+      }
     },
-    setPatOrganizationSettings: function (messageAction) {
+    setPatOrganizationSettings: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_SAVE_PAT}`;
       const jwt = getToken();
       this.axios
@@ -184,9 +216,7 @@ export default {
           },
         )
         .then(() => {
-          if (typeof messageAction === 'function') {
-            messageAction();
-          }
+          this.$toastr.s('PAT updated!');
         })
         .catch((error) => {
           console.log(error);
@@ -213,6 +243,7 @@ export default {
           this.organization = data.organization || null;
           this.prefix = data.prefix || null;
           this.tagsValue = data.tags.split(',') || [];
+          this.doesPatExist();
         })
         .catch((error) => {
           if (error.response && error.response.data) {
