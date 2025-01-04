@@ -204,23 +204,19 @@
         >{{ $t('message.update') }}</b-button
       >
     </template>
-    <select-cwe-modal v-on:selection="updateCweSelection" />
   </b-modal>
 </template>
 
 <script>
 import permissionsMixin from '../../../mixins/permissionsMixin';
-import SelectCweModal from './SelectCweModal';
 import VueEasyPieChart from 'vue-easy-pie-chart';
 import { getStyle } from '@coreui/coreui/dist/js/coreui-utilities';
 import common from '../../../shared/common';
-import EventBus from '@/shared/eventbus';
 
 export default {
   name: 'VulnerabilityDetailsVulnerabilityModal',
   mixins: [permissionsMixin],
   components: {
-    SelectCweModal,
     VueEasyPieChart,
   },
   props: {
@@ -234,7 +230,6 @@ export default {
       highColor: getStyle('--severity-high'),
       mediumColor: getStyle('--severity-medium'),
       lowColor: getStyle('--severity-low'),
-      selectableCwes: [],
       selectableAliases: [],
       affectedVersionAttributions: [],
       isFirstMount: true,
@@ -255,14 +250,6 @@ export default {
         { value: 'INFO', text: this.$i18n.t('severity.info') },
         { value: 'UNASSIGNED', text: this.$i18n.t('severity.unassigned') },
       ],
-      cvssv2Vector: {
-        av: null,
-        ac: null,
-        au: null,
-        c: null,
-        i: null,
-        a: null,
-      },
       cvssv3Vector: {
         av: null,
         ac: null,
@@ -273,70 +260,10 @@ export default {
         i: null,
         a: null,
       },
-      owaspRRVector: {
-        sl: null,
-        m: null,
-        o: null,
-        s: null,
-        ed: null,
-        ee: null,
-        a: null,
-        id: null,
-        lc: null,
-        li: null,
-        lav: null,
-        lac: null,
-        fd: null,
-        rd: null,
-        nc: null,
-        pv: null,
-      },
-      cvssV2Score: {
-        baseScore: 0,
-        impactSubScore: 0,
-        exploitabilitySubScore: 0,
-      },
       cvssV3Score: {
         baseScore: 0,
         impactSubScore: 0,
         exploitabilitySubScore: 0,
-      },
-      owaspRRScore: {
-        likelihoodScore: 0,
-        technicalImpactScore: 0,
-        businessImpactScore: 0,
-      },
-      cvssv2Options: {
-        av: [
-          { text: this.$i18n.t('message.cvss_local'), value: 'L' },
-          { text: this.$i18n.t('message.cvss_adjacent'), value: 'A' },
-          { text: this.$i18n.t('message.cvss_network'), value: 'N' },
-        ],
-        ac: [
-          { text: this.$i18n.t('message.cvss_high'), value: 'H' },
-          { text: this.$i18n.t('message.cvss_medium'), value: 'M' },
-          { text: this.$i18n.t('message.cvss_low'), value: 'L' },
-        ],
-        au: [
-          { text: this.$i18n.t('message.cvss_multiple'), value: 'M' },
-          { text: this.$i18n.t('message.cvss_single'), value: 'S' },
-          { text: this.$i18n.t('message.cvss_none'), value: 'N' },
-        ],
-        c: [
-          { text: this.$i18n.t('message.cvss_none'), value: 'N' },
-          { text: this.$i18n.t('message.cvss_partial'), value: 'P' },
-          { text: this.$i18n.t('message.cvss_complete'), value: 'C' },
-        ],
-        i: [
-          { text: this.$i18n.t('message.cvss_none'), value: 'N' },
-          { text: this.$i18n.t('message.cvss_partial'), value: 'P' },
-          { text: this.$i18n.t('message.cvss_complete'), value: 'C' },
-        ],
-        a: [
-          { text: this.$i18n.t('message.cvss_none'), value: 'N' },
-          { text: this.$i18n.t('message.cvss_partial'), value: 'P' },
-          { text: this.$i18n.t('message.cvss_complete'), value: 'C' },
-        ],
       },
       cvssv3Options: {
         av: [
@@ -376,351 +303,6 @@ export default {
           { text: this.$i18n.t('message.cvss_none'), value: 'N' },
           { text: this.$i18n.t('message.cvss_low'), value: 'L' },
           { text: this.$i18n.t('message.cvss_high'), value: 'H' },
-        ],
-      },
-      owaspRROptions: {
-        sl: [
-          {
-            text: this.$i18n.t('message.owasp_rr_skill_level_none'),
-            value: '1',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_skill_level_some'),
-            value: '3',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_skill_level_advanced'),
-            value: '5',
-          },
-          {
-            text: this.$i18n.t(
-              'message.owasp_rr_skill_level_network_and_programming',
-            ),
-            value: '6',
-          },
-          {
-            text: this.$i18n.t(
-              'message.owasp_rr_skill_level_security_penetration_testing',
-            ),
-            value: '9',
-          },
-        ],
-        m: [
-          { text: this.$i18n.t('message.owasp_rr_motivation_low'), value: '1' },
-          {
-            text: this.$i18n.t('message.owasp_rr_motivation_possible_reward'),
-            value: '4',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_motivation_high_reward'),
-            value: '9',
-          },
-        ],
-        o: [
-          {
-            text: this.$i18n.t('message.owasp_rr_opportunity_full'),
-            value: '0',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_opportunity_special'),
-            value: '4',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_opportunity_some'),
-            value: '7',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_opportunity_none'),
-            value: '9',
-          },
-        ],
-        s: [
-          {
-            text: this.$i18n.t('message.owasp_rr_threat_size_dev_sa'),
-            value: '2',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_threat_size_intranet'),
-            value: '4',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_threat_size_partners'),
-            value: '5',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_threat_size_auth_users'),
-            value: '6',
-          },
-          {
-            text: this.$i18n.t(
-              'message.owasp_rr_threat_size_anonymous_internet_users',
-            ),
-            value: '9',
-          },
-        ],
-        lc: [
-          {
-            text: this.$i18n.t(
-              'message.owasp_rr_loss_of_confidentiality_minimal_non_sensitive',
-            ),
-            value: '2',
-          },
-          {
-            text:
-              this.$i18n.t(
-                'message.owasp_rr_loss_of_confidentiality_minimal_critical',
-              ) +
-              '/' +
-              this.$i18n.t(
-                'message.owasp_rr_loss_of_confidentiality_extensive_non_sensitive',
-              ),
-            value: '6',
-          },
-          {
-            text: this.$i18n.t(
-              'message.owasp_rr_loss_of_confidentiality_extensive_critical',
-            ),
-            value: '7',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_loss_of_confidentiality_all'),
-            value: '9',
-          },
-        ],
-        li: [
-          {
-            text: this.$i18n.t(
-              'message.owasp_rr_loss_of_integrity_minimal_slightly_corrupt',
-            ),
-            value: '1',
-          },
-          {
-            text: this.$i18n.t(
-              'message.owasp_rr_loss_of_integrity_minimal_seriously_corrupt',
-            ),
-            value: '3',
-          },
-          {
-            text: this.$i18n.t(
-              'message.owasp_rr_loss_of_integrity_extensive_slightly_corrupt',
-            ),
-            value: '5',
-          },
-          {
-            text: this.$i18n.t(
-              'message.owasp_rr_loss_of_integrity_extensive_seriously_corrupt',
-            ),
-            value: '7',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_loss_of_integrity_all'),
-            value: '9',
-          },
-        ],
-        lav: [
-          {
-            text: this.$i18n.t(
-              'message.owasp_rr_loss_of_availability_minimal_secondary_services',
-            ),
-            value: '1',
-          },
-          {
-            text:
-              this.$i18n.t(
-                'message.owasp_rr_loss_of_availability_minimal_primary_services',
-              ) +
-              '/' +
-              this.$i18n.t(
-                'message.owasp_rr_loss_of_availability_extensive_secondary_services',
-              ),
-            value: '5',
-          },
-          {
-            text: this.$i18n.t(
-              'message.owasp_rr_loss_of_availability_extensive_primary_services',
-            ),
-            value: '7',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_loss_of_availability_all'),
-            value: '9',
-          },
-        ],
-        lac: [
-          {
-            text: this.$i18n.t(
-              'message.owasp_rr_loss_of_accountability_fully_traceable',
-            ),
-            value: '1',
-          },
-          {
-            text: this.$i18n.t(
-              'message.owasp_rr_loss_of_accountability_possibly_traceable',
-            ),
-            value: '7',
-          },
-          {
-            text: this.$i18n.t(
-              'message.owasp_rr_loss_of_accountability_completely_anonymous',
-            ),
-            value: '9',
-          },
-        ],
-        ed: [
-          {
-            text: this.$i18n.t('message.owasp_rr_ease_of_discovery_impossible'),
-            value: '1',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_ease_of_discovery_difficult'),
-            value: '3',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_ease_of_discovery_easy'),
-            value: '7',
-          },
-          {
-            text: this.$i18n.t(
-              'message.owasp_rr_ease_of_discovery_automated_tools_available',
-            ),
-            value: '9',
-          },
-        ],
-        ee: [
-          {
-            text: this.$i18n.t('message.owasp_rr_ease_of_exploit_theoritical'),
-            value: '1',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_ease_of_exploit_difficult'),
-            value: '3',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_ease_of_exploit_easy'),
-            value: '5',
-          },
-          {
-            text: this.$i18n.t(
-              'message.owasp_rr_ease_of_exploit_automated_tools_available',
-            ),
-            value: '9',
-          },
-        ],
-        a: [
-          {
-            text: this.$i18n.t('message.owasp_rr_awareness_unknown'),
-            value: '1',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_awareness_hidden'),
-            value: '4',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_awareness_obvious'),
-            value: '6',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_awareness_public_knowledge'),
-            value: '9',
-          },
-        ],
-        id: [
-          {
-            text: this.$i18n.t('message.owasp_rr_intrusion_detection_active'),
-            value: '1',
-          },
-          {
-            text: this.$i18n.t(
-              'message.owasp_rr_intrusion_detection_logged_reviewed',
-            ),
-            value: '3',
-          },
-          {
-            text: this.$i18n.t(
-              'message.owasp_rr_intrusion_detection_logged_unreviewed',
-            ),
-            value: '8',
-          },
-          {
-            text: this.$i18n.t(
-              'message.owasp_rr_intrusion_detection_not_logged',
-            ),
-            value: '9',
-          },
-        ],
-        fd: [
-          {
-            text: this.$i18n.t(
-              'message.owasp_rr_financial_damage_less_than_cost_to_fix',
-            ),
-            value: '1',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_financial_damage_minor'),
-            value: '3',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_financial_damage_significant'),
-            value: '7',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_financial_damage_bankruptcy'),
-            value: '9',
-          },
-        ],
-        rd: [
-          {
-            text: this.$i18n.t('message.owasp_rr_reputation_damage_minimal'),
-            value: '1',
-          },
-          {
-            text: this.$i18n.t(
-              'message.owasp_rr_reputation_damage_major_accounts',
-            ),
-            value: '4',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_reputation_damage_goodwill'),
-            value: '5',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_reputation_damage_brand'),
-            value: '9',
-          },
-        ],
-        nc: [
-          {
-            text: this.$i18n.t('message.owasp_rr_non_compliance_minor'),
-            value: '2',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_non_compliance_clear'),
-            value: '5',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_non_compliance_high_profile'),
-            value: '7',
-          },
-        ],
-        pv: [
-          {
-            text: this.$i18n.t(
-              'message.owasp_rr_privacy_violation_one_individual',
-            ),
-            value: '3',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_privacy_violation_hundreds'),
-            value: '5',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_privacy_violation_thousands'),
-            value: '7',
-          },
-          {
-            text: this.$i18n.t('message.owasp_rr_privacy_violation_millions'),
-            value: '9',
-          },
         ],
       },
       columns: [
@@ -778,14 +360,6 @@ export default {
         !this.vulnerability.uuid ||
         (oldVuln.uuid && newVuln.uuid && oldVuln.uuid !== newVuln.uuid)
       ) {
-        this.cvssv2Vector = {
-          av: null,
-          ac: null,
-          au: null,
-          c: null,
-          i: null,
-          a: null,
-        };
         this.cvssv3Vector = {
           av: null,
           ac: null,
@@ -796,44 +370,13 @@ export default {
           i: null,
           a: null,
         };
-        this.owaspRRVector = {
-          sl: null,
-          m: null,
-          o: null,
-          s: null,
-          ed: null,
-          ee: null,
-          a: null,
-          id: null,
-          lc: null,
-          li: null,
-          lav: null,
-          lac: null,
-          fd: null,
-          rd: null,
-          nc: null,
-          pv: null,
-        };
-        this.cvssV2Score = {
-          baseScore: 0,
-          impactSubScore: 0,
-          exploitabilitySubScore: 0,
-        };
         this.cvssV3Score = {
           baseScore: 0,
           impactSubScore: 0,
           exploitabilitySubScore: 0,
         };
-        this.owaspRRScore = {
-          likelihoodScore: 0,
-          technicalImpactScore: 0,
-          businessImpactScore: 0,
-        };
         this.vulnerability = newVuln;
         this.onShow();
-        if (this.vulnerability.cwes && this.vulnerability.cwes.length > 0) {
-          this.selectableCwes = this.vulnerability.cwes;
-        }
       }
     },
   },
@@ -841,8 +384,6 @@ export default {
   methods: {
     onShow: function () {
       this.parseCvssV3Vector();
-      // this.parseOwaspRRVector();
-      // this.getAttributions();
       this.retrieveCvssScore(this.vulnerability.cvssV3Vector, 3);
     },
     updateVulnerability: function () {
@@ -870,18 +411,6 @@ export default {
       }
       return severity;
     },
-
-    updateCweSelection: function (selections) {
-      this.$root.$emit('bv::hide::modal', 'selectCweModal');
-      for (let i = 0; i < selections.length; i++) {
-        let selection = selections[i];
-        this.selectableCwes.push({
-          cweId: selection.cweId,
-          name: selection.name,
-        });
-      }
-    },
-
     parseCvssV3Vector: function () {
       const vector = {};
       if (this.vulnerability && this.vulnerability.cvssV3Vector) {
@@ -916,50 +445,6 @@ export default {
       }
       return vector;
     },
-    parseOwaspRRVector: function () {
-      const vector = {};
-      if (this.vulnerability && this.vulnerability.owaspRRVector) {
-        this.vulnerability.owaspRRVector.split('/').forEach((v) => {
-          const temp = v.split(':');
-          vector[temp[0].replace(/[^a-z]/gi, '')] = temp[1].replace(
-            /[^0-9]/gi,
-            '',
-          );
-        });
-        this.owaspRRVector.sl = vector.SL;
-        this.owaspRRVector.m = vector.M;
-        this.owaspRRVector.o = vector.O;
-        this.owaspRRVector.s = vector.S;
-        this.owaspRRVector.ed = vector.ED;
-        this.owaspRRVector.ee = vector.EE;
-        this.owaspRRVector.a = vector.A;
-        this.owaspRRVector.id = vector.ID;
-        this.owaspRRVector.lc = vector.LC;
-        this.owaspRRVector.li = vector.LI;
-        this.owaspRRVector.lav = vector.LAV;
-        this.owaspRRVector.lac = vector.LAC;
-        this.owaspRRVector.fd = vector.FD;
-        this.owaspRRVector.rd = vector.RD;
-        this.owaspRRVector.nc = vector.NC;
-        this.owaspRRVector.pv = vector.PV;
-        if (
-          this.vulnerability.owaspRRLikelihoodScore &&
-          this.vulnerability.owaspRRTechnicalImpactScore &&
-          this.vulnerability.owaspRRBusinessImpactScore
-        ) {
-          this.owaspRRScore.likelihoodScore =
-            this.vulnerability.owaspRRLikelihoodScore;
-          this.owaspRRScore.technicalImpactScore =
-            this.vulnerability.owaspRRTechnicalImpactScore;
-          this.owaspRRScore.businessImpactScore =
-            this.vulnerability.owaspRRBusinessImpactScore;
-        } else {
-          this.retrieveOwaspRRScore(this.vulnerability.owaspRRVector);
-        }
-      }
-      return vector;
-    },
-
     generateCvssV3Vector: function () {
       if (
         this.cvssv3Vector.av != null &&
@@ -994,8 +479,8 @@ export default {
       }
       return null;
     },
-
     retrieveCvssScore: function (vector, cvssVersion) {
+      console.log(this.vulnerability.cvssV3Vector);
       if (
         !this.vulnerability ||
         !this.vulnerability.cvssV3Vector ||
@@ -1048,28 +533,10 @@ export default {
       }
     },
     resetValues: function () {
-      this.cvssV2Score = {
-        baseScore: 0,
-        impactSubScore: 0,
-        exploitabilitySubScore: 0,
-      };
       this.cvssV3Score = {
         baseScore: 0,
         impactSubScore: 0,
         exploitabilitySubScore: 0,
-      };
-      this.owaspRRScore = {
-        likelihoodScore: 0,
-        technicalImpactScore: 0,
-        businessImpactScore: 0,
-      };
-      this.cvssv2Vector = {
-        av: null,
-        ac: null,
-        au: null,
-        c: null,
-        i: null,
-        a: null,
       };
       this.cvssv3Vector = {
         av: null,
@@ -1081,73 +548,9 @@ export default {
         i: null,
         a: null,
       };
-      this.owaspRRVector = {
-        sl: null,
-        m: null,
-        o: null,
-        s: null,
-        ed: null,
-        ee: null,
-        a: null,
-        id: null,
-        lc: null,
-        li: null,
-        lav: null,
-        lac: null,
-        fd: null,
-        rd: null,
-        nc: null,
-        pv: null,
-      };
       this.vulnerability = {
         vulnId: null, // This has to be null on initial load so that the vulnId gets populated.
       };
-    },
-    getAttributions: function () {
-      this.affectedVersionAttributions = [];
-      let components = this.vulnerability.affectedComponents;
-      for (let i = 0; i < components.length; i++) {
-        let affectedComponent = components[i];
-        for (
-          let j = 0;
-          j < affectedComponent.affectedVersionAttributions.length;
-          j++
-        ) {
-          let attribution = affectedComponent.affectedVersionAttributions[j];
-          this.affectedVersionAttributions.push({
-            versionRange: this.affectedComponentLabel(affectedComponent),
-            reportedBy: attribution.source,
-            firstSeenAt: attribution.firstSeen,
-            lastSeenAt: attribution.lastSeen,
-          });
-        }
-      }
-    },
-    affectedComponentLabel: function (affectedComponent) {
-      let s = affectedComponent.identity;
-      if (affectedComponent.versionType === 'RANGE') {
-        let rangeParts = [];
-        if (affectedComponent.versionStartExcluding) {
-          rangeParts.push(`>${affectedComponent.versionStartExcluding}`);
-        } else if (affectedComponent.versionStartIncluding) {
-          rangeParts.push(`>=${affectedComponent.versionStartIncluding}`);
-        }
-        if (affectedComponent.versionEndExcluding) {
-          rangeParts.push(`<${affectedComponent.versionEndExcluding}`);
-        } else if (affectedComponent.versionEndIncluding) {
-          rangeParts.push(`<=${affectedComponent.versionEndIncluding}`);
-        }
-        if (rangeParts.length > 0) {
-          s += ` (${rangeParts.join('|')})`;
-        }
-      } else if (
-        affectedComponent.identityType === 'PURL' &&
-        affectedComponent.versionType === 'EXACT' &&
-        !s.includes('@')
-      ) {
-        s += '@' + affectedComponent.version;
-      }
-      return s;
     },
   },
 
@@ -1161,35 +564,26 @@ export default {
 @import '../../../assets/scss/vendors/vue-tags-input/vue-tags-input';
 </style>
 
-<style scoped>
-.tab-content .tab-pane {
-  padding: 0 !important;
-}
-.tab-content {
-  border: 0 !important;
-}
-.card {
-  border: 0;
-  padding: 0;
-  margin-bottom: 0;
-}
-</style>
 <style>
 .cvss-calc {
   width: 100%;
 }
+
 .cvss-calc-2-btn > .btn {
   width: 50%;
   max-width: 50%;
 }
+
 .cvss-calc-3-btn > .btn {
   width: 33%;
   max-width: 33%;
 }
+
 .cvss-calc-4-btn > .btn {
   width: 25%;
   max-width: 25%;
 }
+
 .vue-easy-pie-chart .inner-text {
   color: var(--primary-lighter);
   font-size: 2rem;
