@@ -548,6 +548,7 @@ export default {
 
   mounted() {
     this.parseCvssV3Vector();
+    this.updateVulnerability();
   },
 };
 </script>
