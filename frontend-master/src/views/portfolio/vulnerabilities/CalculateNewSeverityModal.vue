@@ -389,7 +389,7 @@ export default {
         this.vulnerability.cvssV3Vector &&
         this.vulnerability.cvssV3Vector.length > 0
       ) {
-        this.retrieveCvssScore(this.vulnerability.cvssV3Vector, 3);
+        this.retrieveCvssV3Score(this.vulnerability.cvssV3Vector);
       }
     },
     updateVulnerability: function () {
@@ -419,7 +419,7 @@ export default {
     },
     parseCvssV3Vector: function () {
       const vector = {};
-      console.log("parse " + this.vulnerability.cvssV3Vector);
+      console.log('parse ' + this.vulnerability.cvssV3Vector);
       if (this.vulnerability && this.vulnerability.cvssV3Vector) {
         this.vulnerability.cvssV3Vector.split('/').forEach((v) => {
           const temp = v.split(':');
@@ -447,7 +447,7 @@ export default {
           this.cvssV3Score.exploitabilitySubScore =
             this.vulnerability.cvssV3ExploitabilitySubScore;
         } else {
-          this.retrieveCvssScore(this.vulnerability.cvssV3Vector, 3);
+          this.retrieveCvssV3Score(this.vulnerability.cvssV3Vector);
         }
       }
       return vector;
@@ -482,29 +482,22 @@ export default {
           this.cvssv3Vector.a +
           ')';
 
-
-        this.retrieveCvssScore(vector, 3);
+        this.retrieveCvssV3Score(vector);
         return vector;
       }
       return null;
     },
-    retrieveCvssScore: function (vector, cvssVersion) {
-      console.log("retrieve " + this.vulnerability.cvssV3Vector);
-
+    retrieveCvssV3Score: function (vector, action) {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_CALCULATOR_CVSS}`;
       this.axios
         .get(url, { params: { vector: vector } })
         .then((response) => {
-          if (cvssVersion === 2) {
-            this.cvssV2Score.baseScore = response.data.baseScore;
-            this.cvssV2Score.impactSubScore = response.data.impactSubScore;
-            this.cvssV2Score.exploitabilitySubScore =
-              response.data.exploitabilitySubScore;
-          } else if (cvssVersion === 3) {
-            this.cvssV3Score.baseScore = response.data.baseScore;
-            this.cvssV3Score.impactSubScore = response.data.impactSubScore;
-            this.cvssV3Score.exploitabilitySubScore =
-              response.data.exploitabilitySubScore;
+          this.cvssV3Score.baseScore = response.data.baseScore;
+          this.cvssV3Score.impactSubScore = response.data.impactSubScore;
+          this.cvssV3Score.exploitabilitySubScore =
+            response.data.exploitabilitySubScore;
+          if (typeof action === 'function') {
+            action();
           }
         })
         .catch((error) => {
@@ -512,7 +505,6 @@ export default {
           console.log(error);
         });
     },
-
     passCvssScore: function (vector) {
       this.$emit('cvss-v3', {
         cvssV3Vector: vector,

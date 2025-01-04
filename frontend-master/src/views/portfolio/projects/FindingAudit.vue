@@ -880,7 +880,7 @@ export default {
       this.assessmentLink = `https://dev.azure.com/${organizationName}/${projectName}/_workitems/edit/${value.workItemId}/`;
 
       url = `${this.$api.BASE_URL}/${this.$api.URL_SAVE_WORK_ITEM_LINK}`;
-      console.log("createAssesmentWithUrl:" + this.cvssV3Vector);
+      console.log('createAssesmentWithUrl:' + this.cvssV3Vector);
       try {
         response = await this.axios.post(
           url,
@@ -998,9 +998,12 @@ export default {
           this.vulnerability.cvssv3Vector = this.cvssV3Vector;
           this.$nextTick(() => {
             if (this.cvssV3Vector) {
-              this.$refs.new_severity.retrieveCvssScore(this.cvssV3Vector, 3);
-              this.$refs.new_severity.passCvssScore(this.cvssV3Vector);
-
+              this.$refs.new_severity.retrieveCvssV3Score(
+                this.cvssV3Vector,
+                () => {
+                  this.$refs.new_severity.passCvssScore(this.cvssV3Vector);
+                },
+              );
             }
           });
         })
@@ -1071,8 +1074,7 @@ export default {
         this.severity === 'LOW'
       ) {
         severity = '4 - Low';
-      }
-      else if (
+      } else if (
         this.vulnerability.severity === 'UNASSIGNED' ||
         this.severity === 'UNASSIGNED'
       ) {
