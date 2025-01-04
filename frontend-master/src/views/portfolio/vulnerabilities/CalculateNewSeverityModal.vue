@@ -503,14 +503,6 @@ export default {
             this.cvssV3Score.impactSubScore = response.data.impactSubScore;
             this.cvssV3Score.exploitabilitySubScore =
               response.data.exploitabilitySubScore;
-
-            this.$emit('cvss-v3', {
-              cvssV3Vector: vector,
-              baseScore: this.cvssV3Score.baseScore,
-              severity: this.computedCvssSeverity(),
-              impactSubScore: this.cvssV3Score.impactSubScore,
-              exploitabilitySubScore: this.cvssV3Score.exploitabilitySubScore,
-            });
           }
         })
         .catch((error) => {
