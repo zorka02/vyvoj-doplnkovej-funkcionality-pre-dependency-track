@@ -63,5 +63,6 @@
   "URL_GET_AZURE_ASSESSMENT_METHOD_TYPE": "api/custom/postgres/getWorkItemCreationMethod",
   "URL_GET_AZURE_WORK_ITEM_CVSS": "api/custom/postgres/getWorkItemCVSS",
   "URL_GET_AZURE_WORK_ITEM_LINK": "api/custom/postgres/getAzureURL",
-  "URL_PAT_EXISTS": "api/custom/postgres/accessTokenAssigned"
+  "URL_PAT_EXISTS": "api/custom/postgres/accessTokenAssigned",
+  "URL_SAVE_WORK_ITEM_LINK": "api/custom/postgres/saveWorkItemURL"
 }

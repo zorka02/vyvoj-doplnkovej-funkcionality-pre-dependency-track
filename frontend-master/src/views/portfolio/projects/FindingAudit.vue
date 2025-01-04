@@ -498,7 +498,7 @@
       ref="new_severity"
       @cvss-v3="handleCvssV3Vector"
     />
-    <work-item-id-modal @work-item-updated="loadAssessmentLinkUrl" />
+    <work-item-id-modal @work-item-updated="createAssessmentLinkWithUrl" />
   </div>
 </template>
 
@@ -849,8 +849,7 @@ export default {
         window.open(this.assessmentLink, '_blank');
       }
     },
-    loadAssessmentLinkUrl: async function (value) {
-
+    createAssessmentLinkWithUrl: async function (value) {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.projectUuid}`;
       const jwt = getToken();
 
@@ -880,6 +879,35 @@ export default {
 
       this.assessmentLink = `https://dev.azure.com/${organizationName}/${projectName}/_workitems/edit/${value.workItemId}/`;
 
+      url = `${this.$api.BASE_URL}/${this.$api.URL_SAVE_WORK_ITEM_LINK}`;
+      console.log("createAssesmentWithUrl:" + this.cvssV3Vector);
+      try {
+        response = await this.axios.post(
+          url,
+          {
+            projectUUID: this.projectUuid,
+            component: this.finding.component.name,
+            vulnerability: this.finding.vulnerability.vulnId,
+            cvss_vector: this.cvssV3Vector,
+            azure_url: this.assessmentLink,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${jwt}`,
+            },
+          },
+        );
+      } catch (error) {
+        if (error.response && error.response.data) {
+          const errorMessage = error.response.data;
+
+          this.$toastr.w(
+            errorMessage || this.$t('condition.unsuccessful_action'),
+          );
+        } else {
+          this.$toastr.w(this.$t('condition.unsuccessful_action'));
+        }
+      }
     },
     loadAssessmentLink: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_WORK_ITEM_LINK}`;
@@ -973,7 +1001,6 @@ export default {
               this.cvssV3Vector = '';
             }
             this.$refs.new_severity.retrieveCvssScore(this.cvssV3Vector, 3);
-
           });
         })
         .catch((error) => {
@@ -1016,15 +1043,13 @@ export default {
       let organizationName = responseData.organization;
       let projectName = responseData.azureAlias;
 
-      console.log('Organization' + organizationName);
-      console.log('Alias' + projectName);
-
       if (!organizationName || !projectName) {
         this.$toastr.w(this.$t('organization_or_project_missing'));
         return;
       }
 
       let severity;
+
       if (
         this.vulnerability.severity === 'CRITICAL' ||
         this.severity === 'CRITICAL'
@@ -1041,6 +1066,12 @@ export default {
       ) {
         severity = '3 - Medium';
       } else if (
+        this.vulnerability.severity === 'LOW' ||
+        this.severity === 'LOW'
+      ) {
+        severity = '4 - Low';
+      }
+      else if (
         this.vulnerability.severity === 'UNASSIGNED' ||
         this.severity === 'UNASSIGNED'
       ) {
@@ -1080,7 +1111,6 @@ export default {
 
       const jwt = getToken();
 
-      console.log(this.vulnerability.cvssV3Vector);
       this.axios
         .post(
           url,

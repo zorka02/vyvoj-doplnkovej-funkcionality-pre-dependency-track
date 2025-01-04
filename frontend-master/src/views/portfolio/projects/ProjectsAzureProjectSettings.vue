@@ -127,7 +127,6 @@ export default {
     doesPatExist: async function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_PAT_EXISTS}`;
       const jwt = getToken();
-      console.log(this.organization);
       let response;
       try {
         response = await this.axios.post(
@@ -143,7 +142,7 @@ export default {
           },
         );
         this.patExists = response.data;
-        console.log(this.patExists);
+
       } catch (error) {
         console.log(error);
         if (error.response && error.response.data) {
@@ -157,11 +156,11 @@ export default {
         }
       }
     },
-    updateSettings: function () {
-      this.setAliasOrganizationSettings();
+    updateSettings: async function () {
+      await this.setAliasOrganizationSettings();
 
       if (this.selected === 'API') {
-        this.doesPatExist();
+        await this.doesPatExist();
         if (!this.patExists && this.pat === '') {
           this.$toastr.w('PAT is not defined for this organization!');
         } else if (this.patExists && this.pat === '') {
@@ -169,7 +168,7 @@ export default {
         } else {
           this.setPatOrganizationSettings();
         }
-        this.doesPatExist();
+        await this.doesPatExist();
       }
     },
     setAliasOrganizationSettings: async function () {

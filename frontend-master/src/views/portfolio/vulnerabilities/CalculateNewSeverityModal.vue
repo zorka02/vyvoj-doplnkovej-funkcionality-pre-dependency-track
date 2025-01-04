@@ -1033,21 +1033,7 @@ export default {
           console.log(error);
         });
     },
-    retrieveOwaspRRScore: function (vector) {
-      let url = `${this.$api.BASE_URL}/${this.$api.URL_CALCULATOR_OWASP}`;
-      this.axios
-        .get(url, { params: { vector: vector } })
-        .then((response) => {
-          this.owaspRRScore.likelihoodScore = response.data.likelihoodScore;
-          this.owaspRRScore.technicalImpactScore =
-            response.data.technicalImpactScore;
-          this.owaspRRScore.businessImpactScore =
-            response.data.businessImpactScore;
-        })
-        .catch((error) => {
-          this.$toastr.w(this.$t('condition.unsuccessful_action'));
-        });
-    },
+
     severityColor(score) {
       if (!score) {
         return this.primaryColor;
