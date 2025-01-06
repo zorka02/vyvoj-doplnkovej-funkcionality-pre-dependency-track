@@ -70,7 +70,7 @@ public class AzureDevOpsWorkItemsService {
     }
 
 
-    public static void updateAzureDevOpsIssue(String organization, String project, String pat, String workItemID, List<FieldValuePair> fieldValuePairList) throws ConnectionException {
+    public static void updateAzureDevOpsIssue(WorkItemObject workItemObject,String organization, String project, String pat, String workItemID, List<FieldValuePair> fieldValuePairList) throws ConnectionException {
 
         verifyFilledFields(organization, project, pat);
 
@@ -88,8 +88,18 @@ public class AzureDevOpsWorkItemsService {
             if (responseCodeNotOK(response.statusCode()))
                 throw new ConnectionException("Failed to update bug. Response code: " + response.statusCode() + response.body());
 
+            int id =  new JSONObject(response.body()).getInt("id");
+            id=100;
+
+            String workItemURL = new JSONObject(response.body()).getJSONObject("_links").getJSONObject("html").getString("href");
+            DatabaseResource.saveWorkItem(workItemObject,id, workItemURL);
+
         } catch (IOException | InterruptedException e) {
             throw new ConnectionException("Unable to establish connection to Azure DevOps API", e);
+        } catch (AzureWorkItemException e) {
+            throw new RuntimeException(e);
+        } catch (DatabaseException e) {
+            throw new RuntimeException(e);
         }
     }
 

@@ -54,7 +54,7 @@ public class AzureResource extends AlpineResource {
             int workItemID = getWorkItemID(projectData.organization(), projectData.azureAlias(), pat, workItemObject);
 
             if(workItemID == -1) return createAzureBug(workItemObject,fvList, projectData, pat);
-            else return updateAzureBug(fvList, projectData, pat, Integer.toString(workItemID));
+            else return updateAzureBug(workItemObject,fvList, projectData, pat, Integer.toString(workItemID));
 
         }catch (ConnectionException | DatabaseException | AzureWorkItemException e){
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
@@ -75,10 +75,10 @@ public class AzureResource extends AlpineResource {
         return Response.status(Response.Status.OK).entity("Work item created").build();
     }
 
-    public Response updateAzureBug(List<FieldValuePair> fvList, ProjectData projectData, String pat, String workItemID) {
+    public Response updateAzureBug(WorkItemObject workItemObject,List<FieldValuePair> fvList, ProjectData projectData, String pat, String workItemID) {
 
         try{
-            updateAzureDevOpsIssue(projectData.organization(), projectData.azureAlias(), pat, workItemID, fvList);
+            updateAzureDevOpsIssue(workItemObject,projectData.organization(), projectData.azureAlias(), pat, workItemID, fvList);
         } catch (ConnectionException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
