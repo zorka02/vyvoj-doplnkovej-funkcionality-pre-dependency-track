@@ -996,7 +996,7 @@ export default {
         .then((response) => {
           console.log(this.vulnerability);
           this.cvssV3Vector = response.data || this.vulnerability.cvssV3Vector;
-          this.vulnerability.cvssv3Vector = this.cvssV3Vector;
+          this.vulnerability.cvssV3Vector = this.cvssV3Vector;
           this.$nextTick(() => {
             if (this.cvssV3Vector) {
               this.$refs.new_severity.retrieveCvssV3Score(
@@ -1180,37 +1180,10 @@ export default {
         } else {
           this.$toastr.w(this.$t('condition.unsuccessful_action'));
         }
-        return;
+
       }
 
-      url = `${this.$api.BASE_URL}/${this.$api.URL_SAVE_WORK_ITEM_LINK}`;
-      try {
-        await this.axios.post(
-          url,
-          {
-            projectUUID: this.projectUuid,
-            component: this.finding.component.name,
-            vulnerability: this.finding.vulnerability.vulnId,
-            cvss_vector: this.cvssV3Vector || '',
-            azure_url: this.assessmentLink,
-          },
-          {
-            headers: {
-              Authorization: `Bearer ${jwt}`,
-            },
-          },
-        );
-      } catch (error) {
-        if (error.response && error.response.data) {
-          const errorMessage = error.response.data;
 
-          this.$toastr.w(
-            errorMessage || this.$t('condition.unsuccessful_action'),
-          );
-        } else {
-          this.$toastr.w(this.$t('condition.unsuccessful_action'));
-        }
-      }
     },
     assessmentAuditTrailCreation: function () {
       this.callRestEndpoint(
