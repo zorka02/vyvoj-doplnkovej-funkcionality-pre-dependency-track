@@ -62,14 +62,19 @@
         <!--        <div class="mt-3">-->
         <!--          Selected: <strong>{{ selected }}</strong>-->
         <!--        </div>-->
-        <div v-if="selected === 'API'" style="font-size: 1rem; font-weight: bold;">
+        <div
+          v-if="selected === 'API'"
+          style="font-size: 1rem; font-weight: bold"
+        >
           <div v-if="patExists" style="color: lightgreen">
             <i class="fa fa-check-circle" />
-            PAT is already set up in this project. If you wish set up a new PAT, you can enter it below.
+            PAT is already set up in this project. If you wish set up a new PAT,
+            you can enter it below.
           </div>
           <div v-else style="color: red">
             <i class="fa fa-exclamation-circle" />
-            No PAT is set up for this project yet. Please enter a PAT if you wish to create assessments through API.
+            No PAT is set up for this project yet. Please enter a PAT if you
+            wish to create assessments through API.
           </div>
         </div>
 
@@ -148,7 +153,6 @@ export default {
           },
         );
         this.patExists = response.data;
-
       } catch (error) {
         console.log(error);
         if (error.response && error.response.data) {
@@ -163,8 +167,8 @@ export default {
       }
     },
     updateSettings: async function () {
-      await this.setAliasOrganizationSettings();
 
+      await this.setAliasOrganizationSettings();
       if (this.selected === 'API') {
         await this.doesPatExist();
         if (!this.patExists && this.pat === '') {
@@ -172,9 +176,10 @@ export default {
         } else if (this.patExists && this.pat === '') {
           this.$toastr.s('PAT has been loaded from database');
         } else {
-          this.setPatOrganizationSettings();
+          await this.setPatOrganizationSettings();
         }
         await this.doesPatExist();
+
       }
     },
     setAliasOrganizationSettings: async function () {
@@ -203,11 +208,12 @@ export default {
         }
       }
     },
-    setPatOrganizationSettings: function () {
+    setPatOrganizationSettings: async function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_SAVE_PAT}`;
       const jwt = getToken();
-      this.axios
-        .post(
+
+      try {
+        await this.axios.post(
           url,
           {
             username: this.currentUser.username,
@@ -219,22 +225,20 @@ export default {
               Authorization: `Bearer ${jwt}`,
             },
           },
-        )
-        .then(() => {
-          this.$toastr.s('PAT updated!');
-        })
-        .catch((error) => {
-          console.log(error);
-          if (error.response && error.response.data) {
-            const errorMessage = error.response.data;
+        );
+        this.$toastr.s('PAT updated!');
+      } catch (error) {
+        console.log(error);
+        if (error.response && error.response.data) {
+          const errorMessage = error.response.data;
 
-            this.$toastr.w(
-              errorMessage || this.$t('condition.unsuccessful_action'),
-            );
-          } else {
-            this.$toastr.w(this.$t('condition.unsuccessful_action'));
-          }
-        });
+          this.$toastr.w(
+            errorMessage || this.$t('condition.unsuccessful_action'),
+          );
+        } else {
+          this.$toastr.w(this.$t('condition.unsuccessful_action'));
+        }
+      }
     },
     loadAzureProjectSettings: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.uuid}`;
