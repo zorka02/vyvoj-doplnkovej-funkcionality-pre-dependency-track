@@ -89,7 +89,6 @@ public class AzureDevOpsWorkItemsService {
                 throw new ConnectionException("Failed to update bug. Response code: " + response.statusCode() + response.body());
 
             int id =  new JSONObject(response.body()).getInt("id");
-            id=100;
 
             String workItemURL = new JSONObject(response.body()).getJSONObject("_links").getJSONObject("html").getString("href");
             DatabaseResource.saveWorkItem(workItemObject,id, workItemURL);
