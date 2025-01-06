@@ -5,6 +5,8 @@ node_modules
 
 /tests/e2e/reports/
 selenium-debug.log
+bom.json
+bom.xml
 
 # local env files
 .env.local

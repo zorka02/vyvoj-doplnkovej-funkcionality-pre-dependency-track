@@ -70,13 +70,13 @@ public class AzureDevOpsWorkItemsService {
     }
 
 
-    public static void updateAzureDevOpsIssue(WorkItemObject workItemObject,String organization, String project, String pat, String workItemID, List<FieldValuePair> fieldValuePairList) throws ConnectionException {
+    public static void updateAzureDevOpsIssue(WorkItemObject workItemObject,String organization, String project, String pat, Integer workItemID, List<FieldValuePair> fieldValuePairList) throws ConnectionException, AzureWorkItemException {
 
         verifyFilledFields(organization, project, pat);
 
         try (HttpClient client = HttpClient.newHttpClient()) {
 
-            String url = buildUpdateWorkItemUrl(organization, project, workItemID);
+            String url = buildUpdateWorkItemUrl(organization, project, String.valueOf(workItemID));
 
             updateFieldValuePairs(fieldValuePairList, url, pat, client);
             String jsonPayload = PayloadBuilder.buildPayload(fieldValuePairList);
@@ -88,17 +88,13 @@ public class AzureDevOpsWorkItemsService {
             if (responseCodeNotOK(response.statusCode()))
                 throw new ConnectionException("Failed to update bug. Response code: " + response.statusCode() + response.body());
 
-            int id =  new JSONObject(response.body()).getInt("id");
-
             String workItemURL = new JSONObject(response.body()).getJSONObject("_links").getJSONObject("html").getString("href");
-            DatabaseResource.saveWorkItem(workItemObject,id, workItemURL);
+            DatabaseResource.saveWorkItem(workItemObject, workItemID, workItemURL);
 
         } catch (IOException | InterruptedException e) {
             throw new ConnectionException("Unable to establish connection to Azure DevOps API", e);
-        } catch (AzureWorkItemException e) {
-            throw new RuntimeException(e);
-        } catch (DatabaseException e) {
-            throw new RuntimeException(e);
+        } catch (AzureWorkItemException | DatabaseException e) {
+            throw new AzureWorkItemException("",e);
         }
     }
 
