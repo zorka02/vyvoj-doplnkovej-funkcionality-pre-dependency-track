@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.3",
-  "serialNumber": "urn:uuid:2c80904b-803e-45b0-afa0-f5caed4b89ae",
+  "serialNumber": "urn:uuid:e4e47261-1abc-46cd-9eaf-da78e8b4dcc4",
   "version": 1,
   "metadata": {
-    "timestamp": "2025-01-04T13:33:38.392Z",
+    "timestamp": "2025-01-04T20:51:03.681Z",
     "tools": [
       {
         "vendor": "CycloneDX",
@@ -1412,7 +1412,6 @@
         "pkg:npm/core-js@3.36.1",
         "pkg:npm/vue-toastr@2.1.2",
         "pkg:npm/flexver@1.1.1",
-        "pkg:npm/jquery@3.7.1",
         "pkg:npm/bootstrap-table@1.22.6",
         "pkg:npm/vue-axios@3.5.2",
         "pkg:npm/%40coreui/coreui-plugin-chartjs-custom-tooltips@1.3.1",
@@ -1451,10 +1450,13 @@
       "ref": "pkg:npm/flexver@1.1.1"
     },
     {
-      "ref": "pkg:npm/jquery@3.7.1"
+      "ref": "pkg:npm/bootstrap-table@1.22.6",
+      "dependsOn": [
+        "pkg:npm/jquery@3.7.1"
+      ]
     },
     {
-      "ref": "pkg:npm/bootstrap-table@1.22.6"
+      "ref": "pkg:npm/jquery@3.7.1"
     },
     {
       "ref": "pkg:npm/vue-axios@3.5.2",

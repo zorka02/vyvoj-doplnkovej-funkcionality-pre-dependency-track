@@ -6,7 +6,7 @@ public enum Severity {
     HIGH( "High", "2 - High"),
     MEDIUM( "Medium", "3 - Medium"),
     LOW( "Low", "4 - Low"),
-    UNASSIGNED( "Unassigned", "4 - Low");
+    UNASSIGNED( "Unassigned", "5 - Unassigned");
 
     public final String AzureSeverityString;
     public final String DTseverityString;

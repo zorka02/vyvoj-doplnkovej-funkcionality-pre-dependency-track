@@ -838,6 +838,8 @@ export default {
         this.vulnerability = response.data;
         this.loadCvssv3Vector();
       });
+
+
     },
     handleSizeInput: function (event) {
       if (Number(event) < 0) {
@@ -878,7 +880,7 @@ export default {
       let projectName = responseData.azureAlias;
 
       this.assessmentLink = `https://dev.azure.com/${organizationName}/${projectName}/_workitems/edit/${value.workItemId}/`;
-      console.log(this.assessmentLink);
+
       url = `${this.$api.BASE_URL}/${this.$api.URL_SAVE_WORK_ITEM_LINK}`;
       try {
         response = await this.axios.post(
@@ -887,7 +889,7 @@ export default {
             projectUUID: this.projectUuid,
             component: this.finding.component.name,
             vulnerability: this.finding.vulnerability.vulnId,
-            cvss_vector: this.cvssV3Vector,
+            cvss_vector: this.cvssV3Vector || '',
             azure_url: this.assessmentLink,
           },
           {
@@ -992,7 +994,7 @@ export default {
           },
         )
         .then((response) => {
-          console.log(response.data);
+          console.log(this.vulnerability);
           this.cvssV3Vector = response.data || this.vulnerability.cvssV3Vector;
           this.vulnerability.cvssv3Vector = this.cvssV3Vector;
           this.$nextTick(() => {
@@ -1005,6 +1007,27 @@ export default {
               );
             }
           });
+
+          console.log({
+            projectUUID: this.projectUuid,
+            component: this.finding.component.name,
+            vulnerability: this.finding.vulnerability.vulnId,
+            analysisDetails: this.analysisDetails,
+            comment: this.comment,
+            title: this.title,
+            description: this.finding.vulnerability.description,
+            severity: this.severity || this.vulnerability.severity,
+            username: this.currentUser.username,
+            priority: this.priority,
+            size: this.size,
+            prefix: this.prefix,
+            tags: this.tagsValue.join(','),
+            baseScore: this.baseScore || 5,
+            componentVersion: this.finding.component.version,
+            cvssV3Vector: this.vulnerability.cvssV3Vector || '',
+          });
+
+
         })
         .catch((error) => {
           console.log(error);
@@ -1017,6 +1040,9 @@ export default {
             this.$toastr.w(this.$t('condition.unsuccessful_action'));
           }
         });
+
+
+
     },
     openNewAzureWorkItem: async function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.projectUuid}`;
@@ -1081,7 +1107,7 @@ export default {
       }
 
       const fields = {
-        '[System.Title]': `${this.prefix} : Issue for vulnerability : ${this.finding.vulnerability.vulnId}`,
+        '[System.Title]': `${this.prefix} : ${this.title}`,
         '[System.Description]': this.finding.vulnerability.description,
         '[Microsoft.VSTS.Common.Severity]': severity,
         '[Microsoft.VSTS.Scheduling.Size]': this.size,
@@ -1108,31 +1134,13 @@ export default {
 
       window.open(completeUrl, '_blank');
     },
-    createAssessment: function () {
+    createAssessment: async function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_CREATE_ASSESSMENT}`;
 
       const jwt = getToken();
-      console.log({
-        projectUUID: this.projectUuid,
-        component: this.finding.component.name,
-        vulnerability: this.finding.vulnerability.vulnId,
-        analysisDetails: this.analysisDetails,
-        comment: this.comment,
-        title: this.title,
-        description: this.finding.vulnerability.description,
-        severity: this.severity || this.vulnerability.severity,
-        username: this.currentUser.username,
-        priority: this.priority,
-        size: this.size,
-        prefix: this.prefix,
-        tags: this.tagsValue.join(','),
-        baseScore: this.baseScore || 5,
-        componentVersion: this.finding.component.version,
-        cvssV3Vector: this.vulnerability.cvssV3Vector,
-      });
 
-      this.axios
-        .post(
+      try {
+        await this.axios.post(
           url,
           {
             projectUUID: this.projectUuid,
@@ -1150,30 +1158,59 @@ export default {
             tags: this.tagsValue.join(','),
             baseScore: this.baseScore || 5,
             componentVersion: this.finding.component.version,
-            cvssV3Vector: this.vulnerability.cvssV3Vector,
+            cvssV3Vector: this.vulnerability.cvssV3Vector || '',
           },
           {
             headers: {
               Authorization: `Bearer ${jwt}`,
             },
           },
-        )
-        .then(() => {
-          this.assessmentAuditTrailCreation();
-          this.loadAssessmentLink();
-        })
-        .catch((error) => {
-          console.log(error);
-          if (error.response && error.response.data) {
-            const errorMessage = error.response.data;
+        );
 
-            this.$toastr.w(
-              errorMessage || this.$t('condition.unsuccessful_action'),
-            );
-          } else {
-            this.$toastr.w(this.$t('condition.unsuccessful_action'));
-          }
-        });
+        this.assessmentAuditTrailCreation();
+        this.loadAssessmentLink();
+      } catch (error) {
+        console.log(error);
+        if (error.response && error.response.data) {
+          const errorMessage = error.response.data;
+
+          this.$toastr.w(
+            errorMessage || this.$t('condition.unsuccessful_action'),
+          );
+        } else {
+          this.$toastr.w(this.$t('condition.unsuccessful_action'));
+        }
+        return;
+      }
+
+      url = `${this.$api.BASE_URL}/${this.$api.URL_SAVE_WORK_ITEM_LINK}`;
+      try {
+        await this.axios.post(
+          url,
+          {
+            projectUUID: this.projectUuid,
+            component: this.finding.component.name,
+            vulnerability: this.finding.vulnerability.vulnId,
+            cvss_vector: this.cvssV3Vector || '',
+            azure_url: this.assessmentLink,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${jwt}`,
+            },
+          },
+        );
+      } catch (error) {
+        if (error.response && error.response.data) {
+          const errorMessage = error.response.data;
+
+          this.$toastr.w(
+            errorMessage || this.$t('condition.unsuccessful_action'),
+          );
+        } else {
+          this.$toastr.w(this.$t('condition.unsuccessful_action'));
+        }
+      }
     },
     assessmentAuditTrailCreation: function () {
       this.callRestEndpoint(
