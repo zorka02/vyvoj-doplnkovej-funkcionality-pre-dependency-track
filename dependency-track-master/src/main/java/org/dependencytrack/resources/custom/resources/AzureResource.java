@@ -48,13 +48,12 @@ public class AzureResource extends AlpineResource {
 
             List<FieldValuePair> fvList = getFieldValuePairs(analysisObject);
 
-            // TODO: set null as azure, fix later
             WorkItemObject workItemObject = new WorkItemObject(analysisObject.projectUUID(),analysisObject.component(),analysisObject.vulnerability(), analysisObject.cvssV3Vector(), null);
             String pat = DatabaseResource.getAccessToken(analysisObject.username(), projectData.organization());
             int workItemID = getWorkItemID(projectData.organization(), projectData.azureAlias(), pat, workItemObject);
 
             if(workItemID == -1) return createAzureBug(workItemObject,fvList, projectData, pat);
-            else return updateAzureBug(workItemObject,fvList, projectData, pat, Integer.toString(workItemID));
+            else return updateAzureBug(workItemObject,fvList, projectData, pat, workItemID);
 
         }catch (ConnectionException | DatabaseException | AzureWorkItemException e){
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
@@ -75,11 +74,11 @@ public class AzureResource extends AlpineResource {
         return Response.status(Response.Status.OK).entity("Work item created").build();
     }
 
-    public Response updateAzureBug(WorkItemObject workItemObject,List<FieldValuePair> fvList, ProjectData projectData, String pat, String workItemID) {
+    public Response updateAzureBug(WorkItemObject workItemObject,List<FieldValuePair> fvList, ProjectData projectData, String pat, Integer workItemID) {
 
         try{
             updateAzureDevOpsIssue(workItemObject,projectData.organization(), projectData.azureAlias(), pat, workItemID, fvList);
-        } catch (ConnectionException e) {
+        } catch (ConnectionException | AzureWorkItemException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
 
