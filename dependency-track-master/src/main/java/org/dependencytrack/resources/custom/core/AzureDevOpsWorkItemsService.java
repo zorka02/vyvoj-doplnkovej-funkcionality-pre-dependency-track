@@ -9,7 +9,6 @@ import org.dependencytrack.resources.custom.exceptions.ConnectionException;
 import org.dependencytrack.resources.custom.exceptions.DatabaseException;
 import org.dependencytrack.resources.custom.resources.DatabaseResource;
 import org.json.JSONArray;
-import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.*;
@@ -111,15 +110,10 @@ public class AzureDevOpsWorkItemsService {
         JSONObject jsonObject = new  JSONObject(jsonResponse.body());
 
         JSONObject fields = (JSONObject) jsonObject.get("fields");
-        String reproTable = "";
-        String analysis = "";
-        if(fields.has("Custom.REPRO_STEPS")) reproTable = fields.getString("Custom.REPRO_STEPS");
-        if(fields.has("Custom.BUG_ANALYSIS")) analysis = fields.getString("Custom.BUG_ANALYSIS");
-
-
+        String reproTable = fields.has("Custom.REPRO_STEPS") ? fields.getString("Custom.REPRO_STEPS"):"";
+        String analysis = fields.has("Custom.BUG_ANALYSIS") ? fields.getString("Custom.BUG_ANALYSIS"):"";
 
         String newValue;
-
         for (FieldValuePair fieldValuePair : fieldValuePairList) {
 
             if( !fieldValuePair.fieldName().equals("Custom.REPRO_STEPS") && !fieldValuePair.fieldName().equals("Custom.BUG_ANALYSIS"))

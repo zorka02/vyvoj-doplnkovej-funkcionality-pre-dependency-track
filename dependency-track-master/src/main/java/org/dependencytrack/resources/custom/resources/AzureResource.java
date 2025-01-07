@@ -10,7 +10,6 @@ import jakarta.ws.rs.core.Response;
 import org.dependencytrack.auth.Permissions;
 import org.dependencytrack.resources.custom.common.FieldValuePair;
 import org.dependencytrack.resources.custom.common.Severity;
-import org.dependencytrack.resources.custom.common.Util;
 import org.dependencytrack.resources.custom.dataObjects.AnalysisObject;
 import org.dependencytrack.resources.custom.dataObjects.ProjectData;
 import org.dependencytrack.resources.custom.dataObjects.WorkItemObject;
@@ -18,6 +17,8 @@ import org.dependencytrack.resources.custom.exceptions.AzureWorkItemException;
 import org.dependencytrack.resources.custom.exceptions.ConnectionException;
 import org.dependencytrack.resources.custom.exceptions.DatabaseException;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -100,7 +101,7 @@ public class AzureResource extends AlpineResource {
         String tags = analysisObject.tags().replace(",",";");
 
         String reproStepsTable = buildReproStepsTable(analysisObject.projectUUID(),analysisObject.component(),analysisObject.componentVersion(),analysisObject.vulnerability(),analysisObject.baseScore(),details);
-        String analysis = Util.getNowTime() + "<br>" + comment;
+        String analysis = getNowTime() + "<br>" + comment;
 
         List<FieldValuePair> fieldValuePairList = new ArrayList<>();
 
@@ -160,7 +161,7 @@ public class AzureResource extends AlpineResource {
     private static List<String> getDataFields(String project, String component, String version, String CVE, String BaseScore, String investigation){
         List<String> dataFields = new ArrayList<>();
 
-        dataFields.add(Util.getNowTime());
+        dataFields.add(getNowTime());
         dataFields.add("Dependency Track");
         dataFields.add(project);
         dataFields.add(component);
@@ -185,5 +186,12 @@ public class AzureResource extends AlpineResource {
         headerFields.add("Investigation");
 
         return headerFields;
+    }
+
+    private static String getNowTime(){
+        LocalDateTime myDateObj = LocalDateTime.now();
+        DateTimeFormatter myFormatObj = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
+
+        return myDateObj.format(myFormatObj);
     }
 }

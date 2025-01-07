@@ -57,8 +57,11 @@ public class DatabaseResource {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(NO_DATABASE_CONNECTION).build();
         }
 
-        String urlSubstring = workItemObject.azure_url().substring(0,workItemObject.azure_url().length() - 1);
+        String urlSubstring = workItemObject.azure_url();
+        while(urlSubstring.charAt(urlSubstring.length() - 1) == '/') urlSubstring = urlSubstring.substring(0, urlSubstring.length() - 1);
+        
         int workItemID = Integer.parseInt(urlSubstring.substring(urlSubstring.lastIndexOf('/') + 1));
+
         try {
 
             Connection con = getConnection();
