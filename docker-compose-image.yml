@@ -1,0 +1,42 @@
+volumes:
+  dependency-track-data:
+  postgres-data: {}
+
+services:
+  dtrack-apiserver:
+    image: jurajmolcan/dependencytrack-apiserver:1.0
+    depends_on:
+      - postgres
+    environment:
+      ALPINE_DATABASE_MODE: "external"
+      ALPINE_DATABASE_URL: "jdbc:postgresql://postgres:5432/dt_postgres"
+      ALPINE_DATABASE_DRIVER: "org.postgresql.Driver"
+      ALPINE_DATABASE_USERNAME: "dtrack"
+      ALPINE_DATABASE_PASSWORD: "dtrack"
+    ports:
+      - "8081:8080"
+    volumes:
+      - "dependency-track-data:/data"
+    restart: unless-stopped
+
+  dtrack-frontend:
+    image: jurajmolcan/dependencytrack-frontend:1.0
+    depends_on:
+      - dtrack-apiserver
+    environment:
+      - "API_BASE_URL=http://localhost:8081"
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:14-alpine
+    environment:
+      POSTGRES_DB: "dt_postgres"
+      POSTGRES_USER: "dtrack"
+      POSTGRES_PASSWORD: "dtrack"
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - "postgres-data:/var/lib/postgresql/data"
+    restart: unless-stopped
