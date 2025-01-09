@@ -1,9 +1,11 @@
 package org.dependencytrack.resources.custom.resources;
 
+import alpine.server.auth.PermissionRequired;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Response;
+import org.dependencytrack.auth.Permissions;
 import org.dependencytrack.resources.custom.dataObjects.ProjectData;
 import org.dependencytrack.resources.custom.dataObjects.AccessTokenObject;
 import org.dependencytrack.resources.custom.dataObjects.WorkItemObject;
@@ -49,6 +51,7 @@ public class DatabaseResource {
 
     @POST
     @Path("/saveWorkItemURL")
+    @PermissionRequired(Permissions.Constants.VULNERABILITY_ANALYSIS)
     public Response saveWorkItemURL(WorkItemObject workItemObject) {
 
         try {
@@ -164,6 +167,7 @@ public class DatabaseResource {
 
     @POST
     @Path("/savePAT")
+    @PermissionRequired(Permissions.Constants.VULNERABILITY_ANALYSIS)
     public Response saveAccessToken(AccessTokenObject accessTokenObject) {
 
         Response response = satisfiesConstraints(accessTokenObject.organization());
@@ -209,6 +213,7 @@ public class DatabaseResource {
 
     @POST
     @Path("/saveAzureProjectInfo")
+    @PermissionRequired(Permissions.Constants.VULNERABILITY_ANALYSIS)
     public Response saveProjectData(ProjectData projectData) {
 
         Response response = satisfiesConstraints(projectData.organization());
