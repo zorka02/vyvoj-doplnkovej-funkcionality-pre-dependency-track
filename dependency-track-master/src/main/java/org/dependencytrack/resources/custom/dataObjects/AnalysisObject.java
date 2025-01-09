@@ -32,7 +32,7 @@ import jakarta.validation.constraints.Pattern;
  *
  * @author Juraj Molčan
  */
-//TODO: Change the requirements for valid project,component and vulnerability regex.
+
 public record AnalysisObject
         (
         String title,
@@ -47,8 +47,8 @@ public record AnalysisObject
     
         String priority,
         String size,
-        String prefix,
-        @Pattern(regexp = "^[0-9a-z]*(,[0-9a-z]*)*$", message = "Tags must consist of numbers and letters only and be separated by a comma") String tags,
+        @Pattern(regexp = "^[a-zA-Z:]+", message = "Prefix must only contain english characters and or :") String prefix,
+        @Pattern(regexp = "^[a-zA-Z]+(,[a-zA-Z]+)*", message = "Tags must only contain english characters and commas") String tags,
         String baseScore,
         String componentVersion,
 
@@ -78,8 +78,6 @@ public record AnalysisObject
             @JsonProperty(value = "baseScore") String baseScore,
             @JsonProperty(value = "componentVersion") String componentVersion,
 
-            // TODO: remove if deemed unnecessary before full release
-            // Unused fields of JSON object
             @JsonProperty(value = "cvssV3Vector") String cvssV3Vector
 
     ) {

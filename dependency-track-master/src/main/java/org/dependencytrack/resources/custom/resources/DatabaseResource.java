@@ -153,8 +153,6 @@ public class DatabaseResource {
         }
     }
 
-
-
     // Takes in object which contains PAT, username and organization
     // Checks if table already contains a combination of username
     // and organization, if:
@@ -168,7 +166,7 @@ public class DatabaseResource {
     @Path("/savePAT")
     public Response saveAccessToken(AccessTokenObject accessTokenObject) {
 
-        Response response = satisfiedConstraints(accessTokenObject.organization());
+        Response response = satisfiesConstraints(accessTokenObject.organization());
         if(response != null) return response;
 
         if(invalidValues(accessTokenObject) || accessTokenObject.pat().isBlank()) return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(DANGEROUS_PAYLOAD).build();
@@ -213,7 +211,7 @@ public class DatabaseResource {
     @Path("/saveAzureProjectInfo")
     public Response saveProjectData(ProjectData projectData) {
 
-        Response response = satisfiedConstraints(projectData.organization());
+        Response response = satisfiesConstraints(projectData.organization());
         if(response != null) return response;
 
         if(invalidProjectValues(projectData)) return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(DANGEROUS_PAYLOAD).build();
@@ -248,10 +246,20 @@ public class DatabaseResource {
         return Response.status(Response.Status.OK).entity("Saved project information").build();
     }
 
+    // Takes organization name
+    // Checks if organization table already contains
+    // said organization
+    // if:
+    // Yes -> nothing happens
+    // No  -> Inserts new entry into table with specified value
+    // Returns:
+    //        - throws DatabaseException - error occurred while inserting organization
+    //          or organization has unsafe characters
 
     private static void insertOrganizationIfNotExists(String organization) throws DatabaseException, ConnectionException {
 
-        if(hasUnsafeCharacters(organization) || organizationExists(organization)) return;
+        if(organizationExists(organization)) return;
+        else if(hasUnsafeCharacters(organization) ) throw new DatabaseException(DANGEROUS_PAYLOAD);
 
         String query = "INSERT INTO organization(organization_name) VALUES (?)";
 
@@ -456,7 +464,6 @@ public class DatabaseResource {
         }
     }
 
-
     @POST
     @Path("/getWorkItemCreationMethod/{projectUUID}")
     public static String getWorkItemCreationMethod(@PathParam("projectUUID") String projectUUID) {
@@ -486,7 +493,6 @@ public class DatabaseResource {
             return "";
         }
     }
-
 
     // Takes in project UUID
     // Executes query that find organization and
@@ -533,7 +539,6 @@ public class DatabaseResource {
         return new ProjectData(UUID,alias,organization,prefix,tags,useApi);
     }
 
-
     @POST
     @Path("/getAzureURL")
     public static String getAzureItemURL(WorkItemObject workItemObject) {
@@ -577,6 +582,8 @@ public class DatabaseResource {
             return "";
         }
     }
+
+
 
     // #----------------------------#
     // | Section for database setup |
@@ -786,12 +793,12 @@ public class DatabaseResource {
     }
 
 
+
     // #------------------------#
     // | Section for validation |
     // #------------------------#
 
-
-    private Response satisfiedConstraints(String organization) {
+    private Response satisfiesConstraints(String organization) {
         try{
             createAllTables();
         }catch(ConnectionException e){
