@@ -100,14 +100,14 @@ public class AzureResource extends AlpineResource {
         String size = analysisObject.size() == null ? "1" : analysisObject.size();
         String tags = analysisObject.tags().replace(",",";");
 
-        String reproStepsTable = buildReproStepsTable(analysisObject.projectUUID(),analysisObject.component(),analysisObject.componentVersion(),analysisObject.vulnerability(),analysisObject.baseScore(),details);
+        String reproStepsTable = buildReproStepsTable(analysisObject.projectUUID(),analysisObject.component(),analysisObject.componentVersion(),analysisObject.vulnerability(),analysisObject.baseScore(),details.replace("\"","'"));
         String analysis = getNowTime() + "<br>" + comment;
 
         List<FieldValuePair> fieldValuePairList = new ArrayList<>();
 
         // Default fields
-        fieldValuePairList.add(new FieldValuePair("System.Title", title));
-        fieldValuePairList.add(new FieldValuePair("System.Description", description));
+        fieldValuePairList.add(new FieldValuePair("System.Title", title.replace("\"","'")));
+        fieldValuePairList.add(new FieldValuePair("System.Description", description.replace("\"","'")));
         fieldValuePairList.add(new FieldValuePair("System.Tags", tags));
 
         // Common Microsoft fields
@@ -117,7 +117,7 @@ public class AzureResource extends AlpineResource {
 
         // Custom fields
         fieldValuePairList.add(new FieldValuePair("Custom.REPRO_STEPS", reproStepsTable));
-        fieldValuePairList.add(new FieldValuePair("Custom.BUG_ANALYSIS", analysis));
+        fieldValuePairList.add(new FieldValuePair("Custom.BUG_ANALYSIS", analysis.replace("\"","'")));
 
         return fieldValuePairList;
     }

@@ -54,7 +54,7 @@ public class AzureDevOpsWorkItemsService {
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
             if (!(response.statusCode() == HttpURLConnection.HTTP_CREATED) && responseCodeNotOK(response.statusCode()))
-                throw new ConnectionException("Failed to create bug. Response code: " + response.statusCode() + " " + response.body());
+                throw new AzureWorkItemException("Failed to create bug. Response code: " + response.statusCode() + " " + response.body());
 
             int id =  new JSONObject(response.body()).getInt("id");
 
@@ -121,10 +121,9 @@ public class AzureDevOpsWorkItemsService {
 
             newValue = fieldValuePair.fieldValue();
 
-            if (fieldValuePair.fieldName().equals("Custom.REPRO_STEPS")) fieldValuePair.setFieldValue(newValue + "<br><br>" + reproTable.replace("\"","'"));
-            else fieldValuePair.setFieldValue(newValue + "<br><br>" + analysis);
+            if (fieldValuePair.fieldName().equals("Custom.REPRO_STEPS")) fieldValuePair.setFieldValue(newValue.replace("\"","'") + "<br><br>" + reproTable.replace("\"","'"));
+            else fieldValuePair.setFieldValue(newValue.replace("\"","'") + "<br><br>" + analysis);
         }
-
     }
 
     public static int getWorkItemID(String organization, String project, String pat, WorkItemObject workItemObject) throws ConnectionException, AzureWorkItemException {

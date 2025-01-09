@@ -129,7 +129,6 @@ public class DatabaseResource {
         }
     }
 
-
     private static void insertWorkItem(WorkItemObject workItemObject, int workItemID, Connection con, String azureURL) throws AzureWorkItemException {
 
         String query = "INSERT INTO WORKITEM(ID,vulnerability, component, project_UUID, cvss_vector, azure_url) VALUES (?,?,?,?,?,?)";
@@ -177,7 +176,7 @@ public class DatabaseResource {
         String query;
         try {
 
-            if(accessTokenExists(accessTokenObject)) query = "UPDATE PAT SET PAT = ? WHERE username = ? AND organization = ?";
+            if(accessTokenAssigned(accessTokenObject)) query = "UPDATE PAT SET PAT = ? WHERE username = ? AND organization = ?";
             else query = "INSERT INTO PAT(pat,username,organization) VALUES (?,?,?)";
 
             Connection con = getConnection();
@@ -274,37 +273,6 @@ public class DatabaseResource {
     // #---------------------------------------#
     // | Section to check for existing records |
     // #---------------------------------------#
-
-    // Takes in object with PAT, username and organization
-    // Checks if the combination of username and organization
-    // has already assigned PAT.
-    // Returns:
-    //         - true if entry exists,
-    //         - false otherwise.
-
-    private static boolean accessTokenExists(AccessTokenObject accessTokenObject) throws ConnectionException {
-
-        String query = "SELECT username FROM PAT WHERE username = ? AND organization = ?";
-
-        boolean exists;
-        try {
-            Connection con = getConnection();
-
-            PreparedStatement statement = con.prepareStatement(query);
-            statement.setString(1, accessTokenObject.username());
-            statement.setString(2, accessTokenObject.organization());
-
-            ResultSet rs = statement.executeQuery();
-            exists = rs.next();
-
-            con.close();
-
-        }catch (SQLException e) {
-            return false;
-        }
-
-        return exists;
-    }
 
     // Takes in object with UUID, Azure alias and organization
     // Checks if the UUID has already assigned organization
