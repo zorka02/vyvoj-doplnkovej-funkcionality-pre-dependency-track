@@ -103,6 +103,8 @@ public class AzureResource extends AlpineResource {
         String reproStepsTable = buildReproStepsTable(analysisObject.projectUUID(),analysisObject.component(),analysisObject.componentVersion(),analysisObject.vulnerability(),analysisObject.baseScore(),details.replace("\"","'"));
         String analysis = getNowTime() + "<br>" + comment;
 
+        String vectorString = "<br>" + analysisObject.cvssV3Vector();
+
         List<FieldValuePair> fieldValuePairList = new ArrayList<>();
 
         // Default fields
@@ -116,7 +118,7 @@ public class AzureResource extends AlpineResource {
         fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.Scheduling.Size", size));
 
         // Custom fields
-        fieldValuePairList.add(new FieldValuePair("Custom.REPRO_STEPS", reproStepsTable));
+        fieldValuePairList.add(new FieldValuePair("Custom.REPRO_STEPS", reproStepsTable + vectorString));
         fieldValuePairList.add(new FieldValuePair("Custom.BUG_ANALYSIS", analysis.replace("\"","'")));
 
         return fieldValuePairList;

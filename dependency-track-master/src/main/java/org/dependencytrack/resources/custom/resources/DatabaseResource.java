@@ -356,6 +356,7 @@ public class DatabaseResource {
 
     @POST
     @Path("/accessTokenAssigned")
+    @PermissionRequired(Permissions.Constants.VULNERABILITY_ANALYSIS)
     public boolean accessTokenAssigned(AccessTokenObject accessTokenObject) {
 
         String query = "SELECT username FROM PAT WHERE username = ? AND organization = ?";
@@ -471,6 +472,7 @@ public class DatabaseResource {
 
     @POST
     @Path("/getWorkItemCreationMethod/{projectUUID}")
+    @PermissionRequired(Permissions.Constants.VULNERABILITY_ANALYSIS)
     public static String getWorkItemCreationMethod(@PathParam("projectUUID") String projectUUID) {
 
         String query = "SELECT use_api FROM PROJECTS WHERE UUID = ? LIMIT 1";
@@ -509,6 +511,7 @@ public class DatabaseResource {
 
     @POST
     @Path("/getProjectInfo/{projectUUID}")
+    @PermissionRequired(Permissions.Constants.VULNERABILITY_ANALYSIS)
     public static ProjectData getProjectInfo(@PathParam("projectUUID") String projectUUID) {
 
         String query = "SELECT * FROM PROJECTS WHERE UUID = ? LIMIT 1";
@@ -546,6 +549,7 @@ public class DatabaseResource {
 
     @POST
     @Path("/getAzureURL")
+    @PermissionRequired(Permissions.Constants.VULNERABILITY_ANALYSIS)
     public static String getAzureItemURL(WorkItemObject workItemObject) {
 
         String query = "SELECT azure_url FROM WORKITEM WHERE project_UUID = ? AND component = ? AND vulnerability = ?";
@@ -555,6 +559,7 @@ public class DatabaseResource {
 
     @POST
     @Path("/getWorkItemCVSS")
+    @PermissionRequired(Permissions.Constants.VULNERABILITY_ANALYSIS)
     public static String getWorkItemCVSS(WorkItemObject workItemObject) {
 
         String query = "SELECT cvss_vector FROM WORKITEM WHERE project_UUID = ? AND component = ? AND vulnerability = ?";
