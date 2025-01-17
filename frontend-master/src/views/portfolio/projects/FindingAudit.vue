@@ -239,7 +239,8 @@
               padding-right: 2px;
               margin-top: 0;
               margin: 0;
-              align-items: center;
+              display: flex;
+              align-items: start;
             "
           >
             <b-col class="text-left">
@@ -264,6 +265,11 @@
                   </div>
                 </div>
               </div>
+              <div v-if="cvssV3Vector !== null && cvssV3Vector.length !== 0">
+                <div class="text-left" style="padding-top: 1.5rem; font-size: 1rem;">
+                  <span class="font-weight-bold">CVSSv3 Vector</span>: {{ cvssV3Vector }}
+                </div>
+              </div>
             </b-col>
             <b-col class="pull-right text-right">
               <div>
@@ -278,20 +284,24 @@
           </b-row>
         </b-form-group>
 
+
+
         <b-form-group
           label="Assessment Link"
           label-for="assessment-link"
-          style="width: 100%; cursor: pointer"
+          style="width: 100%"
+          v-if="assessmentLink != null && assessmentLink !== ''"
         >
-          <div @click="openLink">
-            <b-form-input
-              id="assessment-link"
-              size="mb-3"
-              type="text"
-              v-model="assessmentLink"
-              :readonly="true"
-              :placeholder="this.$t('message.assessment_link')"
-            />
+          <div id="assessment-link">
+            <a
+              v-if="assessmentLink"
+              :href="assessmentLink"
+              target="_blank"
+              rel="noopener"
+            >
+              {{ assessmentLink }}
+            </a>
+
           </div>
         </b-form-group>
 
@@ -838,8 +848,6 @@ export default {
         this.vulnerability = response.data;
         this.loadCvssv3Vector();
       });
-
-
     },
     handleSizeInput: function (event) {
       if (Number(event) < 0) {
@@ -898,6 +906,8 @@ export default {
             },
           },
         );
+
+        this.assessmentAuditTrailCreation();
       } catch (error) {
         if (error.response && error.response.data) {
           const errorMessage = error.response.data;
@@ -909,6 +919,8 @@ export default {
           this.$toastr.w(this.$t('condition.unsuccessful_action'));
         }
       }
+
+
     },
     loadAssessmentLink: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_WORK_ITEM_LINK}`;
@@ -1026,8 +1038,6 @@ export default {
             componentVersion: this.finding.component.version,
             cvssV3Vector: this.vulnerability.cvssV3Vector || '',
           });
-
-
         })
         .catch((error) => {
           console.log(error);
@@ -1040,9 +1050,6 @@ export default {
             this.$toastr.w(this.$t('condition.unsuccessful_action'));
           }
         });
-
-
-
     },
     openNewAzureWorkItem: async function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.projectUuid}`;
@@ -1180,10 +1187,7 @@ export default {
         } else {
           this.$toastr.w(this.$t('condition.unsuccessful_action'));
         }
-
       }
-
-
     },
     assessmentAuditTrailCreation: function () {
       this.callRestEndpoint(

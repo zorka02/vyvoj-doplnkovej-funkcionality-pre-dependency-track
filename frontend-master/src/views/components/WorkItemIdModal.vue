@@ -25,25 +25,31 @@
     </div>
 
     <template v-slot:modal-footer="{ cancel }">
-      <b-button size="md" variant="secondary" @click="cancel()">{{
-        $t('message.close')
-      }}</b-button>
+      <b-button
+        size="md"
+        variant="secondary"
+        v-b-modal.cancelVerificationModal
+        >{{ $t('message.close') }}</b-button
+      >
       <b-button size="md" variant="primary" @click="saveWorkItemLink">{{
         $t('message.update')
       }}</b-button>
     </template>
+
+    <cancel-verification-modal />
   </b-modal>
 </template>
 
 <script>
 import BInputGroupFormInput from '../../forms/BInputGroupFormInput';
 import globalVarsMixin from '@/mixins/globalVarsMixin';
-import { getToken } from '@/shared/permissions';
+import CancelVerificationModal from '@/views/components/CancelVerificationModal.vue';
 
 export default {
   name: 'WorkItemIdModal',
   mixins: [globalVarsMixin],
   components: {
+    CancelVerificationModal,
     BInputGroupFormInput,
   },
   data: () => {
@@ -59,6 +65,7 @@ export default {
       this.$emit('work-item-updated', { workItemId: this.workItemId });
       this.$root.$emit('bv::hide::modal', 'workItemIdModal');
     },
+    cancelCheck() {},
   },
 };
 </script>
