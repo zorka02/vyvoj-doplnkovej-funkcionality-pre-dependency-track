@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.3",
-  "serialNumber": "urn:uuid:b6cbb101-e331-4041-aa77-aee1dc4de734",
+  "serialNumber": "urn:uuid:fe8130e5-9ec5-4f79-a50e-9902a8d97e91",
   "version": 1,
   "metadata": {
-    "timestamp": "2025-01-06T16:37:39.377Z",
+    "timestamp": "2025-01-17T09:07:36.975Z",
     "tools": [
       {
         "vendor": "CycloneDX",
@@ -1412,6 +1412,7 @@
         "pkg:npm/core-js@3.36.1",
         "pkg:npm/vue-toastr@2.1.2",
         "pkg:npm/flexver@1.1.1",
+        "pkg:npm/jquery@3.7.1",
         "pkg:npm/bootstrap-table@1.22.6",
         "pkg:npm/vue-axios@3.5.2",
         "pkg:npm/%40coreui/coreui-plugin-chartjs-custom-tooltips@1.3.1",
@@ -1450,13 +1451,10 @@
       "ref": "pkg:npm/flexver@1.1.1"
     },
     {
-      "ref": "pkg:npm/bootstrap-table@1.22.6",
-      "dependsOn": [
-        "pkg:npm/jquery@3.7.1"
-      ]
+      "ref": "pkg:npm/jquery@3.7.1"
     },
     {
-      "ref": "pkg:npm/jquery@3.7.1"
+      "ref": "pkg:npm/bootstrap-table@1.22.6"
     },
     {
       "ref": "pkg:npm/vue-axios@3.5.2",
@@ -1467,7 +1465,8 @@
     {
       "ref": "pkg:npm/axios@1.7.4",
       "dependsOn": [
-        "pkg:npm/buffer@4.9.2"
+        "pkg:npm/buffer@4.9.2",
+        "pkg:npm/process@0.11.10"
       ]
     },
     {
@@ -1493,8 +1492,7 @@
     {
       "ref": "pkg:npm/bootstrap-vue@2.23.1",
       "dependsOn": [
-        "pkg:npm/portal-vue@2.1.7",
-        "pkg:npm/process@0.11.10"
+        "pkg:npm/portal-vue@2.1.7"
       ]
     },
     {
