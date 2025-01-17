@@ -1078,6 +1078,7 @@ export default {
 
       let organizationName = responseData.organization;
       let projectName = responseData.azureAlias;
+      let baseURL = responseData.baseURL || 'dev.azure.com';
 
       if (!organizationName || !projectName) {
         this.$toastr.w(this.$t('organization_or_project_missing'));
@@ -1134,8 +1135,9 @@ export default {
         //   'investigation',
         // ),
       };
+      baseURL = baseURL.trim().replace(/^https:\/\//, '');
+      url = `https://${baseURL}/${organizationName}/${projectName}/_workItems/create/BUG_DT`;
 
-      url = `https://dev.azure.com/${organizationName}/${projectName}/_workItems/create/BUG_DT`;
       const queryParams = new URLSearchParams(fields).toString();
       const completeUrl = `${url}?${queryParams}`;
 
