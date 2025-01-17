@@ -9,7 +9,6 @@ import org.dependencytrack.resources.custom.exceptions.ConnectionException;
 import org.dependencytrack.resources.custom.exceptions.DatabaseException;
 import org.dependencytrack.resources.custom.resources.DatabaseResource;
 import org.json.JSONArray;
-import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.*;
@@ -19,36 +18,21 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class AzureDevOpsWorkItemsService {
-    private static final Pattern organizationPattern = Pattern.compile("https?://(www)?\\.[a-zA-Z0-9]+(\\.[a-zA-Z0-9]+/[a-zA-Z0-9]+)*/?");
 
 
 
-    private static String buildCreateWorkItemUrl(String organization, String project, String workItem) {
-        Matcher matcher = organizationPattern.matcher(organization);
-        if(matcher.find()) {
-            return String.format("%s%s/_apis/wit/workitems/$%s?api-version=7.1-preview.3", organization.charAt(organization.length()-1)=='/'? organization : organization+"/", project, workItem);
-        }
-        return String.format("https://dev.azure.com/%s/%s/_apis/wit/workitems/$%s?api-version=7.1-preview.3", organization, project, workItem);
+    private static String buildCreateWorkItemUrl(String baseURL, String organization, String project, String workItem) {
+        return String.format("%s/%s/%s/_apis/wit/workitems/$%s?api-version=7.1-preview.3", baseURL, organization, project, workItem);
     }
 
-    private static String buildUpdateWorkItemUrl(String organization, String project, String workItemID) {
-        Matcher matcher = organizationPattern.matcher(organization);
-        if(matcher.find()) {
-            return String.format("%s%s/_apis/wit/workitems/%s?api-version=7.1-preview.3", organization.charAt(organization.length()-1)=='/'? organization : organization+"/", project, workItemID);
-        }
-        return String.format("https://dev.azure.com/%s/%s/_apis/wit/workitems/%s?api-version=7.1-preview.3", organization, project, workItemID);
+    private static String buildUpdateWorkItemUrl(String baseURL, String organization, String project, String workItemID) {
+        return String.format("%s/%s/%s/_apis/wit/workitems/%s?api-version=7.1-preview.3", baseURL, organization, project, workItemID);
     }
 
-    private static String buildSelectWorkItemUrl(String organization, String project) {
-        Matcher matcher = organizationPattern.matcher(organization);
-        if(matcher.find()) {
-            return String.format("%s%s/_apis/wit/wiql?api-version=7.0", organization.charAt(organization.length()-1)=='/'? organization : organization+"/", project);
-        }
-        return String.format("https://dev.azure.com/%s/%s/_apis/wit/wiql?api-version=7.0", organization, project);
+    private static String buildSelectWorkItemUrl(String baseURL, String organization, String project) {
+        return String.format("%s/%s/%s/_apis/wit/wiql?api-version=7.0",baseURL, organization, project);
     }
 
     private static String buildWIQLQuery(String project, int workItemID){
@@ -56,12 +40,12 @@ public class AzureDevOpsWorkItemsService {
     }
 
 
-    public static void createAzureDevOpsIssue(WorkItemObject workItemObject,String organization, String project, String pat, String workItemType, List<FieldValuePair> fieldValuePairList) throws ConnectionException, AzureWorkItemException {
+    public static void createAzureDevOpsIssue(WorkItemObject workItemObject, String baseURL, String organization, String project, String pat, String workItemType, List<FieldValuePair> fieldValuePairList) throws ConnectionException, AzureWorkItemException {
 
         verifyFilledFields(organization, project, pat);
 
         try (HttpClient client = HttpClient.newHttpClient()) {
-            String url = buildCreateWorkItemUrl(organization, project, workItemType);
+            String url = buildCreateWorkItemUrl(baseURL, organization, project, workItemType);
 
             String jsonPayload = PayloadBuilder.buildPayload(fieldValuePairList);
 
@@ -70,7 +54,7 @@ public class AzureDevOpsWorkItemsService {
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
             if (!(response.statusCode() == HttpURLConnection.HTTP_CREATED) && responseCodeNotOK(response.statusCode()))
-                throw new ConnectionException("Failed to create bug. Response code: " + response.statusCode() + " " + response.body());
+                throw new AzureWorkItemException("Failed to create bug. Response code: " + response.statusCode() + " " + response.body());
 
             int id =  new JSONObject(response.body()).getInt("id");
 
@@ -85,13 +69,13 @@ public class AzureDevOpsWorkItemsService {
     }
 
 
-    public static void updateAzureDevOpsIssue(WorkItemObject workItemObject,String organization, String project, String pat, Integer workItemID, List<FieldValuePair> fieldValuePairList) throws ConnectionException, AzureWorkItemException {
+    public static void updateAzureDevOpsIssue(WorkItemObject workItemObject,String baseURL,String organization, String project, String pat, Integer workItemID, List<FieldValuePair> fieldValuePairList) throws ConnectionException, AzureWorkItemException {
 
         verifyFilledFields(organization, project, pat);
 
         try (HttpClient client = HttpClient.newHttpClient()) {
 
-            String url = buildUpdateWorkItemUrl(organization, project, String.valueOf(workItemID));
+            String url = buildUpdateWorkItemUrl(baseURL, organization, project, String.valueOf(workItemID));
 
             updateFieldValuePairs(fieldValuePairList, url, pat, client);
             String jsonPayload = PayloadBuilder.buildPayload(fieldValuePairList);
