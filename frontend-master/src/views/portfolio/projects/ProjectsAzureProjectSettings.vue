@@ -1,7 +1,7 @@
 <template>
   <div>
     <b-row class="expanded-row">
-      <b-col sm="6">
+      <b-col sm="7">
         <b-input-group-form-input
           style="width: 50%"
           id="prefix-input"
@@ -17,36 +17,76 @@
           <label for="tags-azure"> Tags </label>
           <b-form-tags input-id="tags-azure" v-model="tagsValue"> </b-form-tags>
         </div>
-        <hr class="hr-line" style="margin-top: 1rem; width: 50%; float: left;" />
 
-        <b-input-group-form-input
-          style="width: 50%"
-          id="azure-alias-input"
-          input-group-size="mb-3"
-          type="text"
-          v-model="alias"
-          lazy="true"
-          required="true"
-          feedback="true"
-          autofocus="false"
-          :label="$t('message.azure_project_alias')"
-          :feedback-text="$t('admin.required_azure_alias')"
-        />
-        <b-input-group-form-input
-          style="width: 50%"
-          id="organization-input"
-          input-group-size="mb-3"
-          type="text"
-          v-model="organization"
-          lazy="true"
-          required="true"
-          feedback="true"
-          autofocus="false"
-          :label="$t('message.organization')"
-          :feedback-text="$t('admin.required_organization')"
-        />
+        <hr class="hr-line" style="margin-top: 1rem; width: 50%; float: left" />
 
-        <b-form-group label="Individual radios" v-slot="{ ariaDescribedby }">
+        <div style="clear: both; align-items: center; display: flex; gap: 1rem">
+
+
+
+          <b-input-group-form-input
+            style="width: 50%"
+            id="base-url-input"
+            input-group-size="mb-3"
+            type="text"
+            v-model="baseURL"
+            lazy="true"
+            required="true"
+            feedback="true"
+            autofocus="false"
+            :label="$t('message.azure_base_url')"
+            :feedback-text="$t('admin.required_azure_base_url')"
+          />
+          <span
+            style="
+              align-self: center;
+              font-size: 2rem;
+              color: #1c3651;
+              padding-bottom: 0.7rem;
+            "
+            >/</span
+          >
+
+          <b-input-group-form-input
+            style="width: 30%"
+            id="organization-input"
+            input-group-size="mb-3"
+            type="text"
+            v-model="organization"
+            lazy="true"
+            required="true"
+            feedback="true"
+            autofocus="false"
+            :label="$t('message.organization')"
+            :feedback-text="$t('admin.required_organization')"
+          />
+
+          <span
+            style="
+              align-self: center;
+              font-size: 2rem;
+              color: #1c3651;
+              padding-bottom: 0.7rem;
+            "
+            >/</span
+          >
+
+          <b-input-group-form-input
+            style="width: 30%"
+            id="azure-alias-input"
+            input-group-size="mb-3"
+            type="text"
+            v-model="alias"
+            lazy="true"
+            required="true"
+            feedback="true"
+            autofocus="false"
+            :label="$t('message.azure_project_alias')"
+            :feedback-text="$t('admin.required_azure_alias')"
+          />
+        </div>
+
+        <b-form-group :label="$t('message.azure_assessment_creation_method')" v-slot="{ ariaDescribedby }">
           <b-form-radio-group
             v-model="selected"
             :aria-describedby="ariaDescribedby"
@@ -127,6 +167,7 @@ export default {
       prefix: '',
       tagsValue: [],
       patExists: false,
+      baseURL: '',
     };
   },
   mounted() {
@@ -168,7 +209,6 @@ export default {
       }
     },
     updateSettings: async function () {
-
       await this.setAliasOrganizationSettings();
       if (this.selected === 'API') {
         await this.doesPatExist();
@@ -180,8 +220,8 @@ export default {
           await this.setPatOrganizationSettings();
         }
         await this.doesPatExist();
-
       }
+      // loadAzureSettings();
     },
     setAliasOrganizationSettings: async function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_SAVE_AZURE_PROJECT}`;
@@ -193,6 +233,7 @@ export default {
           tags: this.tagsValue.join(','),
           prefix: this.prefix,
           useApi: this.selected === 'API',
+          baseURL: this.baseURL,
         });
         this.$toastr.s('Azure settings updated');
         EventBus.$emit('updateFindingAudit');
@@ -253,6 +294,7 @@ export default {
           this.organization = data.organization || null;
           this.prefix = data.prefix || null;
           this.tagsValue = data.tags.split(',') || [];
+          this.baseURL = data.baseURL || 'dev.azure.com';
           this.doesPatExist();
         })
         .catch((error) => {
