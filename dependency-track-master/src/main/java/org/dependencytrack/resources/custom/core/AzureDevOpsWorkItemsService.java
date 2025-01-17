@@ -24,15 +24,15 @@ public class AzureDevOpsWorkItemsService {
 
 
     private static String buildCreateWorkItemUrl(String baseURL, String organization, String project, String workItem) {
-        return String.format("%s/%s/%s/_apis/wit/workitems/$%s?api-version=7.1-preview.3", baseURL, organization, project, workItem);
+        return String.format("https://%s/%s/%s/_apis/wit/workitems/$%s?api-version=7.1-preview.3", baseURL, organization, project, workItem);
     }
 
     private static String buildUpdateWorkItemUrl(String baseURL, String organization, String project, String workItemID) {
-        return String.format("%s/%s/%s/_apis/wit/workitems/%s?api-version=7.1-preview.3", baseURL, organization, project, workItemID);
+        return String.format("https://%s/%s/%s/_apis/wit/workitems/%s?api-version=7.1-preview.3", baseURL, organization, project, workItemID);
     }
 
     private static String buildSelectWorkItemUrl(String baseURL, String organization, String project) {
-        return String.format("%s/%s/%s/_apis/wit/wiql?api-version=7.0",baseURL, organization, project);
+        return String.format("https://%s/%s/%s/_apis/wit/wiql?api-version=7.0",baseURL, organization, project);
     }
 
     private static String buildWIQLQuery(String project, int workItemID){
