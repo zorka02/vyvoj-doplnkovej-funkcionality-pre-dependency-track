@@ -516,7 +516,7 @@ public class DatabaseResource {
 
         String query = "SELECT * FROM PROJECTS WHERE UUID = ? LIMIT 1";
 
-        String UUID, organization, alias, prefix, tags;
+        String UUID, baseURL, organization, alias, prefix, tags;
 
         boolean useApi;
 
@@ -531,6 +531,7 @@ public class DatabaseResource {
             rs.next();
 
             UUID = rs.getString("UUID");
+            baseURL = rs.getString("baseURL");
             organization = rs.getString("organization");
             alias = rs.getString("alias");
             prefix = rs.getString("prefix");
@@ -542,9 +543,9 @@ public class DatabaseResource {
             con.close();
 
         }catch (SQLException | ConnectionException ignore) {
-            return new ProjectData(projectUUID,"","","","",false);
+            return new ProjectData(projectUUID,"","","","","",false);
         }
-        return new ProjectData(UUID,alias,organization,prefix,tags,useApi);
+        return new ProjectData(UUID,baseURL,alias,organization,prefix,tags,useApi);
     }
 
     @POST
@@ -737,6 +738,7 @@ public class DatabaseResource {
     // -------------------------------------------------
     // Table name: PROJECTS
     // Column 1: UUID         | CHAR(52)
+    // Column 2: baseURL      | VARCHAR(255)
     // Column 2: alias        | VARCHAR(50)
     // Column 3: organization | VARCHAR(50)
     // Column 4: use_api      | BOOLEAN
@@ -755,6 +757,7 @@ public class DatabaseResource {
 
         String CREATE_TABLE = "CREATE TABLE PROJECTS("
                 + "UUID CHAR(52) NOT NULL PRIMARY KEY,"
+                + "baseURL VARCHAR(255) NOT NULL,"
                 + "alias VARCHAR(50) NOT NULL,"
                 + "organization VARCHAR(50) NOT NULL,"
                 + "use_api BOOLEAN DEFAULT TRUE,"
@@ -839,7 +842,7 @@ public class DatabaseResource {
     private static boolean hasUnsafeCharacters(String stringToVerify){
         if(stringToVerify == null || stringToVerify.isEmpty()) return false;
 
-        String regex = "[,<>;/']";
+        String regex = "[,<>;']";
         return Pattern.compile(regex).matcher(stringToVerify).find();
     }
 
