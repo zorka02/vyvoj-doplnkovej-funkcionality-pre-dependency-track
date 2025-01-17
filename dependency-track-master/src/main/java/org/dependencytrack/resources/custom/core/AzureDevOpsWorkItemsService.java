@@ -30,7 +30,7 @@ public class AzureDevOpsWorkItemsService {
     private static String buildCreateWorkItemUrl(String organization, String project, String workItem) {
         Matcher matcher = organizationPattern.matcher(organization);
         if(matcher.find()) {
-            return String.format("%s/%s/_apis/wit/workitems/$%s?api-version=7.1-preview.3", organization.charAt(organization.length()-1)=='/'? organization : organization+"/", project, workItem);
+            return String.format("%s%s/_apis/wit/workitems/$%s?api-version=7.1-preview.3", organization.charAt(organization.length()-1)=='/'? organization : organization+"/", project, workItem);
         }
         return String.format("https://dev.azure.com/%s/%s/_apis/wit/workitems/$%s?api-version=7.1-preview.3", organization, project, workItem);
     }
@@ -38,7 +38,7 @@ public class AzureDevOpsWorkItemsService {
     private static String buildUpdateWorkItemUrl(String organization, String project, String workItemID) {
         Matcher matcher = organizationPattern.matcher(organization);
         if(matcher.find()) {
-            return String.format("%s/%s/_apis/wit/workitems/%s?api-version=7.1-preview.3", organization.charAt(organization.length()-1)=='/'? organization : organization+"/", project, workItemID);
+            return String.format("%s%s/_apis/wit/workitems/%s?api-version=7.1-preview.3", organization.charAt(organization.length()-1)=='/'? organization : organization+"/", project, workItemID);
         }
         return String.format("https://dev.azure.com/%s/%s/_apis/wit/workitems/%s?api-version=7.1-preview.3", organization, project, workItemID);
     }
@@ -46,7 +46,7 @@ public class AzureDevOpsWorkItemsService {
     private static String buildSelectWorkItemUrl(String organization, String project) {
         Matcher matcher = organizationPattern.matcher(organization);
         if(matcher.find()) {
-            return String.format("%s/%s/_apis/wit/wiql?api-version=7.0", organization.charAt(organization.length()-1)=='/'? organization : organization+"/", project);
+            return String.format("%s%s/_apis/wit/wiql?api-version=7.0", organization.charAt(organization.length()-1)=='/'? organization : organization+"/", project);
         }
         return String.format("https://dev.azure.com/%s/%s/_apis/wit/wiql?api-version=7.0", organization, project);
     }
