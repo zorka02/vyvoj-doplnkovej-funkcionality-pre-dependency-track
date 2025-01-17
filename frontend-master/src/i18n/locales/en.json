@@ -349,6 +349,7 @@
     "apply_vex": "Apply VEX",
     "apply_vex_tooltip": "Apply analyses from a Vulnerability Exploitability eXchange (VEX) document to this project.",
     "approved": "Approved",
+    "are_you_sure": "Are you sure you want to cancel this action?",
     "assessment_link": "Work item link",
     "attributed_on": "Attributed On",
     "audit_trail": "Audit Trail",
@@ -581,6 +582,7 @@
     "matrix": "Matrix",
     "metric_refresh_requested": "A refresh has been requested. Metrics will be updated when the refresh task has completed.",
     "name": "Name",
+    "no": "No",
     "no_file_chosen": "No file chosen",
     "non_vulnerable": "Non Vulnerable",
     "not_affected": "Not Affected",
@@ -889,7 +891,8 @@
     "will_not_fix": "Will not fix",
     "workaround_available": "Workaround available",
     "work_item_id": "Work Item ID",
-    "x_trust_boundary": "Cross Trust Boundary"
+    "x_trust_boundary": "Cross Trust Boundary",
+    "yes": "Yes"
   },
   "operator": {
     "contains_all": "contains all",
