@@ -36,7 +36,7 @@ services:
       POSTGRES_USER: "dtrack"
       POSTGRES_PASSWORD: "dtrack"
     ports:
-      - "127.0.0.1:5432:5432"
+      - "65002:5432"
     volumes:
       - "postgres-data:/var/lib/postgresql/data"
     restart: unless-stopped

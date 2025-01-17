@@ -51,7 +51,8 @@ public class AzureResource extends AlpineResource {
 
             WorkItemObject workItemObject = new WorkItemObject(analysisObject.projectUUID(),analysisObject.component(),analysisObject.vulnerability(), analysisObject.cvssV3Vector(), null);
             String pat = DatabaseResource.getAccessToken(analysisObject.username(), projectData.organization());
-            int workItemID = getWorkItemID(projectData.organization(), projectData.azureAlias(), pat, workItemObject);
+            String baseURL = DatabaseResource.getProjectInfo(analysisObject.projectUUID()).baseURL();
+            int workItemID = getWorkItemID(baseURL,projectData.organization(), projectData.azureAlias(), pat, workItemObject);
 
             if(workItemID == -1) return createAzureBug(workItemObject,fvList, projectData, pat);
             else return updateAzureBug(workItemObject,fvList, projectData, pat, workItemID);
@@ -67,7 +68,7 @@ public class AzureResource extends AlpineResource {
         String workItem = "BUG_DT";
 
         try{
-            createAzureDevOpsIssue(workItemObject,projectData.organization(), projectData.azureAlias(), pat, workItem, fvList);
+            createAzureDevOpsIssue(workItemObject, projectData.baseURL(), projectData.organization(), projectData.azureAlias(), pat, workItem, fvList);
         } catch (ConnectionException | AzureWorkItemException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }
@@ -78,7 +79,7 @@ public class AzureResource extends AlpineResource {
     public Response updateAzureBug(WorkItemObject workItemObject,List<FieldValuePair> fvList, ProjectData projectData, String pat, Integer workItemID) {
 
         try{
-            updateAzureDevOpsIssue(workItemObject,projectData.organization(), projectData.azureAlias(), pat, workItemID, fvList);
+            updateAzureDevOpsIssue(workItemObject, projectData.baseURL(), projectData.organization(), projectData.azureAlias(), pat, workItemID, fvList);
         } catch (ConnectionException | AzureWorkItemException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
         }

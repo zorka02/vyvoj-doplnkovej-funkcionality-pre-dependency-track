@@ -23,16 +23,16 @@ public class AzureDevOpsWorkItemsService {
 
 
 
-    private static String buildCreateWorkItemUrl(String organization, String project, String workItem) {
-        return String.format("https://dev.azure.com/%s/%s/_apis/wit/workitems/$%s?api-version=7.1-preview.3", organization, project, workItem);
+    private static String buildCreateWorkItemUrl(String baseURL, String organization, String project, String workItem) {
+        return String.format("%s/%s/%s/_apis/wit/workitems/$%s?api-version=7.1-preview.3", baseURL, organization, project, workItem);
     }
 
-    private static String buildUpdateWorkItemUrl(String organization, String project, String workItemID) {
-        return String.format("https://dev.azure.com/%s/%s/_apis/wit/workitems/%s?api-version=7.1-preview.3", organization, project, workItemID);
+    private static String buildUpdateWorkItemUrl(String baseURL, String organization, String project, String workItemID) {
+        return String.format("%s/%s/%s/_apis/wit/workitems/%s?api-version=7.1-preview.3", baseURL, organization, project, workItemID);
     }
 
-    private static String buildSelectWorkItemUrl(String organization, String project) {
-        return String.format("https://dev.azure.com/%s/%s/_apis/wit/wiql?api-version=7.0", organization, project);
+    private static String buildSelectWorkItemUrl(String baseURL, String organization, String project) {
+        return String.format("%s/%s/%s/_apis/wit/wiql?api-version=7.0",baseURL, organization, project);
     }
 
     private static String buildWIQLQuery(String project, int workItemID){
@@ -40,12 +40,12 @@ public class AzureDevOpsWorkItemsService {
     }
 
 
-    public static void createAzureDevOpsIssue(WorkItemObject workItemObject,String organization, String project, String pat, String workItemType, List<FieldValuePair> fieldValuePairList) throws ConnectionException, AzureWorkItemException {
+    public static void createAzureDevOpsIssue(WorkItemObject workItemObject, String baseURL, String organization, String project, String pat, String workItemType, List<FieldValuePair> fieldValuePairList) throws ConnectionException, AzureWorkItemException {
 
         verifyFilledFields(organization, project, pat);
 
         try (HttpClient client = HttpClient.newHttpClient()) {
-            String url = buildCreateWorkItemUrl(organization, project, workItemType);
+            String url = buildCreateWorkItemUrl(baseURL, organization, project, workItemType);
 
             String jsonPayload = PayloadBuilder.buildPayload(fieldValuePairList);
 
@@ -69,13 +69,13 @@ public class AzureDevOpsWorkItemsService {
     }
 
 
-    public static void updateAzureDevOpsIssue(WorkItemObject workItemObject,String organization, String project, String pat, Integer workItemID, List<FieldValuePair> fieldValuePairList) throws ConnectionException, AzureWorkItemException {
+    public static void updateAzureDevOpsIssue(WorkItemObject workItemObject,String baseURL,String organization, String project, String pat, Integer workItemID, List<FieldValuePair> fieldValuePairList) throws ConnectionException, AzureWorkItemException {
 
         verifyFilledFields(organization, project, pat);
 
         try (HttpClient client = HttpClient.newHttpClient()) {
 
-            String url = buildUpdateWorkItemUrl(organization, project, String.valueOf(workItemID));
+            String url = buildUpdateWorkItemUrl(baseURL, organization, project, String.valueOf(workItemID));
 
             updateFieldValuePairs(fieldValuePairList, url, pat, client);
             String jsonPayload = PayloadBuilder.buildPayload(fieldValuePairList);
@@ -126,11 +126,11 @@ public class AzureDevOpsWorkItemsService {
         }
     }
 
-    public static int getWorkItemID(String organization, String project, String pat, WorkItemObject workItemObject) throws ConnectionException, AzureWorkItemException {
+    public static int getWorkItemID(String baseURl, String organization, String project, String pat, WorkItemObject workItemObject) throws ConnectionException, AzureWorkItemException {
 
         try (HttpClient client = HttpClient.newHttpClient()) {
 
-            String  url = buildSelectWorkItemUrl(organization, project);
+            String  url = buildSelectWorkItemUrl(baseURl,organization, project);
 
             int workItemID = DatabaseResource.getWorkItemID(workItemObject);
 
