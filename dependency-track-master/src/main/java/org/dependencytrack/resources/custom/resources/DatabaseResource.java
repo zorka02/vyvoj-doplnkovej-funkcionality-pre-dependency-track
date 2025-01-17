@@ -224,18 +224,19 @@ public class DatabaseResource {
         String query;
         try {
 
-            if(organizationPairExists(projectData)) query = "UPDATE projects SET alias = ?, organization = ?, use_api = ?, tags = ?, prefix = ?  WHERE UUID = ?";
-            else query = "INSERT INTO projects(alias, organization, use_api, tags, prefix, UUID) VALUES (?,?,?,?,?,?)";
+            if(organizationPairExists(projectData)) query = "UPDATE projects SET alias = ?, baseURL = ?, organization = ?, use_api = ?, tags = ?, prefix = ?  WHERE UUID = ?";
+            else query = "INSERT INTO projects(alias, baseURL, organization, use_api, tags, prefix, UUID) VALUES (?,?,?,?,?,?,?)";
 
             Connection con = getConnection();
 
             PreparedStatement statement = con.prepareStatement(query);
             statement.setString(1, projectData.azureAlias());
-            statement.setString(2, projectData.organization());
-            statement.setBoolean(3, projectData.useApi());
-            statement.setString(4, projectData.tags());
-            statement.setString(5, projectData.prefix());
-            statement.setString(6, projectData.UUID());
+            statement.setString(2, projectData.baseURL());
+            statement.setString(3, projectData.organization());
+            statement.setBoolean(4, projectData.useApi());
+            statement.setString(5, projectData.tags());
+            statement.setString(6, projectData.prefix());
+            statement.setString(7, projectData.UUID());
 
             statement.executeUpdate();
 
