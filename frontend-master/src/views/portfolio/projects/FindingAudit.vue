@@ -311,7 +311,7 @@
           <b-button
             v-if="selectedAssessmentCreation === 'API'"
             variant="outline-primary"
-            @click="createAssessment"
+            @click="createAssessmentWithAPIMethod"
             style="margin-left: 1rem"
           >
             {{ $t('message.create_assessment_api') }}
@@ -326,7 +326,7 @@
           <b-button
             v-if="selectedAssessmentCreation === 'URL'"
             variant="outline-primary"
-            @click="openNewAzureWorkItem"
+            @click="createAssessmentWithURLMethod"
           >
             {{ $t('message.create_assessment_url') }}
             <img
@@ -722,11 +722,11 @@ export default {
       this.severity = value.severity;
       this.exploitabilitySubScore = value.exploitabilitySubScore;
 
-      this.vulnerability.cvssV3Vector = value.cvssV3Vector;
-      this.vulnerability.baseScore = value.baseScore;
-      this.vulnerability.impactSubScore = value.impactSubScore;
-      this.vulnerability.severity = value.severity;
-      this.vulnerability.exploitabilitySubScore = value.exploitabilitySubScore;
+      // this.vulnerability.cvssV3Vector = value.cvssV3Vector;
+      // this.vulnerability.baseScore = value.baseScore;
+      // this.vulnerability.impactSubScore = value.impactSubScore;
+      // this.vulnerability.severity = value.severity;
+      // this.vulnerability.exploitabilitySubScore = value.exploitabilitySubScore;
     },
     resolveVulnAliases: function (aliases, vulnSource) {
       return common.resolveVulnAliases(
@@ -849,17 +849,12 @@ export default {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_VULNERABILITY}/source/${this.finding.vulnerability.source}/vuln/${this.finding.vulnerability.vulnId}`;
       this.axios.get(url).then((response) => {
         this.vulnerability = response.data;
-        this.loadCvssv3Vector();
+        this.loadCvssV3Vector();
       });
     },
     handleSizeInput: function (event) {
       if (Number(event) < 0) {
         this.size = '0';
-      }
-    },
-    openLink() {
-      if (this.assessmentLink) {
-        window.open(this.assessmentLink, '_blank');
       }
     },
     createAssessmentLinkWithUrl: async function (value) {
@@ -894,7 +889,7 @@ export default {
 
       url = `${this.$api.BASE_URL}/${this.$api.URL_SAVE_WORK_ITEM_LINK}`;
       try {
-        response = await this.axios.post(
+        await this.axios.post(
           url,
           {
             projectUUID: this.projectUuid,
@@ -910,7 +905,7 @@ export default {
           },
         );
 
-        this.assessmentAuditTrailCreation();
+        this.assessmentCreationAuditTrail();
       } catch (error) {
         if (error.response && error.response.data) {
           const errorMessage = error.response.data;
@@ -988,7 +983,7 @@ export default {
           }
         });
     },
-    loadCvssv3Vector: function () {
+    loadCvssV3Vector: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_WORK_ITEM_CVSS}`;
       const jwt = getToken();
 
@@ -1007,9 +1002,8 @@ export default {
           },
         )
         .then((response) => {
-          console.log(this.vulnerability);
           this.cvssV3Vector = response.data || this.vulnerability.cvssV3Vector;
-          this.vulnerability.cvssV3Vector = this.cvssV3Vector;
+          // this.vulnerability.cvssV3Vector = this.cvssV3Vector;
           this.$nextTick(() => {
             if (this.cvssV3Vector) {
               this.$refs.new_severity.retrieveCvssV3Score(
@@ -1052,7 +1046,7 @@ export default {
           }
         });
     },
-    openNewAzureWorkItem: async function () {
+    createAssessmentWithURLMethod: async function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.projectUuid}`;
       const jwt = getToken();
 
@@ -1067,7 +1061,6 @@ export default {
       } catch (error) {
         if (error.response && error.response.data) {
           const errorMessage = error.response.data;
-
           this.$toastr.w(
             errorMessage || this.$t('condition.unsuccessful_action'),
           );
@@ -1077,9 +1070,10 @@ export default {
         return;
       }
 
-      let organizationName = responseData.organization;
-      let projectName = responseData.azureAlias;
       let baseURL = responseData.baseURL || 'dev.azure.com';
+
+      const organizationName = responseData.organization;
+      const projectName = responseData.azureAlias;
 
       if (!organizationName || !projectName) {
         this.$toastr.w(this.$t('organization_or_project_missing'));
@@ -1127,21 +1121,13 @@ export default {
         '[Microsoft.VSTS.Common.Severity]': severity,
         '[Microsoft.VSTS.Scheduling.Size]': this.size,
         '[Microsoft.VSTS.Common.Priority]': this.priority,
-        //  '[Custom.SeverityDT]': severity,
         '[System.Tags]': this.tagsValue.join(';'),
         '[Custom.BUG_ANALYSIS]': time + this.comment + comment,
         '[Custom.DetailsDT]': this.analysisDetails,
         '[Custom.CVSSVECTOR]': (this.cvssV3Vector =
           this.cvssV3Vector || this.vulnerability.cvssV3Vector),
-        // '[Custom.REPRO_STEPS]': createReproStepsTable(
-        //   this.projectUuid,
-        //   this.finding.component.name,
-        //   this.finding.component.version,
-        //   this.finding.vulnerability.vulnId,
-        //   'base score',
-        //   'investigation',
-        // ),
       };
+
       baseURL = baseURL.trim().replace(/^https:\/\//, '');
       url = `https://${baseURL}/${organizationName}/${projectName}/_workItems/create/BUG_DT`;
 
@@ -1159,14 +1145,11 @@ export default {
 
       this.$root.$emit('bv::show::modal', 'workItemIdModal');
     },
-    createAssessment: async function () {
-      let url = `${this.$api.BASE_URL}/${this.$api.URL_CREATE_ASSESSMENT}`;
-
+    createAssessmentWithAPIMethod: async function () {
+      const url = `${this.$api.BASE_URL}/${this.$api.URL_CREATE_ASSESSMENT}`;
+      const pageUrl = window.location.href;
+      const comment = `<br><br>This work item has been created from Dependency Track at address ${pageUrl}`;
       const jwt = getToken();
-
-      let pageUrl = window.location.href;
-      console.log(pageUrl);
-      let comment = `<br><br>This work item has been created from Dependency Track at address ${pageUrl}`;
 
       console.log({
         projectUUID: this.projectUuid,
@@ -1184,7 +1167,8 @@ export default {
         tags: this.tagsValue.join(','),
         baseScore: this.baseScore,
         componentVersion: this.finding.component.version || '',
-        cvssV3Vector: this.vulnerability.cvssV3Vector || '',
+        cvssV3Vector:
+          this.cvssV3Vector || this.vulnerability.cvssV3Vector || '',
       });
 
       try {
@@ -1206,7 +1190,8 @@ export default {
             tags: this.tagsValue.join(','),
             baseScore: this.baseScore || '',
             componentVersion: this.finding.component.version || '',
-            cvssV3Vector: this.vulnerability.cvssV3Vector || '',
+            cvssV3Vector:
+              this.cvssV3Vector || this.vulnerability.cvssV3Vector || '',
           },
           {
             headers: {
@@ -1215,13 +1200,12 @@ export default {
           },
         );
 
-        this.assessmentAuditTrailCreation();
+        this.assessmentCreationAuditTrail();
         this.loadAssessmentLink();
       } catch (error) {
         console.log(error);
         if (error.response && error.response.data) {
           const errorMessage = error.response.data;
-
           this.$toastr.w(
             errorMessage || this.$t('condition.unsuccessful_action'),
           );
@@ -1230,7 +1214,7 @@ export default {
         }
       }
     },
-    assessmentAuditTrailCreation: function () {
+    assessmentCreationAuditTrail: function () {
       this.callRestEndpoint(
         this.analysisState,
         this.analysisJustification,
@@ -1239,9 +1223,6 @@ export default {
         'Assessment was created',
         null,
       );
-    },
-    forceUpdateFindingAudit() {
-      this.loadAzureSettings();
     },
     validateTags: function () {
       this.tagsValue = this.tagsValue.map((tag) => tag.replace(/"/g, ''));
@@ -1255,8 +1236,7 @@ export default {
     this.getVulnerabilityObject();
     this.loadAzureSettings();
     this.loadAssessmentLink();
-
-    EventBus.$on('updateFindingAudit', this.forceUpdateFindingAudit);
+    EventBus.$on('updateFindingAudit', this.loadAzureSettings);
   },
   components: {
     URLSizeExceededModal,
