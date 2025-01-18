@@ -93,6 +93,7 @@
             v-model="tagsValue"
             feedback="true"
             input-id="tags-azure"
+            @input="validateTags"
           >
           </b-form-tags>
         </div>
@@ -266,8 +267,12 @@
                 </div>
               </div>
               <div v-if="cvssV3Vector !== null && cvssV3Vector.length !== 0">
-                <div class="text-left" style="padding-top: 1.5rem; font-size: 1rem;">
-                  <span class="font-weight-bold">CVSSv3 Vector</span>: {{ cvssV3Vector }}
+                <div
+                  class="text-left"
+                  style="padding-top: 1.5rem; font-size: 1rem"
+                >
+                  <span class="font-weight-bold">CVSSv3 Vector</span>:
+                  {{ cvssV3Vector }}
                 </div>
               </div>
             </b-col>
@@ -284,8 +289,6 @@
           </b-row>
         </b-form-group>
 
-
-
         <b-form-group
           label="Assessment Link"
           label-for="assessment-link"
@@ -301,7 +304,6 @@
             >
               {{ assessmentLink }}
             </a>
-
           </div>
         </b-form-group>
 
@@ -324,7 +326,6 @@
           <b-button
             v-if="selectedAssessmentCreation === 'URL'"
             variant="outline-primary"
-            v-b-modal.workItemIdModal
             @click="openNewAzureWorkItem"
           >
             {{ $t('message.create_assessment_url') }}
@@ -509,6 +510,7 @@
       @cvss-v3="handleCvssV3Vector"
     />
     <work-item-id-modal @work-item-updated="createAssessmentLinkWithUrl" />
+    <u-r-l-size-exceeded-modal />
   </div>
 </template>
 
@@ -534,6 +536,7 @@ import EventBus from '@/shared/eventbus';
 import VueEasyPieChart from 'vue-easy-pie-chart';
 import { getStyle } from '@coreui/coreui/dist/js/coreui-utilities';
 import WorkItemIdModal from '@/views/components/WorkItemIdModal.vue';
+import URLSizeExceededModal from '@/views/components/URLSizeExceededModal.vue';
 
 export default {
   props: {
@@ -919,8 +922,6 @@ export default {
           this.$toastr.w(this.$t('condition.unsuccessful_action'));
         }
       }
-
-
     },
     loadAssessmentLink: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_WORK_ITEM_LINK}`;
@@ -1114,6 +1115,12 @@ export default {
         severity = '5 - Unassigned';
       }
 
+      let pageUrl = window.location.href;
+      const moment = require('moment-timezone');
+
+      let time = `<div>${moment.utc().format('DD.MM.YYYY HH:mm')} UTC</div>`;
+      let comment = `<br><br>This work item has been created from Dependency Track at address ${pageUrl}`;
+
       const fields = {
         '[System.Title]': `${this.prefix} : ${this.title}`,
         '[System.Description]': this.finding.vulnerability.description,
@@ -1122,7 +1129,7 @@ export default {
         '[Microsoft.VSTS.Common.Priority]': this.priority,
         //  '[Custom.SeverityDT]': severity,
         '[System.Tags]': this.tagsValue.join(';'),
-        '[Custom.CommentDT]': this.comment,
+        '[Custom.BUG_ANALYSIS]': time + this.comment + comment,
         '[Custom.DetailsDT]': this.analysisDetails,
         '[Custom.CVSSVECTOR]': (this.cvssV3Vector =
           this.cvssV3Vector || this.vulnerability.cvssV3Vector),
@@ -1141,12 +1148,44 @@ export default {
       const queryParams = new URLSearchParams(fields).toString();
       const completeUrl = `${url}?${queryParams}`;
 
+      const stringSize = new Blob([completeUrl]).size;
+
+      if (stringSize > 3072) {
+        this.$root.$emit('bv::show::modal', 'urlSizeExceededModal');
+        return;
+      }
+
       window.open(completeUrl, '_blank');
+
+      this.$root.$emit('bv::show::modal', 'workItemIdModal');
     },
     createAssessment: async function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_CREATE_ASSESSMENT}`;
 
       const jwt = getToken();
+
+      let pageUrl = window.location.href;
+      console.log(pageUrl);
+      let comment = `<br><br>This work item has been created from Dependency Track at address ${pageUrl}`;
+
+      console.log({
+        projectUUID: this.projectUuid,
+        component: this.finding.component.name,
+        vulnerability: this.finding.vulnerability.vulnId,
+        analysisDetails: this.analysisDetails || '',
+        comment: this.comment + comment || comment,
+        title: this.title || '',
+        description: this.finding.vulnerability.description,
+        severity: this.severity || this.vulnerability.severity,
+        username: this.currentUser.username,
+        priority: this.priority || '1',
+        size: this.size || 0,
+        prefix: this.prefix || '',
+        tags: this.tagsValue.join(','),
+        baseScore: this.baseScore,
+        componentVersion: this.finding.component.version || '',
+        cvssV3Vector: this.vulnerability.cvssV3Vector || '',
+      });
 
       try {
         await this.axios.post(
@@ -1155,18 +1194,18 @@ export default {
             projectUUID: this.projectUuid,
             component: this.finding.component.name,
             vulnerability: this.finding.vulnerability.vulnId,
-            analysisDetails: this.analysisDetails,
-            comment: this.comment,
-            title: this.title,
+            analysisDetails: this.analysisDetails || '',
+            comment: this.comment + comment || comment,
+            title: this.title || '',
             description: this.finding.vulnerability.description,
             severity: this.severity || this.vulnerability.severity,
             username: this.currentUser.username,
-            priority: this.priority,
-            size: this.size,
-            prefix: this.prefix,
+            priority: this.priority || '1',
+            size: this.size || 0,
+            prefix: this.prefix || '',
             tags: this.tagsValue.join(','),
-            baseScore: this.baseScore || 5,
-            componentVersion: this.finding.component.version,
+            baseScore: this.baseScore || '',
+            componentVersion: this.finding.component.version || '',
             cvssV3Vector: this.vulnerability.cvssV3Vector || '',
           },
           {
@@ -1204,6 +1243,10 @@ export default {
     forceUpdateFindingAudit() {
       this.loadAzureSettings();
     },
+    validateTags: function () {
+      this.tagsValue = this.tagsValue.map((tag) => tag.replace(/"/g, ''));
+      this.tagsValue = this.tagsValue.map((tag) => tag.replace(/'/g, ''));
+    },
   },
   beforeMount() {
     this.finding && this.getAnalysis();
@@ -1216,6 +1259,7 @@ export default {
     EventBus.$on('updateFindingAudit', this.forceUpdateFindingAudit);
   },
   components: {
+    URLSizeExceededModal,
     VulnerabilityDetailsModal,
     BInputGroupFormInput,
     ProjectServices,

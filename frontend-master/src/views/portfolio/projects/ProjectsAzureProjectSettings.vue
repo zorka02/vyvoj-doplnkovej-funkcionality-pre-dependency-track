@@ -15,7 +15,7 @@
         />
         <div style="margin-bottom: 1rem; width: 50%">
           <label for="tags-azure"> Tags </label>
-          <b-form-tags input-id="tags-azure" v-model="tagsValue"> </b-form-tags>
+          <b-form-tags input-id="tags-azure" v-model="tagsValue" @input="validateTags"> </b-form-tags>
         </div>
 
         <hr class="hr-line" style="margin-top: 1rem; width: 50%; float: left" />
@@ -222,6 +222,10 @@ export default {
         await this.doesPatExist();
       }
       // loadAzureSettings();
+    },
+    validateTags: function() {
+      this.tagsValue = this.tagsValue.map(tag => tag.replace(/"/g, ""));
+      this.tagsValue = this.tagsValue.map(tag => tag.replace(/'/g, ""));
     },
     setAliasOrganizationSettings: async function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_SAVE_AZURE_PROJECT}`;

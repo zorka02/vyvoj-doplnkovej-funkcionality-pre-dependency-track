@@ -890,6 +890,7 @@
     "vulnerable": "Vulnerable",
     "vulnerable_components": "Vulnerable Components",
     "vulnerable_projects": "Vulnerable Projects",
+    "warning_3kb_exceeded": "Work item cannot be created through URL method. URL exceeds max size of 3 kB.",
     "weakness": "Weakness",
     "will_not_fix": "Will not fix",
     "workaround_available": "Workaround available",
