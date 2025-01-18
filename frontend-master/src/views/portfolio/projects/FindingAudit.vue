@@ -266,7 +266,7 @@
                   </div>
                 </div>
               </div>
-              <div v-if="cvssV3Vector !== null && cvssV3Vector.length !== 0">
+              <div >
                 <div
                   class="text-left"
                   style="padding-top: 1.5rem; font-size: 1rem"
@@ -293,15 +293,10 @@
           label="Assessment Link"
           label-for="assessment-link"
           style="width: 100%"
-          v-if="assessmentLink != null && assessmentLink !== ''"
+          v-if="assessmentLink && assessmentLink.length > 0"
         >
           <div id="assessment-link">
-            <a
-              v-if="assessmentLink"
-              :href="assessmentLink"
-              target="_blank"
-              rel="noopener"
-            >
+            <a :href="assessmentLink" target="_blank" rel="noopener">
               {{ assessmentLink }}
             </a>
           </div>
@@ -721,12 +716,6 @@ export default {
       this.impactSubScore = value.impactSubScore;
       this.severity = value.severity;
       this.exploitabilitySubScore = value.exploitabilitySubScore;
-
-      // this.vulnerability.cvssV3Vector = value.cvssV3Vector;
-      // this.vulnerability.baseScore = value.baseScore;
-      // this.vulnerability.impactSubScore = value.impactSubScore;
-      // this.vulnerability.severity = value.severity;
-      // this.vulnerability.exploitabilitySubScore = value.exploitabilitySubScore;
     },
     resolveVulnAliases: function (aliases, vulnSource) {
       return common.resolveVulnAliases(
@@ -938,6 +927,7 @@ export default {
         )
         .then((response) => {
           this.assessmentLink = response.data || '';
+          console.log('assessment link: ' + this.assessmentLink);
         })
         .catch((error) => {
           if (error.response && error.response.data) {
@@ -1003,7 +993,6 @@ export default {
         )
         .then((response) => {
           this.cvssV3Vector = response.data || this.vulnerability.cvssV3Vector;
-          // this.vulnerability.cvssV3Vector = this.cvssV3Vector;
           this.$nextTick(() => {
             if (this.cvssV3Vector) {
               this.$refs.new_severity.retrieveCvssV3Score(
