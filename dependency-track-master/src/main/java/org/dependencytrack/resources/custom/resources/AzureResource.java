@@ -17,7 +17,7 @@ import org.dependencytrack.resources.custom.exceptions.AzureWorkItemException;
 import org.dependencytrack.resources.custom.exceptions.ConnectionException;
 import org.dependencytrack.resources.custom.exceptions.DatabaseException;
 
-import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -59,6 +59,9 @@ public class AzureResource extends AlpineResource {
 
         }catch (ConnectionException | DatabaseException | AzureWorkItemException e){
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(e.getMessage()).build();
+        }catch(Exception e){
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("R: " + e.getMessage()).build();
+
         }
     }
 
@@ -90,18 +93,21 @@ public class AzureResource extends AlpineResource {
 
     private static List<FieldValuePair> getFieldValuePairs(AnalysisObject analysisObject) {
 
-        String title = analysisObject.prefix() + ": " + analysisObject.title();
-        String description = analysisObject.description();
+        String prefix = analysisObject.prefix() == null ? "" : analysisObject.prefix().replace("\"","'");
+        String titleString = analysisObject.title() == null ? "" : analysisObject.title().replace("\"","'");
 
-        String comment = analysisObject.comment();
-        String details = analysisObject.analysisDetails();
+        String description = analysisObject.description() == null ? "" : analysisObject.description().replace("\"","'");
+
+        String comment = analysisObject.comment() == null ? "" : analysisObject.comment().replace("\"","'");
+        String details = analysisObject.analysisDetails() == null ? "" : analysisObject.analysisDetails().replace("\"","'");
         String severity = Severity.getAzureSeverityFromDTSeverity(analysisObject.severity());
 
         String priority  = analysisObject.priority() == null ? "-1" : analysisObject.priority();
         String size = analysisObject.size() == null ? "1" : analysisObject.size();
-        String tags = analysisObject.tags().replace(",",";");
+        String tags = analysisObject.tags() == null ? "" : analysisObject.tags().replace(",",";").replace("\"","'");
 
-        String reproStepsTable = buildReproStepsTable(analysisObject.projectUUID(),analysisObject.component(),analysisObject.componentVersion(),analysisObject.vulnerability(),analysisObject.baseScore(),details.replace("\"","'"));
+        String title = prefix + ": " + titleString;
+        String reproStepsTable = buildReproStepsTable(analysisObject.projectUUID(),analysisObject.component(),analysisObject.componentVersion(),analysisObject.vulnerability(),analysisObject.baseScore(),details);
         String analysis = getNowTime() + "<br>" + comment;
 
         String vectorString = "<br>" + analysisObject.cvssV3Vector();
@@ -109,8 +115,8 @@ public class AzureResource extends AlpineResource {
         List<FieldValuePair> fieldValuePairList = new ArrayList<>();
 
         // Default fields
-        fieldValuePairList.add(new FieldValuePair("System.Title", title.replace("\"","'")));
-        fieldValuePairList.add(new FieldValuePair("System.Description", description.replace("\"","'")));
+        fieldValuePairList.add(new FieldValuePair("System.Title", title));
+        fieldValuePairList.add(new FieldValuePair("System.Description", description));
         fieldValuePairList.add(new FieldValuePair("System.Tags", tags));
 
         // Common Microsoft fields
@@ -120,7 +126,7 @@ public class AzureResource extends AlpineResource {
 
         // Custom fields
         fieldValuePairList.add(new FieldValuePair("Custom.REPRO_STEPS", reproStepsTable + vectorString));
-        fieldValuePairList.add(new FieldValuePair("Custom.BUG_ANALYSIS", analysis.replace("\"","'")));
+        fieldValuePairList.add(new FieldValuePair("Custom.BUG_ANALYSIS", analysis));
 
         return fieldValuePairList;
     }
@@ -192,9 +198,10 @@ public class AzureResource extends AlpineResource {
     }
 
     private static String getNowTime(){
-        LocalDateTime myDateObj = LocalDateTime.now();
-        DateTimeFormatter myFormatObj = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
-        return myDateObj.format(myFormatObj);
+        ZonedDateTime now = ZonedDateTime.now();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm z");
+
+        return now.format(formatter);
     }
 }

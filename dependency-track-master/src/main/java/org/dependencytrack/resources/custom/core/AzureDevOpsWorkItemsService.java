@@ -120,9 +120,10 @@ public class AzureDevOpsWorkItemsService {
               continue;
 
             newValue = fieldValuePair.fieldValue();
+            if(newValue != null) newValue = newValue.replace("\"","'");
 
-            if (fieldValuePair.fieldName().equals("Custom.REPRO_STEPS")) fieldValuePair.setFieldValue(newValue.replace("\"","'") + "<br><br>" + reproTable.replace("\"","'"));
-            else fieldValuePair.setFieldValue(newValue.replace("\"","'") + "<br><br>" + analysis);
+            if (fieldValuePair.fieldName().equals("Custom.REPRO_STEPS")) fieldValuePair.setFieldValue(newValue + "<br><br>" + reproTable.replace("\"","'"));
+            else fieldValuePair.setFieldValue(newValue + "<br><br>" + analysis);
         }
     }
 
