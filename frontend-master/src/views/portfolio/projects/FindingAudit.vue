@@ -1121,6 +1121,7 @@ export default {
       const pageUrl = window.location.href;
       const comment = `<br><br>This work item has been created from Dependency Track at address ${pageUrl}`;
       const jwt = getToken();
+      
 
       try {
         await this.axios.post(
