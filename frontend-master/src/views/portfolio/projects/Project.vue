@@ -390,7 +390,7 @@ import { getStyle } from '@coreui/coreui/dist/js/coreui-utilities';
 import VueEasyPieChart from 'vue-easy-pie-chart';
 import ProjectComponents from './ProjectComponents';
 import ProjectDependencyGraph from './ProjectDependencyGraph';
-import ProjectsAzureProjectSettings from './ProjectsAzureProjectSettings';
+import ProjectsAzureProjectSettings from './ProjectAzureSettings.vue';
 import ProjectServices from './ProjectServices';
 import PortfolioWidgetRow from '../../dashboard/PortfolioWidgetRow';
 import ProjectDashboard from './ProjectDashboard';

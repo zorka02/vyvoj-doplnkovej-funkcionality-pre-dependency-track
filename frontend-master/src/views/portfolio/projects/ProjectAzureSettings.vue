@@ -15,15 +15,17 @@
         />
         <div style="margin-bottom: 1rem; width: 50%">
           <label for="tags-azure"> Tags </label>
-          <b-form-tags input-id="tags-azure" v-model="tagsValue" @input="validateTags"> </b-form-tags>
+          <b-form-tags
+            input-id="tags-azure"
+            v-model="tagsValue"
+            @input="validateTags"
+          >
+          </b-form-tags>
         </div>
 
         <hr class="hr-line" style="margin-top: 1rem; width: 50%; float: left" />
 
         <div style="clear: both; align-items: center; display: flex; gap: 1rem">
-
-
-
           <b-input-group-form-input
             style="width: 50%"
             id="base-url-input"
@@ -86,7 +88,10 @@
           />
         </div>
 
-        <b-form-group :label="$t('message.azure_assessment_creation_method')" v-slot="{ ariaDescribedby }">
+        <b-form-group
+          :label="$t('message.azure_assessment_creation_method')"
+          v-slot="{ ariaDescribedby }"
+        >
           <b-form-radio-group
             v-model="selected"
             :aria-describedby="ariaDescribedby"
@@ -100,22 +105,18 @@
             </b-form-radio>
           </b-form-radio-group>
         </b-form-group>
-        <!--        <div class="mt-3">-->
-        <!--          Selected: <strong>{{ selected }}</strong>-->
-        <!--        </div>-->
+
         <div
           v-if="selected === 'API'"
           style="font-size: 1rem; font-weight: bold"
         >
           <div v-if="patExists" style="color: lightgreen">
             <i class="fa fa-check-circle" />
-            PAT is already set up in this project. If you wish set up a new PAT,
-            you can enter it below.
+            {{ $t('message.pat_does_not_exist_in_database') }}
           </div>
           <div v-else style="color: red">
             <i class="fa fa-exclamation-circle" />
-            No PAT is set up for this project yet. Please enter a PAT if you
-            wish to create assessments through API.
+            {{ $t('message.pat_exists_in_database') }}
           </div>
         </div>
 
@@ -147,9 +148,9 @@
 import $ from 'jquery';
 import permissionsMixin from '../../../mixins/permissionsMixin';
 import BInputGroupFormInput from '@/forms/BInputGroupFormInput.vue';
-import { getToken } from '@/shared/permissions';
 import globalVarsMixin from '@/mixins/globalVarsMixin';
 import EventBus from '@/shared/eventbus';
+import { getToken } from '@/shared/permissions';
 
 export default {
   components: { BInputGroupFormInput },
@@ -159,15 +160,15 @@ export default {
   },
   data() {
     return {
-      data: [],
       organization: null,
       alias: null,
-      pat: '',
-      selected: 'URL',
-      prefix: '',
-      tagsValue: [],
       patExists: false,
+      data: [],
+      tagsValue: [],
+      pat: '',
+      prefix: '',
       baseURL: '',
+      selected: 'URL',
     };
   },
   mounted() {
@@ -178,11 +179,10 @@ export default {
       $('[data-toggle="tooltip"]').tooltip();
     },
     doesPatExist: async function () {
-      let url = `${this.$api.BASE_URL}/${this.$api.URL_PAT_EXISTS}`;
+      const url = `${this.$api.BASE_URL}/${this.$api.URL_PAT_EXISTS}`;
       const jwt = getToken();
-      let response;
       try {
-        response = await this.axios.post(
+        const response = await this.axios.post(
           url,
           {
             username: this.currentUser.username,
@@ -199,7 +199,6 @@ export default {
         console.log(error);
         if (error.response && error.response.data) {
           const errorMessage = error.response.data;
-
           this.$toastr.w(
             errorMessage || this.$t('condition.unsuccessful_action'),
           );
@@ -221,11 +220,9 @@ export default {
         }
         await this.doesPatExist();
       }
-      // loadAzureSettings();
     },
-    validateTags: function() {
-      this.tagsValue = this.tagsValue.map(tag => tag.replace(/"/g, ""));
-      this.tagsValue = this.tagsValue.map(tag => tag.replace(/'/g, ""));
+    validateTags: function () {
+      this.tagsValue = this.tagsValue.map((tag) => tag.replace(/["']/g, ''));
     },
     setAliasOrganizationSettings: async function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_SAVE_AZURE_PROJECT}`;
@@ -320,7 +317,6 @@ export default {
         })
         .then((response) => {
           const data = response.data;
-          //console.log(data);
           this.selected = data || 'URL';
         })
         .catch((error) => {

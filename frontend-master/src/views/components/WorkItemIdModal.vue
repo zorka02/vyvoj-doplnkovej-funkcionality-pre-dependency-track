@@ -7,9 +7,9 @@
       no-stacking
       :title="$t('message.work_item_id')"
     >
-      <div>Please insert the ID of a new work item in Azure.</div>
+      <div>{{ 'admin.insert_work_item_id_prompt' }}$t</div>
       <div style="margin-top: 1rem">
-        <div>New work item ID:</div>
+        <div>{{ 'admin.insert_work_item_id_label' }}}</div>
         <b-input-group-form-input
           style="width: 30%; margin-top: 0.4rem"
           id="organization-input"
@@ -31,7 +31,7 @@
           v-b-modal.cancelVerificationModal
           >{{ $t('message.close') }}</b-button
         >
-        <b-button size="md" variant="primary" @click="saveWorkItemLink">{{
+        <b-button size="md" variant="primary" @click="saveWorkItemURL">{{
           $t('message.update')
         }}</b-button>
       </template>
@@ -59,7 +59,7 @@ export default {
     };
   },
   methods: {
-    saveWorkItemLink: function () {
+    saveWorkItemURL: function () {
       if (this.workItemId === '') {
         this.$toastr.w(this.$t('admin.work_item_id_required'));
       }

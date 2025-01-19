@@ -266,7 +266,7 @@
                   </div>
                 </div>
               </div>
-              <div >
+              <div>
                 <div
                   class="text-left"
                   style="padding-top: 1.5rem; font-size: 1rem"
@@ -504,7 +504,9 @@
       ref="new_severity"
       @cvss-v3="handleCvssV3Vector"
     />
-    <work-item-id-modal @work-item-updated="createAssessmentLinkWithUrl" />
+    <work-item-id-modal
+      @work-item-updated="createAssessmentLinkWithURLMethod"
+    />
     <u-r-l-size-exceeded-modal />
   </div>
 </template>
@@ -520,7 +522,7 @@ import ProjectPolicyViolations from '@/views/portfolio/projects/ProjectPolicyVio
 import ProjectComponents from '@/views/portfolio/projects/ProjectComponents.vue';
 import ProjectFindings from '@/views/portfolio/projects/ProjectFindings.vue';
 import ProjectEpss from '@/views/portfolio/projects/ProjectEpss.vue';
-import ProjectsAzureProjectSettings from '@/views/portfolio/projects/ProjectsAzureProjectSettings.vue';
+import ProjectsAzureProjectSettings from '@/views/portfolio/projects/ProjectAzureSettings.vue';
 import ProjectDashboard from '@/views/portfolio/projects/ProjectDashboard.vue';
 import ProjectServices from '@/views/portfolio/projects/ProjectServices.vue';
 import BInputGroupFormInput from '@/forms/BInputGroupFormInput.vue';
@@ -846,7 +848,7 @@ export default {
         this.size = '0';
       }
     },
-    createAssessmentLinkWithUrl: async function (value) {
+    createAssessmentLinkWithURLMethod: async function (value) {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.projectUuid}`;
       const jwt = getToken();
 
@@ -871,8 +873,8 @@ export default {
         return;
       }
 
-      let organizationName = responseData.organization;
-      let projectName = responseData.azureAlias;
+      const organizationName = responseData.organization;
+      const projectName = responseData.azureAlias;
 
       this.assessmentLink = `https://dev.azure.com/${organizationName}/${projectName}/_workitems/edit/${value.workItemId}/`;
 
@@ -893,7 +895,6 @@ export default {
             },
           },
         );
-
         this.assessmentCreationAuditTrail();
       } catch (error) {
         if (error.response && error.response.data) {
@@ -1002,25 +1003,6 @@ export default {
                 },
               );
             }
-          });
-
-          console.log({
-            projectUUID: this.projectUuid,
-            component: this.finding.component.name,
-            vulnerability: this.finding.vulnerability.vulnId,
-            analysisDetails: this.analysisDetails,
-            comment: this.comment,
-            title: this.title,
-            description: this.finding.vulnerability.description,
-            severity: this.severity || this.vulnerability.severity,
-            username: this.currentUser.username,
-            priority: this.priority,
-            size: this.size,
-            prefix: this.prefix,
-            tags: this.tagsValue.join(','),
-            baseScore: this.baseScore || 5,
-            componentVersion: this.finding.component.version,
-            cvssV3Vector: this.vulnerability.cvssV3Vector || '',
           });
         })
         .catch((error) => {
@@ -1139,26 +1121,6 @@ export default {
       const pageUrl = window.location.href;
       const comment = `<br><br>This work item has been created from Dependency Track at address ${pageUrl}`;
       const jwt = getToken();
-
-      console.log({
-        projectUUID: this.projectUuid,
-        component: this.finding.component.name,
-        vulnerability: this.finding.vulnerability.vulnId,
-        analysisDetails: this.analysisDetails || '',
-        comment: this.comment + comment || comment,
-        title: this.title || '',
-        description: this.finding.vulnerability.description,
-        severity: this.severity || this.vulnerability.severity,
-        username: this.currentUser.username,
-        priority: this.priority || '1',
-        size: this.size || 0,
-        prefix: this.prefix || '',
-        tags: this.tagsValue.join(','),
-        baseScore: this.baseScore,
-        componentVersion: this.finding.component.version || '',
-        cvssV3Vector:
-          this.cvssV3Vector || this.vulnerability.cvssV3Vector || '',
-      });
 
       try {
         await this.axios.post(
