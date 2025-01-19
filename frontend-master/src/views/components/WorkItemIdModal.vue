@@ -9,7 +9,7 @@
     >
       <div>{{ $t('admin.insert_work_item_id_prompt') }}</div>
       <div style="margin-top: 1rem">
-        <div>{{ $t('admin.insert_work_item_id_label') }}}</div>
+        <div>{{ $t('admin.insert_work_item_id_label') }}</div>
         <b-input-group-form-input
           style="width: 30%; margin-top: 0.4rem"
           id="organization-input"

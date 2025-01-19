@@ -126,7 +126,7 @@
     "index_rebuild_description": "You can selectively trigger an immediate rebuild of some or all indexes. The index rebuild will be perform by an asynchronous tasks. You can check the progress using Dependency Track logs.",
     "index_use_cases": "The full-text search feature is principally used for the search API (i.e. all the indexes) and internal analyzer fuzzy matching on CPE (i.e. the vulnerable software index).",
     "insert_work_item_id_prompt": "Please insert the ID of a new work item in Azure.",
-    "insert_work_item_id_label": "Please insert the ID of a new work item in Azure.",
+    "insert_work_item_id_label": "New work item ID:",
     "integration_defectdojo_enable": "Enable DefectDojo integration",
     "integration_defectdojo_reimport_enable": "Enable reimport",
     "integration_fortify_ssc_enable": "Enable Fortify SSC integration",
