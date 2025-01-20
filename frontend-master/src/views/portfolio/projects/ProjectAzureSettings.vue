@@ -212,9 +212,9 @@ export default {
       if (this.selected === 'API') {
         await this.doesPatExist();
         if (!this.patExists && this.pat === '') {
-          this.$toastr.w('PAT is not defined for this organization!');
+          this.$toastr.w(this.$t('message.pat_not_defined_for_organization'));
         } else if (this.patExists && this.pat === '') {
-          this.$toastr.s('PAT has been loaded from database');
+          this.$toastr.s(this.$t('message.pat_loaded_from_database'));
         } else {
           await this.setPatOrganizationSettings();
         }
@@ -236,7 +236,7 @@ export default {
           useApi: this.selected === 'API',
           baseURL: this.baseURL,
         });
-        this.$toastr.s('Azure settings updated');
+        this.$toastr.s(this.$t('message.azure_settings_updated'));
         EventBus.$emit('updateFindingAudit');
       } catch (error) {
         console.log(error);
