@@ -290,7 +290,7 @@
         </b-form-group>
 
         <b-form-group
-          label="Assessment Link"
+          label="$t('message.assessment_link')"
           label-for="assessment-link"
           style="width: 100%"
           v-if="assessmentLink && assessmentLink.length > 0"
@@ -302,9 +302,22 @@
           </div>
         </b-form-group>
 
-        <div class="pull-right">
+        <div class="pull-right" v-if="selectedAssessmentCreation === 'API'">
           <b-button
-            v-if="selectedAssessmentCreation === 'API'"
+            v-if="assessmentLink && assessmentLink.length > 0"
+            variant="outline-primary"
+            @click="createAssessmentWithAPIMethod"
+            style="margin-left: 1rem"
+          >
+            {{ $t('message.update_assessment_api') }}
+            <img
+              alt="GitHub logo"
+              src="@/assets/img/azure_logo.png"
+              width="25"
+            />
+          </b-button>
+          <b-button
+            v-else
             variant="outline-primary"
             @click="createAssessmentWithAPIMethod"
             style="margin-left: 1rem"
@@ -317,9 +330,8 @@
             />
           </b-button>
         </div>
-        <div class="pull-right">
+        <div class="pull-right" v-if="selectedAssessmentCreation === 'URL'">
           <b-button
-            v-if="selectedAssessmentCreation === 'URL'"
             variant="outline-primary"
             @click="createAssessmentWithURLMethod"
           >
@@ -1084,7 +1096,7 @@ export default {
       const moment = require('moment-timezone');
 
       let time = `<div>${moment.utc().format('DD.MM.YYYY HH:mm')} UTC</div>`;
-      let comment = `<br><br>This work item has been created from Dependency Track at address ${pageUrl}`;
+      let sourceLink = `<br><br>This work item has been created from Dependency Track at address <a>${pageUrl}</a>`;
 
       const fields = {
         '[System.Title]': `${this.prefix} : ${this.title}`,
@@ -1093,7 +1105,7 @@ export default {
         '[Microsoft.VSTS.Scheduling.Size]': this.size,
         '[Microsoft.VSTS.Common.Priority]': this.priority,
         '[System.Tags]': this.tagsValue.join(';'),
-        '[Custom.BUG_ANALYSIS]': time + this.comment + comment,
+        '[Custom.BUG_ANALYSIS]': time + this.comment + sourceLink,
         '[Custom.DetailsDT]': this.analysisDetails,
         '[Custom.CVSSVECTOR]': (this.cvssV3Vector =
           this.cvssV3Vector || this.vulnerability.cvssV3Vector),
@@ -1119,7 +1131,7 @@ export default {
     createAssessmentWithAPIMethod: async function () {
       const url = `${this.$api.BASE_URL}/${this.$api.URL_CREATE_ASSESSMENT}`;
       const pageUrl = window.location.href;
-      const comment = `<br><br>This work item has been created from Dependency Track at address ${pageUrl}`;
+      const sourceLink = `<br><br>This work item has been created from Dependency Track at address <a>${pageUrl}</a>`;
       const jwt = getToken();
 
 
@@ -1131,7 +1143,7 @@ export default {
             component: this.finding.component.name,
             vulnerability: this.finding.vulnerability.vulnId,
             analysisDetails: this.analysisDetails || '',
-            comment: this.comment + comment || comment,
+            comment: this.comment + sourceLink || sourceLink,
             title: this.title || '',
             description: this.finding.vulnerability.description,
             severity: this.severity || this.vulnerability.severity,
