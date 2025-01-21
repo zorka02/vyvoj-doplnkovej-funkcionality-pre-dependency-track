@@ -93,7 +93,7 @@
           v-slot="{ ariaDescribedby }"
         >
           <b-form-radio-group
-            v-model="selected"
+            v-model="selectedAssessmentCreation"
             :aria-describedby="ariaDescribedby"
             name="some-radios"
           >
@@ -107,7 +107,7 @@
         </b-form-group>
 
         <div
-          v-if="selected === 'API'"
+          v-if="selectedAssessmentCreation === 'API'"
           style="font-size: 1rem; font-weight: bold"
         >
           <div v-if="patExists" style="color: lightgreen">
@@ -120,7 +120,7 @@
           </div>
         </div>
 
-        <b-form-group :disabled="selected !== 'API'">
+        <b-form-group :disabled="selectedAssessmentCreation !== 'API'">
           <b-input-group-form-input
             style="width: 80%"
             id="api-key-input"
@@ -168,7 +168,7 @@ export default {
       pat: '',
       prefix: '',
       baseURL: '',
-      selected: 'URL',
+      selectedAssessmentCreation: 'URL',
     };
   },
   mounted() {
@@ -178,51 +178,19 @@ export default {
     initializeTooltips: function () {
       $('[data-toggle="tooltip"]').tooltip();
     },
-    doesPatExist: async function () {
-      const url = `${this.$api.BASE_URL}/${this.$api.URL_PAT_EXISTS}`;
-      const jwt = getToken();
-      try {
-        const response = await this.axios.post(
-          url,
-          {
-            username: this.currentUser.username,
-            organization: this.organization,
-          },
-          {
-            headers: {
-              Authorization: `Bearer ${jwt}`,
-            },
-          },
-        );
-        this.patExists = response.data;
-      } catch (error) {
-        console.log(error);
-        if (error.response && error.response.data) {
-          const errorMessage = error.response.data;
-          this.$toastr.w(
-            errorMessage || this.$t('condition.unsuccessful_action'),
-          );
-        } else {
-          this.$toastr.w(this.$t('condition.unsuccessful_action'));
-        }
-      }
-    },
     updateSettings: async function () {
       await this.setAliasOrganizationSettings();
-      if (this.selected === 'API') {
-        await this.doesPatExist();
+      if (this.selectedAssessmentCreation === 'API') {
+        await this.doesPatExistInDatabase();
         if (!this.patExists && this.pat === '') {
-          this.$toastr.w('PAT is not defined for this organization!');
+          this.$toastr.w(this.$t('message.pat_not_defined_for_organization'));
         } else if (this.patExists && this.pat === '') {
-          this.$toastr.s('PAT has been loaded from database');
+          this.$toastr.s(this.$t('message.pat_loaded_from_database'));
         } else {
           await this.setPatOrganizationSettings();
         }
-        await this.doesPatExist();
+        await this.doesPatExistInDatabase();
       }
-    },
-    validateTags: function () {
-      this.tagsValue = this.tagsValue.map((tag) => tag.replace(/["']/g, ''));
     },
     setAliasOrganizationSettings: async function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_SAVE_AZURE_PROJECT}`;
@@ -233,10 +201,10 @@ export default {
           organization: this.organization,
           tags: this.tagsValue.join(','),
           prefix: this.prefix,
-          useApi: this.selected === 'API',
+          useApi: this.selectedAssessmentCreation === 'API',
           baseURL: this.baseURL,
         });
-        this.$toastr.s('Azure settings updated');
+        this.$toastr.s(this.$t('message.azure_settings_updated'));
         EventBus.$emit('updateFindingAudit');
       } catch (error) {
         console.log(error);
@@ -283,6 +251,35 @@ export default {
         }
       }
     },
+    doesPatExistInDatabase: async function () {
+      const url = `${this.$api.BASE_URL}/${this.$api.URL_PAT_EXISTS}`;
+      const jwt = getToken();
+      try {
+        const response = await this.axios.post(
+          url,
+          {
+            username: this.currentUser.username,
+            organization: this.organization,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${jwt}`,
+            },
+          },
+        );
+        this.patExists = response.data;
+      } catch (error) {
+        console.log(error);
+        if (error.response && error.response.data) {
+          const errorMessage = error.response.data;
+          this.$toastr.w(
+            errorMessage || this.$t('condition.unsuccessful_action'),
+          );
+        } else {
+          this.$toastr.w(this.$t('condition.unsuccessful_action'));
+        }
+      }
+    },
     loadAzureProjectSettings: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.uuid}`;
       this.axios
@@ -296,7 +293,7 @@ export default {
           this.prefix = data.prefix || null;
           this.tagsValue = data.tags.split(',') || [];
           this.baseURL = data.baseURL || 'dev.azure.com';
-          this.doesPatExist();
+          this.doesPatExistInDatabase();
         })
         .catch((error) => {
           if (error.response && error.response.data) {
@@ -317,7 +314,7 @@ export default {
         })
         .then((response) => {
           const data = response.data;
-          this.selected = data || 'URL';
+          this.selectedAssessmentCreation = data || 'URL';
         })
         .catch((error) => {
           if (error.response && error.response.data) {
@@ -329,6 +326,9 @@ export default {
             this.$toastr.w(this.$t('condition.unsuccessful_action'));
           }
         });
+    },
+    validateTags: function () {
+      this.tagsValue = this.tagsValue.map((tag) => tag.replace(/["']/g, ''));
     },
   },
 };

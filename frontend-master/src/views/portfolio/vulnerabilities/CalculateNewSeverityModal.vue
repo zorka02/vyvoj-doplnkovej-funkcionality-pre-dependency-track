@@ -69,8 +69,8 @@
                 v-slot="{ cvssv3AttackVector }"
               >
                 <b-form-radio-group
-                  v-model="cvssv3Vector.av"
-                  :options="cvssv3Options.av"
+                  v-model="cvssV3Vector.av"
+                  :options="cvssV3Options.av"
                   :aria-describedby="cvssv3AttackVector"
                   name="radios-btn-default"
                   v-on:change="generateCvssV3Vector"
@@ -84,8 +84,8 @@
                 v-slot="{ cvssv3AttackComplexity }"
               >
                 <b-form-radio-group
-                  v-model="cvssv3Vector.ac"
-                  :options="cvssv3Options.ac"
+                  v-model="cvssV3Vector.ac"
+                  :options="cvssV3Options.ac"
                   :aria-describedby="cvssv3AttackComplexity"
                   name="radios-btn-default"
                   v-on:change="generateCvssV3Vector"
@@ -99,8 +99,8 @@
                 v-slot="{ cvssv3PrivilegesRequired }"
               >
                 <b-form-radio-group
-                  v-model="cvssv3Vector.pr"
-                  :options="cvssv3Options.pr"
+                  v-model="cvssV3Vector.pr"
+                  :options="cvssV3Options.pr"
                   :aria-describedby="cvssv3PrivilegesRequired"
                   name="radios-btn-default"
                   v-on:change="generateCvssV3Vector"
@@ -114,8 +114,8 @@
                 v-slot="{ cvssv3UserInteraction }"
               >
                 <b-form-radio-group
-                  v-model="cvssv3Vector.ui"
-                  :options="cvssv3Options.ui"
+                  v-model="cvssV3Vector.ui"
+                  :options="cvssV3Options.ui"
                   :aria-describedby="cvssv3UserInteraction"
                   name="radios-btn-default"
                   v-on:change="generateCvssV3Vector"
@@ -131,8 +131,8 @@
                 v-slot="{ cvssv3Scope }"
               >
                 <b-form-radio-group
-                  v-model="cvssv3Vector.s"
-                  :options="cvssv3Options.s"
+                  v-model="cvssV3Vector.s"
+                  :options="cvssV3Options.s"
                   :aria-describedby="cvssv3Scope"
                   name="radios-btn-default"
                   v-on:change="generateCvssV3Vector"
@@ -146,8 +146,8 @@
                 v-slot="{ cvssv3ConfidentialityImpact }"
               >
                 <b-form-radio-group
-                  v-model="cvssv3Vector.c"
-                  :options="cvssv3Options.c"
+                  v-model="cvssV3Vector.c"
+                  :options="cvssV3Options.c"
                   :aria-describedby="cvssv3ConfidentialityImpact"
                   name="radios-btn-default"
                   v-on:change="generateCvssV3Vector"
@@ -161,8 +161,8 @@
                 v-slot="{ cvssv3IntegrityImpact }"
               >
                 <b-form-radio-group
-                  v-model="cvssv3Vector.i"
-                  :options="cvssv3Options.i"
+                  v-model="cvssV3Vector.i"
+                  :options="cvssV3Options.i"
                   :aria-describedby="cvssv3IntegrityImpact"
                   name="radios-btn-default"
                   v-on:change="generateCvssV3Vector"
@@ -176,8 +176,8 @@
                 v-slot="{ cvssv3AvailabilityImpact }"
               >
                 <b-form-radio-group
-                  v-model="cvssv3Vector.a"
-                  :options="cvssv3Options.a"
+                  v-model="cvssV3Vector.a"
+                  :options="cvssV3Options.a"
                   :aria-describedby="cvssv3AvailabilityImpact"
                   name="radios-btn-default"
                   v-on:change="generateCvssV3Vector"
@@ -230,27 +230,12 @@ export default {
       highColor: getStyle('--severity-high'),
       mediumColor: getStyle('--severity-medium'),
       lowColor: getStyle('--severity-low'),
-      selectableAliases: [],
-      affectedVersionAttributions: [],
-      isFirstMount: true,
       vulnerability: {
         vulnId: null,
         source: 'INTERNAL',
         affectedComponents: [],
       },
-      severities: [
-        {
-          value: null,
-          text: this.$i18n.t('severity.derive_from_cvss_or_owasp_rr'),
-        },
-        { value: 'CRITICAL', text: this.$i18n.t('severity.critical') },
-        { value: 'HIGH', text: this.$i18n.t('severity.high') },
-        { value: 'MEDIUM', text: this.$i18n.t('severity.medium') },
-        { value: 'LOW', text: this.$i18n.t('severity.low') },
-        { value: 'INFO', text: this.$i18n.t('severity.info') },
-        { value: 'UNASSIGNED', text: this.$i18n.t('severity.unassigned') },
-      ],
-      cvssv3Vector: {
+      cvssV3Vector: {
         av: null,
         ac: null,
         pr: null,
@@ -265,7 +250,7 @@ export default {
         impactSubScore: 0,
         exploitabilitySubScore: 0,
       },
-      cvssv3Options: {
+      cvssV3Options: {
         av: [
           { text: this.$i18n.t('message.cvss_physical'), value: 'P' },
           { text: this.$i18n.t('message.cvss_local'), value: 'L' },
@@ -360,7 +345,7 @@ export default {
         !this.vulnerability.uuid ||
         (oldVuln.uuid && newVuln.uuid && oldVuln.uuid !== newVuln.uuid)
       ) {
-        this.cvssv3Vector = {
+        this.cvssV3Vector = {
           av: null,
           ac: null,
           pr: null,
@@ -396,13 +381,13 @@ export default {
       this.$emit('cvss-v3', {
         cvssV3Vector: this.generateCvssV3Vector(),
         baseScore: this.cvssV3Score.baseScore,
-        severity: this.computedCvssSeverity(),
+        severity: this.computedCvssV3Severity(),
         impactSubScore: this.cvssV3Score.impactSubScore,
         exploitabilitySubScore: this.cvssV3Score.exploitabilitySubScore,
       });
       this.$root.$emit('bv::hide::modal', 'calculateNewSeverityModal');
     },
-    computedCvssSeverity: function () {
+    computedCvssV3Severity: function () {
       let severity = 'UNASSIGNED';
       if (this.cvssV3Score && this.cvssV3Score.baseScore) {
         if (this.cvssV3Score.baseScore >= 9) {
@@ -427,14 +412,14 @@ export default {
             '',
           );
         });
-        this.cvssv3Vector.ac = vector.AC;
-        this.cvssv3Vector.av = vector.AV;
-        this.cvssv3Vector.pr = vector.PR;
-        this.cvssv3Vector.ui = vector.UI;
-        this.cvssv3Vector.s = vector.S;
-        this.cvssv3Vector.c = vector.C;
-        this.cvssv3Vector.i = vector.I;
-        this.cvssv3Vector.a = vector.A;
+        this.cvssV3Vector.ac = vector.AC;
+        this.cvssV3Vector.av = vector.AV;
+        this.cvssV3Vector.pr = vector.PR;
+        this.cvssV3Vector.ui = vector.UI;
+        this.cvssV3Vector.s = vector.S;
+        this.cvssV3Vector.c = vector.C;
+        this.cvssV3Vector.i = vector.I;
+        this.cvssV3Vector.a = vector.A;
         if (
           this.vulnerability.cvssV3BaseScore &&
           this.vulnerability.cvssV3ImpactSubScore &&
@@ -453,32 +438,32 @@ export default {
     },
     generateCvssV3Vector: function () {
       if (
-        this.cvssv3Vector.av != null &&
-        this.cvssv3Vector.ac != null &&
-        this.cvssv3Vector.pr != null &&
-        this.cvssv3Vector.ui != null &&
-        this.cvssv3Vector.s != null &&
-        this.cvssv3Vector.c != null &&
-        this.cvssv3Vector.i != null &&
-        this.cvssv3Vector.a != null
+        this.cvssV3Vector.av != null &&
+        this.cvssV3Vector.ac != null &&
+        this.cvssV3Vector.pr != null &&
+        this.cvssV3Vector.ui != null &&
+        this.cvssV3Vector.s != null &&
+        this.cvssV3Vector.c != null &&
+        this.cvssV3Vector.i != null &&
+        this.cvssV3Vector.a != null
       ) {
         let vector =
           '(AV:' +
-          this.cvssv3Vector.av +
+          this.cvssV3Vector.av +
           '/AC:' +
-          this.cvssv3Vector.ac +
+          this.cvssV3Vector.ac +
           '/PR:' +
-          this.cvssv3Vector.pr +
+          this.cvssV3Vector.pr +
           '/UI:' +
-          this.cvssv3Vector.ui +
+          this.cvssV3Vector.ui +
           '/S:' +
-          this.cvssv3Vector.s +
+          this.cvssV3Vector.s +
           '/C:' +
-          this.cvssv3Vector.c +
+          this.cvssV3Vector.c +
           '/I:' +
-          this.cvssv3Vector.i +
+          this.cvssV3Vector.i +
           '/A:' +
-          this.cvssv3Vector.a +
+          this.cvssV3Vector.a +
           ')';
 
         this.retrieveCvssV3Score(vector);
@@ -504,11 +489,11 @@ export default {
           console.log(error);
         });
     },
-    passCvssScore: function (vector) {
+    passCvssV3Score: function (vector) {
       this.$emit('cvss-v3', {
         cvssV3Vector: vector,
         baseScore: this.cvssV3Score.baseScore,
-        severity: this.computedCvssSeverity(),
+        severity: this.computedCvssV3Severity(),
         impactSubScore: this.cvssV3Score.impactSubScore,
         exploitabilitySubScore: this.cvssV3Score.exploitabilitySubScore,
       });
@@ -532,7 +517,7 @@ export default {
         impactSubScore: 0,
         exploitabilitySubScore: 0,
       };
-      this.cvssv3Vector = {
+      this.cvssV3Vector = {
         av: null,
         ac: null,
         pr: null,
@@ -543,7 +528,7 @@ export default {
         a: null,
       };
       this.vulnerability = {
-        vulnId: null, // This has to be null on initial load so that the vulnId gets populated.
+        vulnId: null,
       };
     },
   },

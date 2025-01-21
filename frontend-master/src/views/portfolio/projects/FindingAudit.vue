@@ -860,6 +860,155 @@ export default {
         this.size = '0';
       }
     },
+    createAssessmentWithAPIMethod: async function () {
+      const url = `${this.$api.BASE_URL}/${this.$api.URL_CREATE_ASSESSMENT}`;
+      const pageUrl = window.location.href;
+      const comment = `<br><br>This work item has been created from Dependency Track at address ${pageUrl}`;
+      const jwt = getToken();
+
+
+      try {
+        await this.axios.post(
+          url,
+          {
+            projectUUID: this.projectUuid,
+            component: this.finding.component.name,
+            vulnerability: this.finding.vulnerability.vulnId,
+            analysisDetails: this.analysisDetails || '',
+            comment: this.comment + comment || comment,
+            title: this.title || '',
+            description: this.finding.vulnerability.description,
+            severity: this.severity || this.vulnerability.severity,
+            username: this.currentUser.username,
+            priority: this.priority || '1',
+            size: this.size || 0,
+            prefix: this.prefix || '',
+            tags: this.tagsValue.join(','),
+            baseScore: this.baseScore || '',
+            componentVersion: this.finding.component.version || '',
+            cvssV3Vector:
+              this.cvssV3Vector || this.vulnerability.cvssV3Vector || '',
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${jwt}`,
+            },
+          },
+        );
+
+        this.assessmentCreationAuditTrail();
+        this.loadAssessmentLink();
+      } catch (error) {
+        console.log(error);
+        if (error.response && error.response.data) {
+          const errorMessage = error.response.data;
+          this.$toastr.w(
+            errorMessage || this.$t('condition.unsuccessful_action'),
+          );
+        } else {
+          this.$toastr.w(this.$t('condition.unsuccessful_action'));
+        }
+      }
+    },
+    createAssessmentWithURLMethod: async function () {
+      let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.projectUuid}`;
+      const jwt = getToken();
+
+      let response, responseData;
+      try {
+        response = await this.axios.post(url, {
+          headers: {
+            Authorization: `Bearer ${jwt}`,
+          },
+        });
+        responseData = await response.data;
+      } catch (error) {
+        if (error.response && error.response.data) {
+          const errorMessage = error.response.data;
+          this.$toastr.w(
+            errorMessage || this.$t('condition.unsuccessful_action'),
+          );
+        } else {
+          this.$toastr.w(this.$t('condition.unsuccessful_action'));
+        }
+        return;
+      }
+
+      let baseURL = responseData.baseURL || 'dev.azure.com';
+
+      const organizationName = responseData.organization;
+      const projectName = responseData.azureAlias;
+
+      if (!organizationName || !projectName) {
+        this.$toastr.w(this.$t('organization_or_project_missing'));
+        return;
+      }
+
+      let severity;
+
+      if (
+        this.vulnerability.severity === 'CRITICAL' ||
+        this.severity === 'CRITICAL'
+      ) {
+        severity = '1 - Critical';
+      } else if (
+        this.vulnerability.severity === 'HIGH' ||
+        this.severity === 'HIGH'
+      ) {
+        severity = '2 - High';
+      } else if (
+        this.vulnerability.severity === 'MEDIUM' ||
+        this.severity === 'MEDIUM'
+      ) {
+        severity = '3 - Medium';
+      } else if (
+        this.vulnerability.severity === 'LOW' ||
+        this.severity === 'LOW'
+      ) {
+        severity = '4 - Low';
+      } else if (
+        this.vulnerability.severity === 'UNASSIGNED' ||
+        this.severity === 'UNASSIGNED'
+      ) {
+        severity = '5 - Unassigned';
+      }
+
+      let pageUrl = window.location.href;
+      const moment = require('moment-timezone');
+
+      let time = `<div>${moment.utc().format('DD.MM.YYYY HH:mm')} UTC</div>`;
+      let comment = `<br><br>This work item has been created from Dependency Track at address ${pageUrl}`;
+
+      const fields = {
+        '[System.Title]': `${this.prefix} : ${this.title}`,
+        '[System.Description]': this.finding.vulnerability.description,
+        '[Microsoft.VSTS.Common.Severity]': severity,
+        '[Microsoft.VSTS.Scheduling.Size]': this.size,
+        '[Microsoft.VSTS.Common.Priority]': this.priority,
+        '[System.Tags]': this.tagsValue.join(';'),
+        '[Custom.BUG_ANALYSIS]': time + this.comment + comment,
+        '[Custom.DetailsDT]': this.analysisDetails,
+        '[Custom.CVSSVECTOR]': (this.cvssV3Vector =
+          this.cvssV3Vector || this.vulnerability.cvssV3Vector),
+      };
+
+      baseURL = baseURL.trim().replace(/^https:\/\//, '');
+      url = `https://${baseURL}/${organizationName}/${projectName}/_workItems/create/BUG_DT`;
+
+      const queryParams = new URLSearchParams(fields).toString();
+      const completeUrl = `${url}?${queryParams}`;
+
+      const stringSize = new Blob([completeUrl]).size;
+
+      if (stringSize > 3072) {
+        this.$root.$emit('bv::show::modal', 'urlSizeExceededModal');
+        return;
+      }
+
+      window.open(completeUrl, '_blank');
+
+      this.$root.$emit('bv::show::modal', 'workItemIdModal');
+    },
     createAssessmentLinkWithURLMethod: async function (value) {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.projectUuid}`;
       const jwt = getToken();
@@ -887,8 +1036,10 @@ export default {
 
       const organizationName = responseData.organization;
       const projectName = responseData.azureAlias;
+      let baseURL = responseData.baseURL || 'dev.azure.com';
 
-      this.assessmentLink = `https://dev.azure.com/${organizationName}/${projectName}/_workitems/edit/${value.workItemId}/`;
+      baseURL = baseURL.trim().replace(/^https:\/\//, '');
+      this.assessmentLink = `https://${baseURL}/${organizationName}/${projectName}/_workitems/edit/${value.workItemId}/`;
 
       url = `${this.$api.BASE_URL}/${this.$api.URL_SAVE_WORK_ITEM_LINK}`;
       try {
@@ -1011,7 +1162,7 @@ export default {
               this.$refs.new_severity.retrieveCvssV3Score(
                 this.cvssV3Vector,
                 () => {
-                  this.$refs.new_severity.passCvssScore(this.cvssV3Vector);
+                  this.$refs.new_severity.passCvssV3Score(this.cvssV3Vector);
                 },
               );
             }
@@ -1029,155 +1180,6 @@ export default {
           }
         });
     },
-    createAssessmentWithURLMethod: async function () {
-      let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.projectUuid}`;
-      const jwt = getToken();
-
-      let response, responseData;
-      try {
-        response = await this.axios.post(url, {
-          headers: {
-            Authorization: `Bearer ${jwt}`,
-          },
-        });
-        responseData = await response.data;
-      } catch (error) {
-        if (error.response && error.response.data) {
-          const errorMessage = error.response.data;
-          this.$toastr.w(
-            errorMessage || this.$t('condition.unsuccessful_action'),
-          );
-        } else {
-          this.$toastr.w(this.$t('condition.unsuccessful_action'));
-        }
-        return;
-      }
-
-      let baseURL = responseData.baseURL || 'dev.azure.com';
-
-      const organizationName = responseData.organization;
-      const projectName = responseData.azureAlias;
-
-      if (!organizationName || !projectName) {
-        this.$toastr.w(this.$t('organization_or_project_missing'));
-        return;
-      }
-
-      let severity;
-
-      if (
-        this.vulnerability.severity === 'CRITICAL' ||
-        this.severity === 'CRITICAL'
-      ) {
-        severity = '1 - Critical';
-      } else if (
-        this.vulnerability.severity === 'HIGH' ||
-        this.severity === 'HIGH'
-      ) {
-        severity = '2 - High';
-      } else if (
-        this.vulnerability.severity === 'MEDIUM' ||
-        this.severity === 'MEDIUM'
-      ) {
-        severity = '3 - Medium';
-      } else if (
-        this.vulnerability.severity === 'LOW' ||
-        this.severity === 'LOW'
-      ) {
-        severity = '4 - Low';
-      } else if (
-        this.vulnerability.severity === 'UNASSIGNED' ||
-        this.severity === 'UNASSIGNED'
-      ) {
-        severity = '5 - Unassigned';
-      }
-
-      let pageUrl = window.location.href;
-      const moment = require('moment-timezone');
-
-      let time = `<div>${moment.utc().format('DD.MM.YYYY HH:mm')} UTC</div>`;
-      let sourceLink = `<br><br>This work item has been created from Dependency Track at address <a>${pageUrl}</a>`;
-
-      const fields = {
-        '[System.Title]': `${this.prefix} : ${this.title}`,
-        '[System.Description]': this.finding.vulnerability.description,
-        '[Microsoft.VSTS.Common.Severity]': severity,
-        '[Microsoft.VSTS.Scheduling.Size]': this.size,
-        '[Microsoft.VSTS.Common.Priority]': this.priority,
-        '[System.Tags]': this.tagsValue.join(';'),
-        '[Custom.BUG_ANALYSIS]': time + this.comment + sourceLink,
-        '[Custom.DetailsDT]': this.analysisDetails,
-        '[Custom.CVSSVECTOR]': (this.cvssV3Vector =
-          this.cvssV3Vector || this.vulnerability.cvssV3Vector),
-      };
-
-      baseURL = baseURL.trim().replace(/^https:\/\//, '');
-      url = `https://${baseURL}/${organizationName}/${projectName}/_workItems/create/BUG_DT`;
-
-      const queryParams = new URLSearchParams(fields).toString();
-      const completeUrl = `${url}?${queryParams}`;
-
-      const stringSize = new Blob([completeUrl]).size;
-
-      if (stringSize > 3072) {
-        this.$root.$emit('bv::show::modal', 'urlSizeExceededModal');
-        return;
-      }
-
-      window.open(completeUrl, '_blank');
-
-      this.$root.$emit('bv::show::modal', 'workItemIdModal');
-    },
-    createAssessmentWithAPIMethod: async function () {
-      const url = `${this.$api.BASE_URL}/${this.$api.URL_CREATE_ASSESSMENT}`;
-      const pageUrl = window.location.href;
-      const sourceLink = `<br><br>This work item has been created from Dependency Track at address <a>${pageUrl}</a>`;
-      const jwt = getToken();
-
-
-      try {
-        await this.axios.post(
-          url,
-          {
-            projectUUID: this.projectUuid,
-            component: this.finding.component.name,
-            vulnerability: this.finding.vulnerability.vulnId,
-            analysisDetails: this.analysisDetails || '',
-            comment: this.comment + sourceLink || sourceLink,
-            title: this.title || '',
-            description: this.finding.vulnerability.description,
-            severity: this.severity || this.vulnerability.severity,
-            username: this.currentUser.username,
-            priority: this.priority || '1',
-            size: this.size || 0,
-            prefix: this.prefix || '',
-            tags: this.tagsValue.join(','),
-            baseScore: this.baseScore || '',
-            componentVersion: this.finding.component.version || '',
-            cvssV3Vector:
-              this.cvssV3Vector || this.vulnerability.cvssV3Vector || '',
-          },
-          {
-            headers: {
-              Authorization: `Bearer ${jwt}`,
-            },
-          },
-        );
-
-        this.assessmentCreationAuditTrail();
-        this.loadAssessmentLink();
-      } catch (error) {
-        console.log(error);
-        if (error.response && error.response.data) {
-          const errorMessage = error.response.data;
-          this.$toastr.w(
-            errorMessage || this.$t('condition.unsuccessful_action'),
-          );
-        } else {
-          this.$toastr.w(this.$t('condition.unsuccessful_action'));
-        }
-      }
-    },
     assessmentCreationAuditTrail: function () {
       this.callRestEndpoint(
         this.analysisState,
@@ -1189,8 +1191,7 @@ export default {
       );
     },
     validateTags: function () {
-      this.tagsValue = this.tagsValue.map((tag) => tag.replace(/"/g, ''));
-      this.tagsValue = this.tagsValue.map((tag) => tag.replace(/'/g, ''));
+      this.tagsValue = this.tagsValue.map((tag) => tag.replace(/["']/g, ''));
     },
   },
   beforeMount() {
