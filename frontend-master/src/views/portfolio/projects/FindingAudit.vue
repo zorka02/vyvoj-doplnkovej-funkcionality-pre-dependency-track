@@ -290,7 +290,7 @@
         </b-form-group>
 
         <b-form-group
-          label="$t('message.assessment_link')"
+          :label="$t('message.assessment_link')"
           label-for="assessment-link"
           style="width: 100%"
           v-if="assessmentLink && assessmentLink.length > 0"
@@ -863,7 +863,7 @@ export default {
     createAssessmentWithAPIMethod: async function () {
       const url = `${this.$api.BASE_URL}/${this.$api.URL_CREATE_ASSESSMENT}`;
       const pageUrl = window.location.href;
-      const comment = `<br><br>This work item has been created from Dependency Track at address ${pageUrl}`;
+      const comment = `<br><br>This work item has been created from Dependency Track at address <a>${pageUrl}</a>`;
       const jwt = getToken();
 
 
@@ -977,7 +977,7 @@ export default {
       const moment = require('moment-timezone');
 
       let time = `<div>${moment.utc().format('DD.MM.YYYY HH:mm')} UTC</div>`;
-      let comment = `<br><br>This work item has been created from Dependency Track at address ${pageUrl}`;
+      let comment = `<br><br>This work item has been created from Dependency Track at address <a>${pageUrl}</a>`;
 
       const fields = {
         '[System.Title]': `${this.prefix} : ${this.title}`,

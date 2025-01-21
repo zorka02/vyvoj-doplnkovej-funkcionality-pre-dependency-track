@@ -62,6 +62,7 @@ export default {
     saveWorkItemURL: function () {
       if (this.workItemId === '') {
         this.$toastr.w(this.$t('admin.work_item_id_required'));
+        return;
       }
       this.$emit('work-item-updated', { workItemId: this.workItemId });
       this.$root.$emit('bv::hide::modal', 'workItemIdModal');
