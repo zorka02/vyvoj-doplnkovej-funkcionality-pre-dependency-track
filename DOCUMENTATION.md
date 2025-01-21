@@ -24,14 +24,15 @@ This method requires Azure DevOps organization, and the name of the correspondin
 
 After creating a custom assessment, the user can click the "Create Assessment (URL)" button to open a pre-filled new work item form in a separate tab.
 
+To register a new work item in Dependency-Track, copy the ID of newly created work item and enter it in the corresponding field in modal, which is opened after pressing the "Create Assessment (URL)" button. 
 
 #### Method comparison
-| Azure DevOps API method                            | Custom URL method                                                                     |
-|----------------------------------------------------|---------------------------------------------------------------------------------------|
-| Requires a user's PAT to function                  | Doesn't require a PAT                                                                 |
-| Less secure - security risk of PAT exposal         | More secure                                                                           |
-| Generally more standard way of connecting services | Less standard way of connecting services                                              |
-| No query limits                                    | Has a query limit of 3000 characters - URL doesn't function if this limit is exceeded |
+| Azure DevOps API method                                       | Custom URL method                                                       |
+|---------------------------------------------------------------|-------------------------------------------------------------------------|
+| Requires a user's Personal Access Token to function           | Doesn't require a Personal Access Token                                 |
+| Less secure - security risk of Personal Access Token exposure | More secure                                                             |
+| Standard way of connecting services                           | Less standard way of connecting services                                |
+| No query limits                                               | Has a query limit of 3kB - URL doesn't function if the limit is exceeded |
   
 
 

@@ -15,15 +15,17 @@
         />
         <div style="margin-bottom: 1rem; width: 50%">
           <label for="tags-azure"> Tags </label>
-          <b-form-tags input-id="tags-azure" v-model="tagsValue"> </b-form-tags>
+          <b-form-tags
+            input-id="tags-azure"
+            v-model="tagsValue"
+            @input="validateTags"
+          >
+          </b-form-tags>
         </div>
 
         <hr class="hr-line" style="margin-top: 1rem; width: 50%; float: left" />
 
         <div style="clear: both; align-items: center; display: flex; gap: 1rem">
-
-
-
           <b-input-group-form-input
             style="width: 50%"
             id="base-url-input"
@@ -86,9 +88,12 @@
           />
         </div>
 
-        <b-form-group :label="$t('message.azure_assessment_creation_method')" v-slot="{ ariaDescribedby }">
+        <b-form-group
+          :label="$t('message.azure_assessment_creation_method')"
+          v-slot="{ ariaDescribedby }"
+        >
           <b-form-radio-group
-            v-model="selected"
+            v-model="selectedAssessmentCreation"
             :aria-describedby="ariaDescribedby"
             name="some-radios"
           >
@@ -100,26 +105,22 @@
             </b-form-radio>
           </b-form-radio-group>
         </b-form-group>
-        <!--        <div class="mt-3">-->
-        <!--          Selected: <strong>{{ selected }}</strong>-->
-        <!--        </div>-->
+
         <div
-          v-if="selected === 'API'"
+          v-if="selectedAssessmentCreation === 'API'"
           style="font-size: 1rem; font-weight: bold"
         >
           <div v-if="patExists" style="color: lightgreen">
             <i class="fa fa-check-circle" />
-            PAT is already set up in this project. If you wish set up a new PAT,
-            you can enter it below.
+            {{ $t('message.pat_does_not_exist_in_database') }}
           </div>
           <div v-else style="color: red">
             <i class="fa fa-exclamation-circle" />
-            No PAT is set up for this project yet. Please enter a PAT if you
-            wish to create assessments through API.
+            {{ $t('message.pat_exists_in_database') }}
           </div>
         </div>
 
-        <b-form-group :disabled="selected !== 'API'">
+        <b-form-group :disabled="selectedAssessmentCreation !== 'API'">
           <b-input-group-form-input
             style="width: 80%"
             id="api-key-input"
@@ -147,9 +148,9 @@
 import $ from 'jquery';
 import permissionsMixin from '../../../mixins/permissionsMixin';
 import BInputGroupFormInput from '@/forms/BInputGroupFormInput.vue';
-import { getToken } from '@/shared/permissions';
 import globalVarsMixin from '@/mixins/globalVarsMixin';
 import EventBus from '@/shared/eventbus';
+import { getToken } from '@/shared/permissions';
 
 export default {
   components: { BInputGroupFormInput },
@@ -159,15 +160,15 @@ export default {
   },
   data() {
     return {
-      data: [],
       organization: null,
       alias: null,
-      pat: '',
-      selected: 'URL',
-      prefix: '',
-      tagsValue: [],
       patExists: false,
+      data: [],
+      tagsValue: [],
+      pat: '',
+      prefix: '',
       baseURL: '',
+      selectedAssessmentCreation: 'URL',
     };
   },
   mounted() {
@@ -177,51 +178,19 @@ export default {
     initializeTooltips: function () {
       $('[data-toggle="tooltip"]').tooltip();
     },
-    doesPatExist: async function () {
-      let url = `${this.$api.BASE_URL}/${this.$api.URL_PAT_EXISTS}`;
-      const jwt = getToken();
-      let response;
-      try {
-        response = await this.axios.post(
-          url,
-          {
-            username: this.currentUser.username,
-            organization: this.organization,
-          },
-          {
-            headers: {
-              Authorization: `Bearer ${jwt}`,
-            },
-          },
-        );
-        this.patExists = response.data;
-      } catch (error) {
-        console.log(error);
-        if (error.response && error.response.data) {
-          const errorMessage = error.response.data;
-
-          this.$toastr.w(
-            errorMessage || this.$t('condition.unsuccessful_action'),
-          );
-        } else {
-          this.$toastr.w(this.$t('condition.unsuccessful_action'));
-        }
-      }
-    },
     updateSettings: async function () {
       await this.setAliasOrganizationSettings();
-      if (this.selected === 'API') {
-        await this.doesPatExist();
+      if (this.selectedAssessmentCreation === 'API') {
+        await this.doesPatExistInDatabase();
         if (!this.patExists && this.pat === '') {
-          this.$toastr.w('PAT is not defined for this organization!');
+          this.$toastr.w(this.$t('message.pat_not_defined_for_organization'));
         } else if (this.patExists && this.pat === '') {
-          this.$toastr.s('PAT has been loaded from database');
+          this.$toastr.s(this.$t('message.pat_loaded_from_database'));
         } else {
           await this.setPatOrganizationSettings();
         }
-        await this.doesPatExist();
+        await this.doesPatExistInDatabase();
       }
-      // loadAzureSettings();
     },
     setAliasOrganizationSettings: async function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_SAVE_AZURE_PROJECT}`;
@@ -232,10 +201,10 @@ export default {
           organization: this.organization,
           tags: this.tagsValue.join(','),
           prefix: this.prefix,
-          useApi: this.selected === 'API',
+          useApi: this.selectedAssessmentCreation === 'API',
           baseURL: this.baseURL,
         });
-        this.$toastr.s('Azure settings updated');
+        this.$toastr.s(this.$t('message.azure_settings_updated'));
         EventBus.$emit('updateFindingAudit');
       } catch (error) {
         console.log(error);
@@ -282,6 +251,35 @@ export default {
         }
       }
     },
+    doesPatExistInDatabase: async function () {
+      const url = `${this.$api.BASE_URL}/${this.$api.URL_PAT_EXISTS}`;
+      const jwt = getToken();
+      try {
+        const response = await this.axios.post(
+          url,
+          {
+            username: this.currentUser.username,
+            organization: this.organization,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${jwt}`,
+            },
+          },
+        );
+        this.patExists = response.data;
+      } catch (error) {
+        console.log(error);
+        if (error.response && error.response.data) {
+          const errorMessage = error.response.data;
+          this.$toastr.w(
+            errorMessage || this.$t('condition.unsuccessful_action'),
+          );
+        } else {
+          this.$toastr.w(this.$t('condition.unsuccessful_action'));
+        }
+      }
+    },
     loadAzureProjectSettings: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.uuid}`;
       this.axios
@@ -295,7 +293,7 @@ export default {
           this.prefix = data.prefix || null;
           this.tagsValue = data.tags.split(',') || [];
           this.baseURL = data.baseURL || 'dev.azure.com';
-          this.doesPatExist();
+          this.doesPatExistInDatabase();
         })
         .catch((error) => {
           if (error.response && error.response.data) {
@@ -316,8 +314,7 @@ export default {
         })
         .then((response) => {
           const data = response.data;
-          //console.log(data);
-          this.selected = data || 'URL';
+          this.selectedAssessmentCreation = data || 'URL';
         })
         .catch((error) => {
           if (error.response && error.response.data) {
@@ -329,6 +326,9 @@ export default {
             this.$toastr.w(this.$t('condition.unsuccessful_action'));
           }
         });
+    },
+    validateTags: function () {
+      this.tagsValue = this.tagsValue.map((tag) => tag.replace(/["']/g, ''));
     },
   },
 };

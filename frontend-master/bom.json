@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.3",
-  "serialNumber": "urn:uuid:fe8130e5-9ec5-4f79-a50e-9902a8d97e91",
+  "serialNumber": "urn:uuid:c553ae9f-ce21-4c79-b9e0-256244b3d817",
   "version": 1,
   "metadata": {
-    "timestamp": "2025-01-17T09:07:36.975Z",
+    "timestamp": "2025-01-21T09:08:58.748Z",
     "tools": [
       {
         "vendor": "CycloneDX",
@@ -252,6 +252,36 @@
         {
           "type": "vcs",
           "url": "git+https://github.com/imcvampire/vue-axios.git"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/moment-timezone@0.5.46",
+      "author": "Tim Wood",
+      "name": "moment-timezone",
+      "version": "0.5.46",
+      "description": "Parse and display moments in any timezone.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/moment-timezone@0.5.46",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "http://momentjs.com/timezone/"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/moment/moment-timezone/issues"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/moment/moment-timezone.git"
         }
       ]
     },
@@ -612,6 +642,36 @@
         {
           "type": "vcs",
           "url": "git+https://github.com/logaretm/vee-validate.git"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/moment@2.30.1",
+      "author": "Iskren Ivov Chernev",
+      "name": "moment",
+      "version": "2.30.1",
+      "description": "Parse, validate, manipulate, and display dates",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/moment@2.30.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://momentjs.com"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/moment/moment/issues"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/moment/moment.git"
         }
       ]
     },
@@ -1412,9 +1472,9 @@
         "pkg:npm/core-js@3.36.1",
         "pkg:npm/vue-toastr@2.1.2",
         "pkg:npm/flexver@1.1.1",
-        "pkg:npm/jquery@3.7.1",
         "pkg:npm/bootstrap-table@1.22.6",
         "pkg:npm/vue-axios@3.5.2",
+        "pkg:npm/moment-timezone@0.5.46",
         "pkg:npm/%40coreui/coreui-plugin-chartjs-custom-tooltips@1.3.1",
         "pkg:npm/vue-page-title@1.3.0",
         "pkg:npm/vue-loader@15.10.1",
@@ -1451,10 +1511,13 @@
       "ref": "pkg:npm/flexver@1.1.1"
     },
     {
-      "ref": "pkg:npm/jquery@3.7.1"
+      "ref": "pkg:npm/bootstrap-table@1.22.6",
+      "dependsOn": [
+        "pkg:npm/jquery@3.7.1"
+      ]
     },
     {
-      "ref": "pkg:npm/bootstrap-table@1.22.6"
+      "ref": "pkg:npm/jquery@3.7.1"
     },
     {
       "ref": "pkg:npm/vue-axios@3.5.2",
@@ -1463,10 +1526,15 @@
       ]
     },
     {
+      "ref": "pkg:npm/moment-timezone@0.5.46",
+      "dependsOn": [
+        "pkg:npm/moment@2.30.1"
+      ]
+    },
+    {
       "ref": "pkg:npm/axios@1.7.4",
       "dependsOn": [
-        "pkg:npm/buffer@4.9.2",
-        "pkg:npm/process@0.11.10"
+        "pkg:npm/buffer@4.9.2"
       ]
     },
     {
@@ -1492,7 +1560,8 @@
     {
       "ref": "pkg:npm/bootstrap-vue@2.23.1",
       "dependsOn": [
-        "pkg:npm/portal-vue@2.1.7"
+        "pkg:npm/portal-vue@2.1.7",
+        "pkg:npm/process@0.11.10"
       ]
     },
     {
@@ -1527,6 +1596,9 @@
     },
     {
       "ref": "pkg:npm/vee-validate@3.4.15"
+    },
+    {
+      "ref": "pkg:npm/moment@2.30.1"
     },
     {
       "ref": "pkg:npm/moment@2.29.4",

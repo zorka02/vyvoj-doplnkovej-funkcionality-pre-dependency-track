@@ -120,17 +120,18 @@ public class AzureDevOpsWorkItemsService {
               continue;
 
             newValue = fieldValuePair.fieldValue();
+            if(newValue != null) newValue = newValue.replace("\"","'");
 
-            if (fieldValuePair.fieldName().equals("Custom.REPRO_STEPS")) fieldValuePair.setFieldValue(newValue.replace("\"","'") + "<br><br>" + reproTable.replace("\"","'"));
-            else fieldValuePair.setFieldValue(newValue.replace("\"","'") + "<br><br>" + analysis);
+            if (fieldValuePair.fieldName().equals("Custom.REPRO_STEPS")) fieldValuePair.setFieldValue(newValue + "<br><br>" + reproTable.replace("\"","'"));
+            else fieldValuePair.setFieldValue(newValue + "<br><br>" + analysis);
         }
     }
 
-    public static int getWorkItemID(String organization, String project, String pat, WorkItemObject workItemObject) throws ConnectionException, AzureWorkItemException {
+    public static int getWorkItemID(String baseURl, String organization, String project, String pat, WorkItemObject workItemObject) throws ConnectionException, AzureWorkItemException {
 
         try (HttpClient client = HttpClient.newHttpClient()) {
 
-            String  url = buildSelectWorkItemUrl(organization, project);
+            String  url = buildSelectWorkItemUrl(baseURl,organization, project);
 
             int workItemID = DatabaseResource.getWorkItemID(workItemObject);
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<bom xmlns="http://cyclonedx.org/schema/bom/1.3" serialNumber="urn:uuid:fe8130e5-9ec5-4f79-a50e-9902a8d97e91" version="1">
+<bom xmlns="http://cyclonedx.org/schema/bom/1.3" serialNumber="urn:uuid:c553ae9f-ce21-4c79-b9e0-256244b3d817" version="1">
   <metadata>
-    <timestamp>2025-01-17T09:07:36.975Z</timestamp>
+    <timestamp>2025-01-21T09:08:58.748Z</timestamp>
     <tools>
       <tool>
         <vendor>CycloneDX</vendor>
@@ -193,6 +193,29 @@
         </reference>
         <reference type="vcs">
           <url>git+https://github.com/imcvampire/vue-axios.git</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:npm/moment-timezone@0.5.46">
+      <author>Tim Wood</author>
+      <name>moment-timezone</name>
+      <version>0.5.46</version>
+      <description><![CDATA[Parse and display moments in any timezone.]]></description>
+      <licenses>
+        <license>
+          <id>MIT</id>
+        </license>
+      </licenses>
+      <purl>pkg:npm/moment-timezone@0.5.46</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>http://momentjs.com/timezone/</url>
+        </reference>
+        <reference type="issue-tracker">
+          <url>https://github.com/moment/moment-timezone/issues</url>
+        </reference>
+        <reference type="vcs">
+          <url>git+https://github.com/moment/moment-timezone.git</url>
         </reference>
       </externalReferences>
     </component>
@@ -469,6 +492,29 @@
         </reference>
         <reference type="vcs">
           <url>git+https://github.com/logaretm/vee-validate.git</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:npm/moment@2.30.1">
+      <author>Iskren Ivov Chernev</author>
+      <name>moment</name>
+      <version>2.30.1</version>
+      <description><![CDATA[Parse, validate, manipulate, and display dates]]></description>
+      <licenses>
+        <license>
+          <id>MIT</id>
+        </license>
+      </licenses>
+      <purl>pkg:npm/moment@2.30.1</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://momentjs.com</url>
+        </reference>
+        <reference type="issue-tracker">
+          <url>https://github.com/moment/moment/issues</url>
+        </reference>
+        <reference type="vcs">
+          <url>git+https://github.com/moment/moment.git</url>
         </reference>
       </externalReferences>
     </component>
@@ -1081,9 +1127,9 @@
       <dependency ref="pkg:npm/core-js@3.36.1"/>
       <dependency ref="pkg:npm/vue-toastr@2.1.2"/>
       <dependency ref="pkg:npm/flexver@1.1.1"/>
-      <dependency ref="pkg:npm/jquery@3.7.1"/>
       <dependency ref="pkg:npm/bootstrap-table@1.22.6"/>
       <dependency ref="pkg:npm/vue-axios@3.5.2"/>
+      <dependency ref="pkg:npm/moment-timezone@0.5.46"/>
       <dependency ref="pkg:npm/%40coreui/coreui-plugin-chartjs-custom-tooltips@1.3.1"/>
       <dependency ref="pkg:npm/vue-page-title@1.3.0"/>
       <dependency ref="pkg:npm/vue-loader@15.10.1"/>
@@ -1114,14 +1160,18 @@
     </dependency>
     <dependency ref="pkg:npm/vue-toastr@2.1.2"/>
     <dependency ref="pkg:npm/flexver@1.1.1"/>
+    <dependency ref="pkg:npm/bootstrap-table@1.22.6">
+      <dependency ref="pkg:npm/jquery@3.7.1"/>
+    </dependency>
     <dependency ref="pkg:npm/jquery@3.7.1"/>
-    <dependency ref="pkg:npm/bootstrap-table@1.22.6"/>
     <dependency ref="pkg:npm/vue-axios@3.5.2">
       <dependency ref="pkg:npm/webpack@4.46.0"/>
     </dependency>
+    <dependency ref="pkg:npm/moment-timezone@0.5.46">
+      <dependency ref="pkg:npm/moment@2.30.1"/>
+    </dependency>
     <dependency ref="pkg:npm/axios@1.7.4">
       <dependency ref="pkg:npm/buffer@4.9.2"/>
-      <dependency ref="pkg:npm/process@0.11.10"/>
     </dependency>
     <dependency ref="pkg:npm/buffer@4.9.2">
       <dependency ref="pkg:npm/base64-js@1.5.1"/>
@@ -1134,6 +1184,7 @@
     <dependency ref="pkg:npm/vue-loader@15.10.1"/>
     <dependency ref="pkg:npm/bootstrap-vue@2.23.1">
       <dependency ref="pkg:npm/portal-vue@2.1.7"/>
+      <dependency ref="pkg:npm/process@0.11.10"/>
     </dependency>
     <dependency ref="pkg:npm/portal-vue@2.1.7"/>
     <dependency ref="pkg:npm/vue-chartjs@3.5.1">
@@ -1149,6 +1200,7 @@
       <dependency ref="pkg:npm/popper.js@1.16.1"/>
     </dependency>
     <dependency ref="pkg:npm/vee-validate@3.4.15"/>
+    <dependency ref="pkg:npm/moment@2.30.1"/>
     <dependency ref="pkg:npm/moment@2.29.4">
       <dependency ref="pkg:npm/webpack@4.46.0"/>
     </dependency>
