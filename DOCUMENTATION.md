@@ -35,8 +35,15 @@ To register a new work item in Dependency-Track, copy the ID of newly created wo
 | No query limits                                               | Has a query limit of 3kB - URL doesn't function if the limit is exceeded |
   
 
+## Restrictions
 
+### Azure DevOps API method
 
+### New work item URL method
+
+- Azure DevOps has a path size limitation of 3kB.
+
+- There is no way to update an existing work item using the URL method.
 
 ## General setup
 
@@ -230,6 +237,12 @@ Package containing main classes for managing added functionality.
 #### [AzureResource](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/resources/AzureResource.java)
 
 #### [DatabaseResource](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/resources/DatabaseResource.java)
+
+## Database
+
+### ERD
+
+![ERDDatabase.png](ERDDatabase.png)
 
 
 ## Frontend (frontend-master)
