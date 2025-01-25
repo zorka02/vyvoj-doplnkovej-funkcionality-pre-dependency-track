@@ -71,10 +71,8 @@ and filling work item fields.
 1. **`createAssessmentWithAPIMethod()`**
 
     - Can be only used when assessment creation method is set to 'API'.
-
     - Calls the back-end
-     on path **api/custom/azure/createBug** with input fields needed for filling the work item. 
-
+     on path **api/custom/azure/createBug** to create an Azure work item and filling its fields with input values.
    - After calling the back-end, it calls `assessmentCreationAuditTrail()` for creating an entry in
        audit trail to record the assessment creation and `loadAssessmentLink()` for loading the link of the newly
        created work item.
@@ -83,30 +81,23 @@ and filling work item fields.
 2. **`createAssessmentWithURLMethod()`**
 
    - Can be only used when assessment creation method is set to 'URL'.
-   
    - Calls the back-end on path
    **api/custom/postgres/getProjectInfo** in order to receive values for current organization name, project name and custom
   url.
-   
    - Constructs the link of a to-be-created work item using base url, organization name, project name and query parameters.
-   
    - After the link is constructed, the window in browser with a to-be-created work item is opened together with the modal `WorkItemIdModal`.
 
 
 3. `createAssessmentLinkWithURLMethod()`
 
    - Can be only used when assessment creation method is set to 'URL'.
-   
    - Calls the back-end on path
      **api/custom/postgres/getProjectInfo** in order to receive values for current organization name and project name.
-   
-   - Constructs the link of the to-be-created work item using base url, organization name, project name and the id of the
+   - Constructs the link of a to-be-created work item using base url, organization name, project name and the ID of the
      previously created work item.
-   
    - After the link is constructed, the back-end on path **api/custom/postgres/saveWorkItemURL** is called for 
    storing the link into the database.
-
-   - If the link is successfully stored, `assessmentCreationAuditTrail()` is called for creating the entry in
+   - If the link is successfully stored, `assessmentCreationAuditTrail()` is called for creating an entry in
      audit trail to record the assessment creation.
    
 
@@ -117,24 +108,24 @@ and filling work item fields.
 
 5. **`loadAzureSettings()`**
 
-   - Calls the back-end function on path **api/custom/postgres/getProjectInfo** to get the current selected assessment
+   - Calls the back-end on path **api/custom/postgres/getProjectInfo** to get the current selected assessment
      creation method, prefix and tags.
-   - Used for prefilling the fields for prefix and tags.
+   - Used for prefilling the fields for prefix and tags in `FindingAudit`.
    - Used for showing the assessment creation button (either API or URL button).
 
 
 6. **`loadCvssV3Vector()`**
 
-   - Calls the back-end on path **api/custom/postgres/getWorkItemCVSS** for getting the cvssV3 vector of the previously
+   - Calls the back-end on path **api/custom/postgres/getWorkItemCVSS** for getting the CvssV3 vector of the previously
    created work item. 
-   - Calls `retrieveCvssV3Score()` for calculating score and severity of the loaded vector.
+   - Calls `retrieveCvssV3Score()` for calculating score and severity of the newly loaded vector.
    - Passes the function `passCvssV3Score()` as the parameter to `retrieveCvssV3Score()` in order to receive the event for updating the fields baseScore,
-     exploitabilityScore and impactSubScore.
+     exploitabilityScore and impactSubScore in `FindingAudit`.
    
 
 7. **`assessmentCreationAuditTrail()`**
 
-   - Call `callRestEndpoint()` to create the audit trail entry for the created work item.
+   - Call `callRestEndpoint()` to create the audit trail entry for the new work item.
    
 
 8. **`validateTags()`**
@@ -144,7 +135,7 @@ and filling work item fields.
 
 #### Description:
 
-The `ProjectAzureSettings` component is a new component created for providing settings for Azure projects and work items.
+The `ProjectAzureSettings` component is a new component created to provide settings for Azure projects and work items.
 
 #### Fields:
 
@@ -192,22 +183,20 @@ The `ProjectAzureSettings` component is a new component created for providing se
 1. **`updateSettings()`**
 
     - Called when user presses the button 'Update'.
-    - Calls `setAliasOrganizationSettings()` for storing the alias and organization name to the dabase.
-    - If assessment creation method was set to 'API':
+    - Calls `setAliasOrganizationSettings()` for storing the input values into the database.
       - Calls `doesPatExistInDatabase()` for showing the message for user, whether the Personal Access Token
         was previously set.
       - If the field for Personal Access Token is empty (user did not enter the value), show the popup message for user,
         whether the Personal Access Token was loaded from database.
       - If the field for Personal Access Token is not empty (user entered the value),
-        `setPatOrganizationSettings()` is called for setting Personal Access Token in the database.
+        `setPatOrganizationSettings()` is called for storing Personal Access Token into the database.
 
 
 2. **`setAliasOrganizationSettings()`**
 
     - Calls the back-end on path **api/custom/postgres/saveAzureProjectInfo** for saving values from all input
-      fields together with component UUID.
-   
-    - After receiving the response from back-end, function emits an event for updating button in the component `FindingAudit` based on assessment
+      fields mapped to the component UUID.
+    - After receiving the response from back-end, function emits an event for updating create assessment button in `FindingAudit` based on assessment
       creation method.
    
 
@@ -219,14 +208,14 @@ The `ProjectAzureSettings` component is a new component created for providing se
 
 4. **`doesPatExistInDatabase()`**
 
-    -  Calls the back-end function on path **api/custom/postgres/accessTokenAssigned** for checking whether Personal Access
+    -  Calls the back-end on path **api/custom/postgres/accessTokenAssigned** for checking whether Personal Access
        Token was already set.
-    -  Based on the result, text above Personal Access Token is shown to inform user.
+    -  Based on the result, text above Personal Access Token field is shown to inform user.
    
 
 5. **`loadAzureProjectSettings()`**
 
-    - Call the back-end on path **api/custom/postgres/getProjectInfo** for loading previous (if they have been already set)
+    - Call the back-end on path **api/custom/postgres/getProjectInfo** for loading previous (if they have been set)
       values for all input fields, except for Personal Access Token.
 
 
@@ -240,11 +229,11 @@ The `ProjectAzureSettings` component is a new component created for providing se
 #### Description:
 
 The component `CalculateNewSeverityModal` was created to adjust the CvssV3 vector, severity and the score computed from the vector, which
-can be used in the assessment.
+can be used in the assessment creation.
 
 #### Fields:
 
-Following fields are used for the same purposes as in the component `VulnerabilityDetailsModal`: 
+Following fields are used for the same purposes as in `VulnerabilityDetailsModal`: 
 
 - **`primaryColor`**
 
@@ -272,7 +261,7 @@ Following fields are used for the same purposes as in the component `Vulnerabili
 
 #### Methods:
  
-Following functions are used for the same purposes as in the `VulnerabilitiesDetailsModal` component. They are 
+Following functions are used for the same purposes as in `VulnerabilitiesDetailsModal`. They are 
 adjusted to function only for CvssV3 vectors.
 
 1. **`onShow()`**
@@ -281,8 +270,7 @@ adjusted to function only for CvssV3 vectors.
 4. **`generateCvssV3Vector()`**
 5. **`retrieveCvssV3Score()`**
 
-   - Added new parameter action for customizing the function, which is used after the successful calculation of score.
-   
+   - Added new parameter action for customizing the function, which is called after the successful calculation of score.
    - The parameter is used for passing the command for
    emitting the event, when `FindingAudit` component loads the cvssV3 vector.
 
@@ -294,8 +282,8 @@ Following functions were added:
 
 1. **`passCvssV3Score()`**
 
-    - Emits the event for loading computed score values into fields in `FindingAudit`.
-    - Used when the component `FindingAudit` loads the cvssV3 vector.
+    - Emits the event for loading computed score values into corresponding fields in `FindingAudit`.
+    - Used when `FindingAudit` is opened and the CvssV3 vector is loaded.
    
 
 2. **`updateVulnerability()`**
@@ -307,22 +295,20 @@ Following functions were added:
 
 #### Description: 
 
-The component `WorkItemIdModal` was created for loading the ID of a newly created work item.
+The component `WorkItemIdModal` was created for storing the ID of a work item created with URL method.
 
 #### Fields:
 
 - **`workItemId`**: 
 
-    The Azure ID of the work item, which is set by user after creating the work item.
+    The Azure ID of the work item.
 
 #### Methods:
 
 1. **`saveWorkItemURL()`**
 
-    - If the ID field is not empty, emit the event, which contains the ID of a created work item.
-   
-    - This event calls the function `createAssessmentLinkWithURLMethod` to construct the link for a created work item.
-   
+    - If the ID field is not empty, emit the event, which contains the ID of a newly created work item.
+    - The event calls `createAssessmentLinkWithURLMethod` to construct the link for the work item.
 
 2. **`resetValues()`**
 
@@ -333,22 +319,20 @@ The component `WorkItemIdModal` was created for loading the ID of a newly create
 
 #### Description:
 
-The component `CancelVerificationModal` was created as a validation for canceling the work item creation.
+The component `CancelVerificationModal` was created as a validation for canceling the work item creation with URL method.
 
 #### Methods:
 
 1. **`cancelThisModal()`**
     
-    - Called when user does not want to cancel the creation of a work item.
-   
+    - Called when the user does not want to cancel the creation of a work item.
     - Emits events for closing `CancelVerificationModal` and showing `WorkItemIdModal`.
-   
+
 
 2. **`cancelWorkItem()`**
 
-   - Called when user wants to cancel the creation of a work item.
-   
-   - Emits the events for closing `CancelVerificationModal`, closing `WorkItemIdModal` and resetting the ID field in
+   - Called when the user wants to cancel the creation of a work item.
+   - Emits the events for closing `CancelVerificationModal`, closing `WorkItemIdModal` and clearing the ID field in
    `WorkItemIdModal`.
 
 
@@ -356,7 +340,7 @@ The component `CancelVerificationModal` was created as a validation for cancelin
 
 #### Description:
 
-The component `URLSizeExceededModal` was created as an error modal, shown when user tries to create a work item using URL method
+The component `URLSizeExceededModal` was created as an error modal, shown when the user tries to create a work item using URL method
 and enters an input, which constructs the URL longer than 3kB.
 
 
