@@ -856,7 +856,8 @@ export default {
         this.vulnerability = response.data;
         this.customVulnerability = structuredClone(this.vulnerability);
         this.loadCvssV3Vector();
-      });},
+      });
+    },
     handleSizeInput: function (event) {
       if (Number(event) < 0) {
         this.size = '0';
@@ -1139,13 +1140,6 @@ export default {
           }
         });
     },
-    loadOriginalCvssV3Vector: function() {
-      this.customVulnerability.cvssV3Vector = this.vulnerability.cvssV3Vector;
-      this.$refs.new_severity.retrieveCvssV3Score(
-        this.customVulnerability.cvssV3Vector,
-      );
-      this.$refs.new_severity.parseCvssV3Vector();
-    },
     loadCvssV3Vector: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_WORK_ITEM_CVSS}`;
       const jwt = getToken();
@@ -1213,7 +1207,6 @@ export default {
     this.loadAzureSettings();
     this.loadAssessmentLink();
     EventBus.$on('updateFindingAudit', this.loadAzureSettings);
-    EventBus.$on('loadOriginalCvssV3Vector', this.loadOriginalCvssV3Vector);
   },
   components: {
     URLSizeExceededModal,
