@@ -31,3 +31,6 @@ src/version.json
 # IntelliJ
 .idea/*
 !.idea/icon.svg
+
+src/bom.json
+src/bom.xml
