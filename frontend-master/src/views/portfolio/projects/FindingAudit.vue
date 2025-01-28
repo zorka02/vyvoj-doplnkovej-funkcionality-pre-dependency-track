@@ -1142,6 +1142,15 @@ export default {
           }
         });
     },
+    loadOriginalCvssV3Vector: function() {
+      this.cvssV3Vector = this.vulnerability.cvssV3Vector;
+      this.$refs.new_severity.retrieveCvssV3Score(
+        this.cvssV3Vector,
+        () => {
+          this.$refs.new_severity.passCvssV3Score(this.cvssV3Vector);
+        },
+      );
+    },
     loadCvssV3Vector: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_WORK_ITEM_CVSS}`;
       const jwt = getToken();

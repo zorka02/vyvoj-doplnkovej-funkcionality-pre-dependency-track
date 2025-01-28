@@ -229,9 +229,13 @@ public class DatabaseResource {
 
             Connection con = getConnection();
 
+            String baseURL;
+            if(projectData.baseURL().contains("https://")) baseURL = projectData.baseURL().replace("https://","");
+            else baseURL = projectData.baseURL();
+
             PreparedStatement statement = con.prepareStatement(query);
             statement.setString(1, projectData.azureAlias());
-            statement.setString(2, projectData.baseURL());
+            statement.setString(2, baseURL);
             statement.setString(3, projectData.organization());
             statement.setBoolean(4, projectData.useApi());
             statement.setString(5, projectData.tags());
