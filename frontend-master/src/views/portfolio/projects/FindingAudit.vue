@@ -859,6 +859,7 @@ export default {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_VULNERABILITY}/source/${this.finding.vulnerability.source}/vuln/${this.finding.vulnerability.vulnId}`;
       this.axios.get(url).then((response) => {
         this.vulnerability = response.data;
+        console.log(this.vulnerability);
         this.customVulnerability = structuredClone(this.vulnerability);
         this.loadCvssV3Vector();
       });

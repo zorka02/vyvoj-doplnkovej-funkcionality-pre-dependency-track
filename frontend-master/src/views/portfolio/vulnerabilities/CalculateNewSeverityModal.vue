@@ -504,11 +504,13 @@ export default {
       });
     },
     loadOriginalCvssV3Vector: function() {
-      let url = `${this.$api.BASE_URL}/${this.$api.URL_VULNERABILITY}/source/${this.finding.vulnerability.source}/vuln/${this.finding.vulnerability.vulnId}`;
+      let url = `${this.$api.BASE_URL}/${this.$api.URL_VULNERABILITY}/source/${this.vulnerability.source}/vuln/${this.vulnerability.vulnId}`;
+      let oldVulnerability = structuredClone(this.vulnerability);
       this.axios.get(url).then((response) => {
         this.vulnerability = response.data;
         this.parseCvssV3Vector();
         this.retrieveCvssV3Score(this.vulnerability.cvssV3Vector);
+        this.vulnerability = oldVulnerability;
       });
     },
     severityColor(score) {
