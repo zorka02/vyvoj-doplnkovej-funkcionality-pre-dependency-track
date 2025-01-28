@@ -731,6 +731,7 @@ export default {
   mixins: [permissionsMixin, globalVarsMixin],
   methods: {
     handleCvssV3Vector: function (value) {
+      this.customVulnerability.cvssV3Vector = value.cvssV3Vector;
       this.cvssV3Vector = value.cvssV3Vector;
       this.baseScore = value.baseScore;
       this.impactSubScore = value.impactSubScore;
