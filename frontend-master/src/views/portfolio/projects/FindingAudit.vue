@@ -517,7 +517,7 @@
       </b-col>
     </b-row>
     <calculate-new-severity-modal
-      :vulnProp="this.vulnerability"
+      :vulnProp="this.customVulnerability"
       ref="new_severity"
       @cvss-v3="handleCvssV3Vector"
     />
@@ -572,6 +572,7 @@ export default {
       isSuppressed: !!this.finding?.analysis?.isSuppressed,
       priority: '',
       vulnerability: null,
+      customVulnerability: null,
       cvssV3Vector: '',
       baseScore: '',
       severity: '',
@@ -859,6 +860,7 @@ export default {
         this.vulnerability = response.data;
         this.loadCvssV3Vector();
       });
+      this.customVulnerability = this.vulnerability;
     },
     handleSizeInput: function (event) {
       if (Number(event) < 0) {
@@ -1143,11 +1145,11 @@ export default {
         });
     },
     loadOriginalCvssV3Vector: function() {
-      this.cvssV3Vector = this.vulnerability.cvssV3Vector;
+      this.customVulnerability.cvssV3Vector = this.vulnerability.cvssV3Vector;
       this.$refs.new_severity.retrieveCvssV3Score(
-        this.cvssV3Vector,
+        this.customVulnerability.cvssV3Vector,
         () => {
-          this.$refs.new_severity.passCvssV3Score(this.cvssV3Vector);
+          this.$refs.new_severity.parseCvssV3Vector();
         },
       );
     },
@@ -1171,6 +1173,8 @@ export default {
         )
         .then((response) => {
           this.cvssV3Vector = response.data || this.vulnerability.cvssV3Vector;
+          this.customVulnerability.cvssV3Vector = this.cvssV3Vector;
+
           this.$nextTick(() => {
             if (this.cvssV3Vector) {
               this.$refs.new_severity.retrieveCvssV3Score(
@@ -1216,6 +1220,7 @@ export default {
     this.loadAzureSettings();
     this.loadAssessmentLink();
     EventBus.$on('updateFindingAudit', this.loadAzureSettings);
+    EventBus.$on('loadOriginalCvssV3Vector', this.loadOriginalCvssV3Vector);
   },
   components: {
     URLSizeExceededModal,
