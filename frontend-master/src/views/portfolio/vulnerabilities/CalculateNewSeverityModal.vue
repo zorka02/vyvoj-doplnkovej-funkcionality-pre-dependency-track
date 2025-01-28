@@ -192,6 +192,10 @@
       </b-tab>
     </b-tabs>
     <template v-slot:modal-footer="{ cancel }">
+      <b-button size="md" variant="secondary"  @click="loadOriginalCvssV3Vector">{{
+          $t('message.load_original_cvss_vector')
+        }}</b-button>
+
       <b-button size="md" variant="secondary" @click="cancel()">{{
         $t('message.close')
       }}</b-button>

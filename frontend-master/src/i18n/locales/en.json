@@ -575,6 +575,7 @@
     "license_text": "License Text",
     "license_url": "License URL",
     "licenses": "Licenses",
+    "load_original_cvss_vector": "Reset to original vector",
     "login": "Login",
     "login_desc": "Sign In to your account",
     "login_forbidden": "This account is inactive or has been suspended",
