@@ -1148,10 +1148,8 @@ export default {
       this.customVulnerability.cvssV3Vector = this.vulnerability.cvssV3Vector;
       this.$refs.new_severity.retrieveCvssV3Score(
         this.customVulnerability.cvssV3Vector,
-        () => {
-          this.$refs.new_severity.parseCvssV3Vector();
-        },
       );
+      this.$refs.new_severity.parseCvssV3Vector();
     },
     loadCvssV3Vector: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_WORK_ITEM_CVSS}`;
