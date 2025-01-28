@@ -504,7 +504,12 @@ export default {
       });
     },
     loadOriginalCvssV3Vector: function() {
-      EventBus.$emit('loadOriginalCvssV3Vector');
+      let url = `${this.$api.BASE_URL}/${this.$api.URL_VULNERABILITY}/source/${this.finding.vulnerability.source}/vuln/${this.finding.vulnerability.vulnId}`;
+      this.axios.get(url).then((response) => {
+        this.vulnerability = response.data;
+        this.parseCvssV3Vector();
+        this.retrieveCvssV3Score(this.vulnerability.cvssV3Vector);
+      });
     },
     severityColor(score) {
       if (!score) {
