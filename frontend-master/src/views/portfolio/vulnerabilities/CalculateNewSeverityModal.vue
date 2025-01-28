@@ -3,6 +3,7 @@
     id="calculateNewSeverityModal"
     size="xl"
     @show="onShow()"
+    @hidden="onHidden()"
     hide-header-close
     :title="$t('message.vulnerability_details')"
   >
@@ -384,6 +385,9 @@ export default {
         this.retrieveCvssV3Score(this.vulnerability.cvssV3Vector);
       }
     },
+    onHidden: function() {
+      this.vulnerability = this.oldVulnerability;
+    },
     updateVulnerability: function () {
       this.$emit('cvss-v3', {
         cvssV3Vector: this.generateCvssV3Vector(),
@@ -513,10 +517,6 @@ export default {
         this.retrieveCvssV3Score(this.vulnerability.cvssV3Vector);
       });
     },
-    close: function() {
-      this.vulnerability = this.oldVulnerability;
-      this.$root.$emit('bv::hide::modal', 'calculateNewSeverityModal');
-    },
     severityColor(score) {
       if (!score) {
         return this.primaryColor;
@@ -551,7 +551,6 @@ export default {
       };
     },
   },
-
   mounted() {
     if (
       this.vulnerability &&
