@@ -196,7 +196,7 @@
           $t('message.load_original_cvss_vector')
         }}</b-button>
 
-      <b-button size="md" variant="secondary" @click="cancel()">{{
+      <b-button size="md" variant="secondary" @click="this.close">{{
         $t('message.close')
       }}</b-button>
       <b-button
@@ -240,6 +240,7 @@ export default {
         source: 'INTERNAL',
         affectedComponents: [],
       },
+      oldVulnerability: null,
       cvssV3Vector: {
         av: null,
         ac: null,
@@ -373,6 +374,7 @@ export default {
 
   methods: {
     onShow: function () {
+      this.oldVulnerability = structuredClone(this.vulnerability);
       this.parseCvssV3Vector();
       if (
         this.vulnerability &&
@@ -505,13 +507,15 @@ export default {
     },
     loadOriginalCvssV3Vector: function() {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_VULNERABILITY}/source/${this.vulnerability.source}/vuln/${this.vulnerability.vulnId}`;
-      let oldVulnerability = structuredClone(this.vulnerability);
       this.axios.get(url).then((response) => {
         this.vulnerability = response.data;
         this.parseCvssV3Vector();
         this.retrieveCvssV3Score(this.vulnerability.cvssV3Vector);
-        this.vulnerability = oldVulnerability;
       });
+    },
+    close: function() {
+      this.vulnerability = this.oldVulnerability;
+      this.$root.$emit('bv::hide::modal', 'calculateNewSeverityModal');
     },
     severityColor(score) {
       if (!score) {
