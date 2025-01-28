@@ -278,12 +278,17 @@
             </b-col>
             <b-col class="pull-right text-right">
               <div>
-                <b-link
-                  class="font-weight-bold font-xs text-muted"
-                  v-b-modal.calculateNewSeverityModal
-                  >{{ $t('message.calculate_new_severity') }}
-                  <i class="fa fa-angle-right font-lg"></i
-                ></b-link>
+<!--                <b-link-->
+<!--                  class="font-weight-bold font-xs text-muted"-->
+<!--                  v-b-modal.calculateNewSeverityModal-->
+<!--                  >{{ $t('message.calculate_new_severity') }}-->
+<!--                  <i class="fa fa-angle-right font-lg"></i-->
+<!--                ></b-link>-->
+                <b-button size="sm" variant="outline-primary" v-b-modal.calculateNewSeverityModal
+                ><span class="fa fa-calculator"></span>
+                  {{ this.$t('message.calculate_new_severity') }}
+                </b-button>
+
               </div>
             </b-col>
           </b-row>
@@ -863,7 +868,7 @@ export default {
     createAssessmentWithAPIMethod: async function () {
       const url = `${this.$api.BASE_URL}/${this.$api.URL_CREATE_ASSESSMENT}`;
       const pageUrl = window.location.href;
-      const comment = `<br><br>This work item has been created from Dependency Track at address <a>${pageUrl}</a>`;
+      let comment = `<br><br>This work item has been created from Dependency Track at this <a href=pageUrl>link</a>`;
       const jwt = getToken();
 
 
@@ -977,7 +982,7 @@ export default {
       const moment = require('moment-timezone');
 
       let time = `<div>${moment.utc().format('DD.MM.YYYY HH:mm')} UTC</div>`;
-      let comment = `<br><br>This work item has been created from Dependency Track at address <a>${pageUrl}</a>`;
+      let comment = `<br><br>This work item has been created from Dependency Track at this <a href=pageUrl>link</a>`;
 
       const fields = {
         '[System.Title]': `${this.prefix} : ${this.title}`,
