@@ -872,7 +872,7 @@ export default {
     createAssessmentWithAPIMethod: async function () {
       const url = `${this.$api.BASE_URL}/${this.$api.URL_CREATE_ASSESSMENT}`;
       const pageUrl = window.location.href;
-      let comment = `<br><br>This work item has been created from Dependency Track at this <a href=pageUrl>link</a>`;
+      let comment = `<br><br>This work item has been created from Dependency Track at this <a href="${pageUrl}">address</a>`;
       const jwt = getToken();
 
 
@@ -986,7 +986,7 @@ export default {
       const moment = require('moment-timezone');
 
       let time = `<div>${moment.utc().format('DD.MM.YYYY HH:mm')} UTC</div>`;
-      let comment = `<br><br>This work item has been created from Dependency Track at this <a href=pageUrl>link</a>`;
+      let comment = `<br><br>This work item has been created from Dependency Track at this <a href="${pageUrl}">address</a>`;
 
       const fields = {
         '[System.Title]': `${this.prefix} : ${this.title}`,

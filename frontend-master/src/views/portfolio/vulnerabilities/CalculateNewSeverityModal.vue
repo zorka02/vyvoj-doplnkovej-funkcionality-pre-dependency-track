@@ -193,21 +193,34 @@
       </b-tab>
     </b-tabs>
     <template v-slot:modal-footer="{ cancel }">
-      <b-button size="md" variant="secondary"  @click="loadOriginalCvssV3Vector">{{
-          $t('message.load_original_cvss_vector')
-        }}</b-button>
+      <b-col sm="6">
+        <b-button
+          size="md"
+          variant="secondary"
+          @click="loadOriginalCvssV3Vector"
+          >{{ $t('message.load_original_cvss_vector') }}</b-button
+        >
+      </b-col>
+      <b-col sm="6">
+        <b-button
+          size="md"
+          variant="primary"
+          @click="updateVulnerability()"
+          v-show="true"
+          v-permission="PERMISSIONS.VULNERABILITY_MANAGEMENT"
+          class="pull-right"
+          >{{ $t('message.update') }}</b-button
+        >
 
-      <b-button size="md" variant="secondary" @click="this.close">{{
-        $t('message.close')
-      }}</b-button>
-      <b-button
-        size="md"
-        variant="primary"
-        @click="updateVulnerability()"
-        v-show="true"
-        v-permission="PERMISSIONS.VULNERABILITY_MANAGEMENT"
-        >{{ $t('message.update') }}</b-button
-      >
+        <b-button
+          size="md"
+          variant="secondary"
+          class="pull-right"
+          style="margin-right: 0.5rem"
+          @click="cancel()"
+          >{{ $t('message.close') }}</b-button
+        >
+      </b-col>
     </template>
   </b-modal>
 </template>
@@ -217,7 +230,7 @@ import permissionsMixin from '../../../mixins/permissionsMixin';
 import VueEasyPieChart from 'vue-easy-pie-chart';
 import common from '../../../shared/common';
 import { getStyle } from '@coreui/coreui/dist/js/coreui-utilities';
-import EventBus from "@/shared/eventbus";
+import EventBus from '@/shared/eventbus';
 
 export default {
   name: 'VulnerabilityDetailsVulnerabilityModal',
@@ -375,7 +388,6 @@ export default {
 
   methods: {
     onShow: function () {
-      this.oldVulnerability = structuredClone(this.vulnerability);
       this.parseCvssV3Vector();
       if (
         this.vulnerability &&
@@ -385,8 +397,13 @@ export default {
         this.retrieveCvssV3Score(this.vulnerability.cvssV3Vector);
       }
     },
-    onHidden: function() {
-      this.vulnerability = this.oldVulnerability;
+    onHidden: function () {
+      if (this.oldVulnerability) {
+        this.vulnerability = this.oldVulnerability;
+        this.oldVulnerability = null;
+        this.parseCvssV3Vector();
+        this.retrieveCvssV3Score(this.vulnerability.cvssV3Vector);
+      }
     },
     updateVulnerability: function () {
       this.$emit('cvss-v3', {
@@ -509,7 +526,8 @@ export default {
         exploitabilitySubScore: this.cvssV3Score.exploitabilitySubScore,
       });
     },
-    loadOriginalCvssV3Vector: function() {
+    loadOriginalCvssV3Vector: function () {
+      this.oldVulnerability = this.vulnerability;
       let url = `${this.$api.BASE_URL}/${this.$api.URL_VULNERABILITY}/source/${this.vulnerability.source}/vuln/${this.vulnerability.vulnId}`;
       this.axios.get(url).then((response) => {
         this.vulnerability = response.data;
