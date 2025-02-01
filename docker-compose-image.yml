@@ -4,7 +4,7 @@ volumes:
 
 services:
   dtrack-apiserver:
-    image: jurajmolcan/dependencytrack-apiserver:1.0
+    image: jurajmolcan/dependencytrack-apiserver:latest
     depends_on:
       - postgres
     environment:
@@ -20,7 +20,7 @@ services:
     restart: unless-stopped
 
   dtrack-frontend:
-    image: jurajmolcan/dependencytrack-frontend:1.0
+    image: jurajmolcan/dependencytrack-frontend:latest
     depends_on:
       - dtrack-apiserver
     environment:
