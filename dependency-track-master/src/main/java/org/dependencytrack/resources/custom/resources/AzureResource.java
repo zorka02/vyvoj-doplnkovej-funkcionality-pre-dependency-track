@@ -68,7 +68,7 @@ public class AzureResource extends AlpineResource {
 
     public Response createAzureBug(WorkItemObject workItemObject,List<FieldValuePair> fvList, ProjectData projectData, String pat) {
 
-        String workItem = "BUG_DT";
+        String workItem = projectData.workItemName() == null ? "BUG_DT" : projectData.workItemName();
 
         try{
             createAzureDevOpsIssue(workItemObject, projectData.baseURL(), projectData.organization(), projectData.azureAlias(), pat, workItem, fvList);

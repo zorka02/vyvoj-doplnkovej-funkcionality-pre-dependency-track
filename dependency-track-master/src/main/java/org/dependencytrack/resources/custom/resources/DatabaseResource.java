@@ -224,8 +224,8 @@ public class DatabaseResource {
         String query;
         try {
 
-            if(organizationPairExists(projectData)) query = "UPDATE projects SET alias = ?, baseURL = ?, organization = ?, use_api = ?, tags = ?, prefix = ?  WHERE UUID = ?";
-            else query = "INSERT INTO projects(alias, baseURL, organization, use_api, tags, prefix, UUID) VALUES (?,?,?,?,?,?,?)";
+            if(organizationPairExists(projectData)) query = "UPDATE projects SET alias = ?, baseURL = ?, workItemName = ?, organization = ?, use_api = ?, tags = ?, prefix = ?  WHERE UUID = ?";
+            else query = "INSERT INTO projects(alias, baseURL, workItemName, organization, use_api, tags, prefix, UUID) VALUES (?,?,?,?,?,?,?,?)";
 
             Connection con = getConnection();
 
@@ -236,11 +236,12 @@ public class DatabaseResource {
             PreparedStatement statement = con.prepareStatement(query);
             statement.setString(1, projectData.azureAlias());
             statement.setString(2, baseURL);
-            statement.setString(3, projectData.organization());
-            statement.setBoolean(4, projectData.useApi());
-            statement.setString(5, projectData.tags());
-            statement.setString(6, projectData.prefix());
-            statement.setString(7, projectData.UUID());
+            statement.setString(3, projectData.workItemName());
+            statement.setString(4, projectData.organization());
+            statement.setBoolean(5, projectData.useApi());
+            statement.setString(6, projectData.tags());
+            statement.setString(7, projectData.prefix());
+            statement.setString(8, projectData.UUID());
 
             statement.executeUpdate();
 
@@ -521,7 +522,7 @@ public class DatabaseResource {
 
         String query = "SELECT * FROM PROJECTS WHERE UUID = ? LIMIT 1";
 
-        String UUID, baseURL, organization, alias, prefix, tags;
+        String UUID, baseURL, organization, alias, prefix, tags, workItemName;
 
         boolean useApi;
 
@@ -537,6 +538,7 @@ public class DatabaseResource {
 
             UUID = rs.getString("UUID");
             baseURL = rs.getString("baseURL");
+            workItemName = rs.getString("workItemName");
             organization = rs.getString("organization");
             alias = rs.getString("alias");
             prefix = rs.getString("prefix");
@@ -548,9 +550,9 @@ public class DatabaseResource {
             con.close();
 
         }catch (SQLException | ConnectionException ignore) {
-            return new ProjectData(projectUUID,"","","","","",false);
+            return new ProjectData(projectUUID,"","","","","","",false);
         }
-        return new ProjectData(UUID,baseURL,alias,organization,prefix,tags,useApi);
+        return new ProjectData(UUID,baseURL,workItemName,alias,organization,prefix,tags,useApi);
     }
 
     @POST
@@ -744,6 +746,7 @@ public class DatabaseResource {
     // Table name: PROJECTS
     // Column 1: UUID         | CHAR(52)
     // Column 2: baseURL      | VARCHAR(255)
+    // Column 2: workItemName | VARCHAR(50)
     // Column 2: alias        | VARCHAR(50)
     // Column 3: organization | VARCHAR(50)
     // Column 4: use_api      | BOOLEAN
@@ -763,6 +766,7 @@ public class DatabaseResource {
         String CREATE_TABLE = "CREATE TABLE PROJECTS("
                 + "UUID CHAR(52) NOT NULL PRIMARY KEY,"
                 + "baseURL VARCHAR(255) NOT NULL,"
+                + "workItemName VARCHAR(50) NOT NULL,"
                 + "alias VARCHAR(50) NOT NULL,"
                 + "organization VARCHAR(50) NOT NULL,"
                 + "use_api BOOLEAN DEFAULT TRUE,"
