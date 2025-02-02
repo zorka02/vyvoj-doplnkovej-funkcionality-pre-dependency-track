@@ -23,7 +23,7 @@
                   :href="
                     '/vulnerabilities/' + alias.source + '/' + alias.vulnId
                   "
-                  >{{ alias.vulnId }}</b-link
+                >{{ alias.vulnId }}</b-link
                 >
               </span>
             </b-card-text>
@@ -59,6 +59,19 @@
         </b-form-group>
 
         <b-row>
+          <b-col sm="3">
+            <b-input-group-form-input
+              id="work-item-name-input"
+              input-group-size="mb-3"
+              type="text"
+              v-model="workItemName"
+              lazy="true"
+              autofocus="false"
+              :label="$t('message.work_item_name')"
+              :state="null"
+              required="true"
+            />
+          </b-col>
           <b-col sm="5">
             <b-input-group-form-input
               id="prefix-input"
@@ -278,12 +291,6 @@
             </b-col>
             <b-col class="pull-right text-right">
               <div>
-<!--                <b-link-->
-<!--                  class="font-weight-bold font-xs text-muted"-->
-<!--                  v-b-modal.calculateNewSeverityModal-->
-<!--                  >{{ $t('message.calculate_new_severity') }}-->
-<!--                  <i class="fa fa-angle-right font-lg"></i-->
-<!--                ></b-link>-->
                 <b-button size="sm" variant="outline-primary" v-b-modal.calculateNewSeverityModal
                 ><span class="fa fa-calculator"></span>
                   {{ this.$t('message.calculate_new_severity') }}
@@ -379,7 +386,7 @@
           />
           <div class="pull-right">
             <b-button size="sm" variant="outline-primary" @click="addComment"
-              ><span class="fa fa-comment-o"></span>
+            ><span class="fa fa-comment-o"></span>
               {{ this.$t('message.add_comment') }}
             </b-button>
           </div>
@@ -509,7 +516,7 @@
               size="sm"
               variant="outline-primary"
               @click="makeAnalysis"
-              ><span class="fa fa-comment-o"></span>
+            ><span class="fa fa-comment-o"></span>
               {{ this.$t('message.update_details') }}
             </b-button>
           </div>
@@ -581,6 +588,7 @@ export default {
       selectedAssessmentCreation: '',
       tagsValue: [],
       assessmentLink: '',
+      workItemName: '',
       title: `Issue for vulnerability:  ${this.finding.vulnerability.vulnId}`,
       priorityChoices: [
         {
@@ -665,7 +673,7 @@ export default {
     };
   },
   watch: {
-    isSuppressed: function (currentValue, oldValue) {
+    isSuppressed: function(currentValue, oldValue) {
       if (oldValue != null) {
         this.callRestEndpoint(
           this.analysisState,
@@ -730,7 +738,7 @@ export default {
   },
   mixins: [permissionsMixin, globalVarsMixin],
   methods: {
-    handleCvssV3Vector: function (value) {
+    handleCvssV3Vector: function(value) {
       this.customVulnerability.cvssV3Vector = value.cvssV3Vector;
       this.cvssV3Vector = value.cvssV3Vector;
       this.baseScore = value.baseScore;
@@ -738,13 +746,13 @@ export default {
       this.severity = value.severity;
       this.exploitabilitySubScore = value.exploitabilitySubScore;
     },
-    resolveVulnAliases: function (aliases, vulnSource) {
+    resolveVulnAliases: function(aliases, vulnSource) {
       return common.resolveVulnAliases(
         vulnSource ? vulnSource : this.source,
         aliases,
       );
     },
-    getAnalysis: function () {
+    getAnalysis: function() {
       let queryString =
         '?project=' +
         this.projectUuid +
@@ -761,7 +769,7 @@ export default {
           this.updateAnalysisData(response.data);
         });
     },
-    updateAnalysisData: function (analysis) {
+    updateAnalysisData: function(analysis) {
       if (Object.prototype.hasOwnProperty.call(analysis, 'analysisComments')) {
         let trail = '';
         for (let i = 0; i < analysis.analysisComments.length; i++) {
@@ -803,7 +811,7 @@ export default {
         this.isSuppressed = false;
       }
     },
-    makeAnalysis: function () {
+    makeAnalysis: function() {
       this.callRestEndpoint(
         this.analysisState,
         this.analysisJustification,
@@ -813,7 +821,7 @@ export default {
         null,
       );
     },
-    addComment: function () {
+    addComment: function() {
       if (this.comment != null) {
         this.callRestEndpoint(
           this.analysisState,
@@ -826,7 +834,7 @@ export default {
       }
       this.comment = null;
     },
-    callRestEndpoint: function (
+    callRestEndpoint: function(
       analysisState,
       analysisJustification,
       analysisResponse,
@@ -855,7 +863,7 @@ export default {
           this.$toastr.w(this.$t('condition.unsuccessful_action'));
         });
     },
-    getVulnerabilityObject: async function () {
+    getVulnerabilityObject: async function() {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_VULNERABILITY}/source/${this.finding.vulnerability.source}/vuln/${this.finding.vulnerability.vulnId}`;
       this.axios.get(url).then((response) => {
         this.vulnerability = response.data;
@@ -864,17 +872,16 @@ export default {
         this.loadCvssV3Vector();
       });
     },
-    handleSizeInput: function (event) {
+    handleSizeInput: function(event) {
       if (Number(event) < 0) {
         this.size = '0';
       }
     },
-    createAssessmentWithAPIMethod: async function () {
+    createAssessmentWithAPIMethod: async function() {
       const url = `${this.$api.BASE_URL}/${this.$api.URL_CREATE_ASSESSMENT}`;
       const pageUrl = window.location.href;
       let comment = `<br><br>This work item has been created from Dependency Track at this <a href="${pageUrl}">address</a>`;
       const jwt = getToken();
-
 
       try {
         await this.axios.post(
@@ -891,6 +898,7 @@ export default {
             username: this.currentUser.username,
             priority: this.priority || '1',
             size: this.size || 0,
+            workItemName: this.workItemName,
             prefix: this.prefix || '',
             tags: this.tagsValue.join(','),
             baseScore: this.baseScore || '',
@@ -919,7 +927,7 @@ export default {
         }
       }
     },
-    createAssessmentWithURLMethod: async function () {
+    createAssessmentWithURLMethod: async function() {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.projectUuid}`;
       const jwt = getToken();
 
@@ -1002,7 +1010,7 @@ export default {
       };
 
       baseURL = baseURL.trim().replace(/^https:\/\//, '');
-      url = `https://${baseURL}/${organizationName}/${projectName}/_workItems/create/BUG_DT`;
+      url = `https://${baseURL}/${organizationName}/${projectName}/_workItems/create/${this.workItemName}`;
 
       const queryParams = new URLSearchParams(fields).toString();
       const completeUrl = `${url}?${queryParams}`;
@@ -1018,7 +1026,7 @@ export default {
 
       this.$root.$emit('bv::show::modal', 'workItemIdModal');
     },
-    createAssessmentLinkWithURLMethod: async function (value) {
+    createAssessmentLinkWithURLMethod: async function(value) {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.projectUuid}`;
       const jwt = getToken();
 
@@ -1080,7 +1088,7 @@ export default {
         }
       }
     },
-    loadAssessmentLink: function () {
+    loadAssessmentLink: function() {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_WORK_ITEM_LINK}`;
       const jwt = getToken();
 
@@ -1113,7 +1121,7 @@ export default {
           }
         });
     },
-    loadAzureSettings: function () {
+    loadAzureSettings: function() {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.projectUuid}`;
       const jwt = getToken();
 
@@ -1133,6 +1141,7 @@ export default {
           const data = response.data;
           this.selectedAssessmentCreation = data.useApi ? 'API' : 'URL';
           this.prefix = data.prefix;
+          this.workItemName = data.workItemName;
           this.tagsValue = data.tags.split(',');
         })
         .catch((error) => {
@@ -1146,7 +1155,7 @@ export default {
           }
         });
     },
-    loadCvssV3Vector: function () {
+    loadCvssV3Vector: function() {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_WORK_ITEM_CVSS}`;
       const jwt = getToken();
 
@@ -1191,7 +1200,7 @@ export default {
           }
         });
     },
-    assessmentCreationAuditTrail: function () {
+    assessmentCreationAuditTrail: function() {
       this.callRestEndpoint(
         this.analysisState,
         this.analysisJustification,
@@ -1201,7 +1210,7 @@ export default {
         null,
       );
     },
-    validateTags: function () {
+    validateTags: function() {
       this.tagsValue = this.tagsValue.map((tag) => tag.replace(/["']/g, ''));
     },
   },
@@ -1230,6 +1239,6 @@ export default {
     CalculateNewSeverityModal,
     VueEasyPieChart,
     WorkItemIdModal,
-  },
+  }
 };
 </script>

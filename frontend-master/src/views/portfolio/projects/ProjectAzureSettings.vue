@@ -4,6 +4,17 @@
       <b-col sm="7">
         <b-input-group-form-input
           style="width: 50%"
+          id="work-item-name-input"
+          input-group-size="mb-3"
+          type="text"
+          v-model="workItemName"
+          lazy="true"
+          autofocus="false"
+          :label="$t('message.work_item_name')"
+          :state="null"
+        />
+        <b-input-group-form-input
+          style="width: 50%"
           id="prefix-input"
           input-group-size="mb-3"
           type="text"
@@ -78,7 +89,7 @@
             id="azure-alias-input"
             input-group-size="mb-3"
             type="text"
-            v-model="alias"
+            v-model="azureAlias"
             lazy="true"
             required="true"
             feedback="true"
@@ -161,13 +172,14 @@ export default {
   data() {
     return {
       organization: null,
-      alias: null,
+      azureAlias: null,
       patExists: false,
       data: [],
       tagsValue: [],
       pat: '',
       prefix: '',
       baseURL: '',
+      workItemName: '',
       selectedAssessmentCreation: 'URL',
     };
   },
@@ -197,8 +209,9 @@ export default {
       try {
         await this.axios.post(url, {
           UUID: this.uuid,
-          azureAlias: this.alias,
+          azureAlias: this.azureAlias,
           organization: this.organization,
+          workItemName: this.workItemName,
           tags: this.tagsValue.join(','),
           prefix: this.prefix,
           useApi: this.selectedAssessmentCreation === 'API',
@@ -288,8 +301,9 @@ export default {
         })
         .then((response) => {
           const data = response.data;
-          this.alias = data.azureAlias || null;
+          this.azureAlias = data.azureAlias || null;
           this.organization = data.organization || null;
+          this.workItemName = data.workItemName;
           this.prefix = data.prefix || null;
           this.tagsValue = data.tags.split(',') || [];
           this.baseURL = data.baseURL || 'dev.azure.com';
