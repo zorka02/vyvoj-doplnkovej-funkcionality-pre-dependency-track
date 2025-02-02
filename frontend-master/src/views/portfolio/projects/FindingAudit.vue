@@ -588,7 +588,7 @@ export default {
       selectedAssessmentCreation: '',
       tagsValue: [],
       assessmentLink: '',
-      workItemName: '',
+      workItemName: 'BUG_DT',
       title: `Issue for vulnerability:  ${this.finding.vulnerability.vulnId}`,
       priorityChoices: [
         {
