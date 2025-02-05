@@ -997,16 +997,25 @@ export default {
       let comment = `<br><br>This work item has been created from Dependency Track at this <a href="${pageUrl}">address</a>`;
 
       const fields = {
-        '[System.Title]': `${this.prefix} : ${this.title}`,
-        '[System.Description]': this.finding.vulnerability.description,
+        '[System.Title]': `${this.prefix}: ${this.title}`,
+        // '[System.Description]': this.finding.vulnerability.description,
         '[Microsoft.VSTS.Common.Severity]': severity,
         '[Microsoft.VSTS.Scheduling.Size]': this.size,
         '[Microsoft.VSTS.Common.Priority]': this.priority,
         '[System.Tags]': this.tagsValue.join(';'),
-        '[Custom.BUG_ANALYSIS]': time + this.comment + comment,
-        '[Custom.DetailsDT]': this.analysisDetails,
-        '[Custom.CVSSVECTOR]': (this.cvssV3Vector =
-          this.cvssV3Vector || this.vulnerability.cvssV3Vector),
+        // '[Custom.BUG_ANALYSIS]': time + this.comment + comment,
+        // '[Custom.DetailsDT]': this.analysisDetails,
+        // '[Custom.CVSSVECTOR]': (this.cvssV3Vector =
+        //   this.cvssV3Vector || this.vulnerability.cvssV3Vector),
+        '[Microsoft.VSTS.TCM.ReproSteps]': `
+          Description: ${this.description}
+
+          Analysis: ${time + this.comment + comment}
+
+          Details: ${this.analysisDetails}
+
+          CvssV3Vector: ${this.cvssV3Vector}
+        `,
       };
 
       baseURL = baseURL.trim().replace(/^https:\/\//, '');
