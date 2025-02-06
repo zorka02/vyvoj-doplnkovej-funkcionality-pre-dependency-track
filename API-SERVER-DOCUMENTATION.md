@@ -128,27 +128,37 @@ The `ProjectData` record represents data associated with a project.
     - **Validation:** Must match the format of a 36-character UUID (`xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`).
 
 
-2. **`azureAlias`** (`String`):  
+2. **`baseURL`** (`String`):  
+   Base URL of AzureDevOps instance.
+    - **Validation:** None.
+
+
+3. **`workItemName`** (`String`):  
+   Name of work item in AzureDevOps.
+    - **Validation:** None.
+
+
+4. **`azureAlias`** (`String`):  
    The alias for the project in Azure DevOps.
     - **Validation:** Must be a valid combination of English and Slovak characters (up to 50 characters).
 
 
-3. **`organization`** (`String`):  
+5. **`organization`** (`String`):  
    The Azure DevOps organization associated with the project.
     - **Validation:** Must be a valid combination of English characters (up to 50 characters).
 
 
-4. **`prefix`** (`String`):  
+6. **`prefix`** (`String`):  
    An optional prefix associated with the project.
     - **Validation:** Must be a valid combination of English characters and : symbol.
 
 
-5. **`tags`** (`String`):  
+7. **`tags`** (`String`):  
    Optional tags associated with the project.
    - **Validation:** Must be a valid combination of English characters separated by comma.
 
 
-6. **`useApi`** (`boolean`):  
+8. **`useApi`** (`boolean`):  
    A flag indicating whether the project uses an API or URL method of work item creation.
 
 ### Constructor:
@@ -303,10 +313,14 @@ The `AnalysisObject` record represents an analysis result for a vulnerability in
     The CVSS v3 vector for the vulnerability.
     - **Validation:** None.
 
+17. **`workItemName`** (`String`):  
+    Name of work item in AzureDevOps.
+    - **Validation:** None.
+
 ### Constructor:
 The `AnalysisObject` record includes a custom constructor to initialize all fields.
 
-#### **`AnalysisObject(String title, String projectUUID, String component, String vulnerability, String analysisDetails, String comment, String description, String severity, String username, String priority, String size, String prefix, String tags, String baseScore, String componentVersion, String cvssV3Vector)`**
+#### **`AnalysisObject(String title, String projectUUID, String component, String vulnerability, String analysisDetails, String comment, String description, String severity, String username, String priority, String size, String prefix, String tags, String baseScore, String componentVersion, String cvssV3Vector, String workItemName)`**
 
 # [Exceptions](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/exceptions)
 

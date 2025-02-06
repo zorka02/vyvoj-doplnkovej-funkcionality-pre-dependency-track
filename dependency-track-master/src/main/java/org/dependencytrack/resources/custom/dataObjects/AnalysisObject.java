@@ -52,7 +52,8 @@ public record AnalysisObject
         String baseScore,
         String componentVersion,
 
-        String cvssV3Vector
+        String cvssV3Vector,
+        String workItemName
 ) {
 
 
@@ -78,7 +79,9 @@ public record AnalysisObject
             @JsonProperty(value = "baseScore") String baseScore,
             @JsonProperty(value = "componentVersion") String componentVersion,
 
-            @JsonProperty(value = "cvssV3Vector") String cvssV3Vector
+            @JsonProperty(value = "cvssV3Vector") String cvssV3Vector,
+            @JsonProperty(value = "workItemName") String workItemName
+
 
     ) {
 
@@ -99,6 +102,7 @@ public record AnalysisObject
         this.componentVersion = componentVersion;
 
         this.cvssV3Vector = cvssV3Vector;
+        this.workItemName = workItemName;
         this.username = username;
 
     }
