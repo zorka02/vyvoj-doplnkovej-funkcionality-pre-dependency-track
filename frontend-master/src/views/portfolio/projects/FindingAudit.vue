@@ -1009,11 +1009,11 @@ export default {
         //   this.cvssV3Vector || this.vulnerability.cvssV3Vector),
         '[Microsoft.VSTS.TCM.ReproSteps]': `
           Description: ${this.description}
-
+          <br><br>
           Analysis: ${time + this.comment + comment}
-
+          <br><br>
           Details: ${this.analysisDetails}
-
+          <br><br>
           CvssV3Vector: ${this.cvssV3Vector}
         `,
       };
