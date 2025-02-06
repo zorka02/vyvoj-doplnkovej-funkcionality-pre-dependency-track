@@ -4,20 +4,20 @@
 
 #### [FieldValuePair.java](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/common/FieldValuePair.java)
 
-###### #Description:
+##### Description:
 The `FieldValuePair` class represents a key-value pair where:
 
 - **Field Name**: The name of the field.
 - **Field Value**: The value associated with the field.
 
-###### #Fields:
+##### Fields:
 - **`fieldName`** (`String`):  
   The name of the field. This field is final and cannot be changed once initialized.
 
 - **`fieldValue`** (`String`):  
   The value associated with the field. This field can be updated using a setter method.
 
-###### #Constructors:
+##### Constructors:
 1. **`FieldValuePair(String fieldName, String fieldValue)`**  
    Creates an instance of the `FieldValuePair` class with the specified field name and value.
 
@@ -25,7 +25,7 @@ The `FieldValuePair` class represents a key-value pair where:
         - `fieldName` - The name of the field.
         - `fieldValue` - The value associated with the field.
 
-###### #Methods:
+##### Methods:
 1. **`String fieldName()`**  
    Returns the name of the field.
 
@@ -49,12 +49,12 @@ The `FieldValuePair` class represents a key-value pair where:
 
 #### [Severity.java](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/common/Severity.java) enum
 
-###### #Description:
+##### Description:
 The `Severity` enum represents different severity levels of a vulnerability and maps between two representations:
 - **Dependency-Track severity** (`DTseverityString`)
 - **Azure DevOps severity** (`AzureSeverityString`)
 
-###### #Enum Constants:
+##### Enum Constants:
 Each constant has two associated severity strings:
 
 1. **CRITICAL**
@@ -78,7 +78,7 @@ Each constant has two associated severity strings:
     - AzureSeverityString: `"5 - Unassigned"`
 
 
-###### #Fields:
+##### Fields:
 1. **`AzureSeverityString`** (`String`)  
    The Azure DevOps severity string associated with the enum constant.
 
@@ -86,7 +86,7 @@ Each constant has two associated severity strings:
    The Dependency-Track severity string associated with the enum constant.
 
 
-###### #Constructor:
+##### Constructor:
 **`Severity(String DTseverityString, String AzureSeverityString)`**  
 Initializes the severity level with the given Dependency-Track and Azure DevOps severity strings.
 
@@ -94,7 +94,7 @@ Initializes the severity level with the given Dependency-Track and Azure DevOps 
     - `DTseverityString`: The Dependency-Track severity representation.
     - `AzureSeverityString`: The Azure DevOps severity representation.
 
-###### #Methods:
+##### Methods:
 
 1. **`static String getAzureSeverityFromDTSeverity(String DTSeverityValue)`**  
    Maps a Dependency-Track severity value to the corresponding Azure DevOps severity string.
@@ -152,18 +152,21 @@ public static void updateAzureDevOpsIssue(WorkItemObject workItemObject,String b
 ```
 
 #### Arguments:
-1. **`workItemObject`** (`WorkItemObject`) – Contains work item data to be used for creating the work item.
-2. **`baseURL`** (`String`) – Contains work item data to be used for creating the work item.
-3. **`organization`** (`String`) – Contains work item data to be used for creating the work item.
-4. **`project`** (`String`) – Contains work item data to be used for creating the work item.
-5. **`pat`** (`String`) – Contains work item data to be used for creating the work item.
-6. **`workItemType`** (`String`) – Contains work item data to be used for creating the work item.
-7. **`fieldValuePairList`** (`List<FieldValuePair>`) – Contains work item data to be used for creating the work item.
+
+Following arguments contain work item data to be used for creating the work item.
+
+1. **`workItemObject`** (`WorkItemObject`)
+2. **`baseURL`** (`String`) 
+3. **`organization`** (`String`)
+4. **`project`** (`String`)
+5. **`pat`** (`String`)
+6. **`workItemType`** (`String`)
+7. **`fieldValuePairList`** (`List<FieldValuePair>`)
 
 
 #### Description:
 
-This endpoint create HTTP request to update work item in Azure DevOps.
+This endpoint creates HTTP request to update work item in Azure DevOps.
 
 
 #### Response:
@@ -187,7 +190,7 @@ private static void updateFieldValuePairs(List<FieldValuePair> fieldValuePairLis
 
 
 #### Description:
-This endpoint create HTTP request to get data from existing work item in Azure DevOps adn update FieldValue object.
+This endpoint creates HTTP request to get data from existing work item in Azure DevOps and update FieldValue object.
 
 
 ## [Data objects](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/dataObjects)
@@ -409,7 +412,7 @@ Custom exception that extends the standard Java `Exception` class. It is designe
 
 #### [`ConnectionException.java`](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/exceptions/ConnectionException.java)
 ###### Description:
-Custom exception that extends the standard Java `Exception` class. It is designed to handle errors related to the inability to connect to postgres database.
+Custom exception that extends the standard Java `Exception` class. It is designed to handle errors related to the inability to connect to Postgres database.
 
 ###### Features:
 - Provides constructors to create an exception with a custom error message.
@@ -417,7 +420,7 @@ Custom exception that extends the standard Java `Exception` class. It is designe
 
 #### [`DatabaseException.java`](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/exceptions/DatabaseException.java)
 ###### Description:
-Custom exception that extends the standard Java `Exception` class. It is designed to handle errors specific to database operations like saving and reading data from and tu postgres database.
+Custom exception that extends the standard Java `Exception` class. It is designed to handle errors specific to database operations like saving and reading data from and tu Postgres database.
 
 ###### Features:
 - Provides constructors to create an exception with a custom error message.
@@ -473,7 +476,7 @@ private Response createAzureBug(WorkItemObject workItemObject,List<FieldValuePai
 
 #### Description:
 
-This function create new a work item in Azure DevOps.
+This function creates a new work item in Azure DevOps.
 
 #### Response:
 
@@ -498,7 +501,7 @@ private Response updateAzureBug(WorkItemObject workItemObject,List<FieldValuePai
 
 #### Description:
 
-This function update existing work item in Azure DevOps suing their ID.
+This function updates existing work items in Azure DevOps suing their ID.
 
 #### Response:
 
@@ -518,11 +521,11 @@ private static List<FieldValuePair> getFieldValuePairs(AnalysisObject analysisOb
 
 #### Description:
 
-This function convert AnalysisObject to list of FieldValue pairs
+This function converts AnalysisObject to list of FieldValue pairs
 
 #### Response:
 
-- List od combinations Azure DevOps field names with their values
+- List of combinations Azure DevOps field names with their values
 
 ### `buildReproStepsTable`
 ```java
@@ -539,14 +542,14 @@ private static String buildReproStepsTable(String project, String component, Str
 
 #### Description:
 
-This function create repro steps table
+This function creates repro steps table
 
 #### Response:
 
 - HTML table as string
 
 ### [DatabaseResource](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/resources/DatabaseResource.java)
-Class for functions that create maintain and execute queries on postgres database. All API endpoints in this class start with `custom/postgres`
+Class for functions that create, maintain and execute queries on P  ostgres database. All API endpoints in this class start with `custom/postgres`
 
 ### `saveWorkItemURL` API
 ```java
@@ -689,7 +692,7 @@ This endpoint checks if a combination of username and organization name has a PA
 #### Response:
 
 - **true (OK)**:
-    - The username and organization has PAT assigned.
+    - The username and organization have PAT assigned.
 
 - **false (OK | ERROR)**:
     - No PAT is assigned for the specific combination.
@@ -705,13 +708,13 @@ public static int getWorkItemID(WorkItemObject workItemObject);
 1. **`workItemObject`** (`WorkItemObject`) – Contains work item data.
 #### Description:
 
-Check if a combination of project UUID, component and vulnerability has an assigned work item ID.
+Checks if a combination of project UUID, component and vulnerability has an assigned work item ID.
 
 - **If combination exists:**
     - returns work item ID.
 
 - **If combination does not exist:**
-    - returns -1 to indicate no result was found.
+    - returns -1 to indicate that no result was found.
 
 #### Response:
 
@@ -738,7 +741,7 @@ public static String getAccessToken(String username, String organization);
 
 #### Description:
 
-Check if a combination of username and organization has a PAT assigned.
+Checks if a combination of username and organization has a PAT assigned.
 
 - **If PAT is assigned:**
     - returns work item ID.
@@ -773,7 +776,7 @@ public static String getWorkItemCreationMethod(@PathParam("projectUUID") String 
 
 #### Description:
 
-Return method of work item creation.
+Returns method of work item creation.
 
 #### Response:
 
@@ -869,7 +872,7 @@ private static Connection getConnection();
 
 #### Description:
 
-Creates a connection to the postgres database.
+Creates a connection to the Postgres database.
 
 #### Response:
 
