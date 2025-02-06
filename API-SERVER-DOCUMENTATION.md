@@ -363,7 +363,6 @@ public Response saveWorkItemURL(WorkItemObject workItemObject);
 #### Arguments:
 1. **`workItemObject`** (`WorkItemObject`) – Contains work item data to be saved or updated.
 
-
 #### Description:
 
 This endpoint checks if a combination of project UUID, component, and vulnerability already exists in the table.
@@ -382,3 +381,322 @@ This endpoint checks if a combination of project UUID, component, and vulnerabil
 - **HTTP Status 500 (Internal Server Error)**:
     - An error occurred while processing the request, such as a database connection issue or SQL exception.
 
+### `saveWorkItem` 
+```java
+public void saveWorkItem(WorkItemObject workItemObject, int workItemID, String azureURL);
+```
+
+#### Arguments:
+1. **`workItemObject`** (`WorkItemObject`) – Contains work item data to be saved or updated.
+2. **`workItemID`** (`workItemID`) – Work item ID in AzureDevOps.
+3. **`azureURL`** (`String`) – Work item URL in AzureDevOps.
+
+#### Description:
+
+Checks if provided ID is present in the work item table.
+
+- **If present:**
+    - The function updates the CVSS vector and Azure DevOps URL with the provided values.
+
+- **If not present:**
+    - A new entry is inserted into the table with the specified values.
+
+#### Response:
+
+- **None (OK)**:
+    - The work item was successfully saved or updated.
+
+- **throws ConnectionException**:
+    - An error occurred while creating or closing connection with the database.
+
+- **throws AzureWorkItemException**:
+    - An error occurred while inserting or updating data inside work item table.
+
+
+### `saveAccessToken` API
+```java
+@POST
+@Path("/savePAT")
+public Response saveAccessToken(AccessTokenObject accessTokenObject);
+```
+
+#### Arguments:
+1. **`accessTokenObject`** (`AcessTokenObject`) – Contains access token data to be saved or updated.
+
+#### Description:
+
+This endpoint checks if a combination of username and organization already exists in the table.
+
+- **If the combination exists:**
+    - The function updates the PAT value with the provided value.
+
+- **If the combination does not exist:**
+    - A new entry is inserted into the table with the specified values.
+
+#### Response:
+
+- **HTTP Status 200 (OK)**:
+    - The access token was successfully saved or updated.
+
+- **HTTP Status 500 (Internal Server Error)**:
+    - An error occurred while processing the request, such as a database connection issue or SQL exception.
+
+
+### `saveProjectData` API
+```java
+@POST
+@Path("/saveAzureProjectInfo")
+public Response saveProjectData(ProjectData projectData);
+```
+
+#### Arguments:
+1. **`projectData`** (`projectData`) – Contains project data to be saved or updated.
+
+#### Description:
+
+This endpoint checks if a specific UUID already exists in the table.
+
+- **If the UUID exists:**
+    - The function updates the alias, organization, base URL, work item name, tags, prefix and use api with the provided values.
+
+- **If the UUID does not exist:**
+    - A new entry is inserted into the table with the specified values.
+
+#### Response:
+
+- **HTTP Status 200 (OK)**:
+    - The project data was successfully saved or updated.
+
+- **HTTP Status 500 (Internal Server Error)**:
+    - An error occurred while processing the request, such as a database connection issue or SQL exception.
+
+
+### `accessTokenAssigned` API
+```java
+@POST
+@Path("/accessTokenAssigned")
+public boolean accessTokenAssigned(AccessTokenObject accessTokenObject);
+```
+
+#### Arguments:
+1. **`accessTokenObject`** (`AccessTokenObject`) – Contains username and organization name only.
+
+#### Description:
+
+This endpoint checks if a combination of username and organization name has a PAT assigned in the table.
+
+- **If entry exists:**
+    - Returns true.
+
+- **If entry does not exist:**
+    - Returns false.
+
+#### Response:
+
+- **true (OK)**:
+    - The username and organization has PAT assigned.
+
+- **false (OK | ERROR)**:
+    - No PAT is assigned for the specific combination.
+    - An error occurred while processing the request, such as a database connection issue or SQL exception.
+
+
+### `getWorkItemID`
+```java
+public static int getWorkItemID(WorkItemObject workItemObject);
+```
+
+#### Arguments:
+1. **`workItemObject`** (`WorkItemObject`) – Contains work item data.
+#### Description:
+
+Check if a combination of project UUID, component and vulnerability has a assigned work item ID.
+
+- **If combination exists:**
+    - returns work item ID.
+
+- **If combination does not exist:**
+    - returns -1 to indicate no result was found.
+
+#### Response:
+
+- **Work item ID (OK)**:
+    - The work item was successfully saved or updated.
+
+- **-1 (OK)**:
+    - No work item was assigned for the specific combination provided.
+
+- **-2 (ERROR)**:
+    - An error occurred while executing select query or there was a error while creating tables.
+
+- **throws ConnectionException**:
+    - An error occurred while creating or closing connection with the database.
+
+### `getAccessToken`
+```java
+public static String getAccessToken(String username, String organization);
+```
+
+#### Arguments:
+1. **`username`** (`String`) – Username of logged user.
+2. **`organization`** (`String`) – Azure DevOps organization name.
+
+#### Description:
+
+Check if a combination of username and organization has a PAT assigned.
+
+- **If PAT is assigned:**
+    - returns work item ID.
+
+- **If PAT is not assigned:**
+    - throws DatabaseException.
+
+#### Response:
+
+- **PAT (OK)**:
+    - The work item was successfully saved or updated.
+
+- **NULL**:
+    - Username contains potentially dangerous characters.
+
+- **throws DataBaseException**:
+  - No PAT is assigned. 
+  - An error occurred while executing query.
+
+- **throws ConnectionException**:
+    - An error occurred while creating or closing connection with the database.
+
+### `getWorkItemCreationMethod` API
+```java
+@POST
+@Path("/getWorkItemCreationMethod/{projectUUID}")
+public static String getWorkItemCreationMethod(@PathParam("projectUUID") String projectUUID);
+```
+
+#### Arguments:
+1. **`projectUUID`** (`String`) – Path parameter with project UUID.
+
+#### Description:
+
+Return method of work item creation.
+
+#### Response:
+
+- **"API" (OK)**:
+    - If selected project creates work items with API.
+
+- **"URL" (OK)**:
+    - If selected project creates work items with URL.
+
+- **"" (ERROR)**:
+    - Error while creating or closing connection.
+    - Error while executing query.
+
+    
+### `getProjectInfo` API
+```java
+@POST
+@Path("/getProjectInfo/{projectUUID}")
+public static ProjectData getProjectInfo(@PathParam("projectUUID") String projectUUID);
+```
+
+#### Arguments:
+1. **`projectUUID`** (`String`) – Path parameter with project UUID.
+
+#### Description:
+
+Returns project info for specific project UUID.
+
+#### Response:
+
+- **filled ProjectDataObject (OK)**:
+    - Query executed successfully.
+
+- **empty ProjectDataObject (ERROR)**:
+    - Error while creating or closing connection.
+    - Error while executing query.
+
+
+### `getAzureItemURL` API
+```java
+@POST
+@Path("/getAzureURL")
+public static String getAzureItemURL(WorkItemObject workItemObject);
+```
+
+#### Arguments:
+1. **`workItemObject`** (`WorkItemObject`) – Contains work item data.
+
+#### Description:
+
+Returns a work item AzureDevOps URL for a specific combination of project UUID, component a vulnerability.
+
+#### Response:
+
+- **AzureDevOps URL (OK)**:
+    - Query executed successfully.
+
+- **""  (OK | ERROR)**:
+  - No entry matches specified combination. 
+  - Error while creating or closing connection.
+  - Error while executing query.
+
+
+### `getWorkItemCVSS` API
+```java
+@POST
+@Path("/getWorkItemCVSS")
+public static String getWorkItemCVSS(WorkItemObject workItemObject);
+```
+
+#### Arguments:
+1. **`workItemObject`** (`WorkItemObject`) – Contains work item data.
+
+#### Description:
+
+Returns a work item CVSS vector for a specific combination of project UUID, component a vulnerability.
+
+#### Response:
+
+- **CVSS Vector(OK)**:
+    - Query executed successfully.
+
+- **""  (OK | ERROR)**:
+    - No entry matches specified combination.
+    - Error while creating or closing connection.
+    - Error while executing query.
+
+
+### `getConnection` 
+```java
+private static Connection getConnection();
+```
+
+#### Description:
+
+Creates a connection to the postgres database.
+
+#### Response:
+
+- **Connection (OK)**:
+    - Connection was successfully established.
+
+- **throws ConnectionException**:
+    - Error while creating or closing connection.
+
+### `createAllTables`
+```java
+private static boolean createAllTables();
+```
+
+#### Description:
+
+Creates tables needed for storing and accessing data.
+
+#### Response:
+
+- **True (OK)**:
+    - All tables where successfully created.
+
+- **False (ERROR)**:
+    - All tables do not exist, error occurred while creating tables.
