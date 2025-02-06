@@ -29,7 +29,6 @@ public class DatabaseResource {
     public static final String NO_DATABASE_CONNECTION = "Unable to establish connection to database";
     public static final String DANGEROUS_PAYLOAD = "Missing or potentially dangerous payload";
 
-    //TODO: Add necessary permissions
 
     private static boolean tablesExists = false;
 

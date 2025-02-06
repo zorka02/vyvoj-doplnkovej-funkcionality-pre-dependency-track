@@ -1,23 +1,23 @@
-# DependencyTrack Api-Server documentation
+## DependencyTrack Api-Server documentation
 
-## [Common](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/common)
+### [Common](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/common)
 
-### [FieldValuePair.java](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/common/FieldValuePair.java)
+#### [FieldValuePair.java](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/common/FieldValuePair.java)
 
-#### Description:
+###### #Description:
 The `FieldValuePair` class represents a key-value pair where:
 
 - **Field Name**: The name of the field.
 - **Field Value**: The value associated with the field.
 
-#### Fields:
+###### #Fields:
 - **`fieldName`** (`String`):  
   The name of the field. This field is final and cannot be changed once initialized.
 
 - **`fieldValue`** (`String`):  
   The value associated with the field. This field can be updated using a setter method.
 
-#### Constructors:
+###### #Constructors:
 1. **`FieldValuePair(String fieldName, String fieldValue)`**  
    Creates an instance of the `FieldValuePair` class with the specified field name and value.
 
@@ -25,7 +25,7 @@ The `FieldValuePair` class represents a key-value pair where:
         - `fieldName` - The name of the field.
         - `fieldValue` - The value associated with the field.
 
-#### Methods:
+###### #Methods:
 1. **`String fieldName()`**  
    Returns the name of the field.
 
@@ -47,14 +47,14 @@ The `FieldValuePair` class represents a key-value pair where:
         - `fieldValue` - The new value to set.
 
 
-### [Severity.java](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/common/Severity.java) enum
+#### [Severity.java](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/common/Severity.java) enum
 
-#### Description:
+###### #Description:
 The `Severity` enum represents different severity levels of a vulnerability and maps between two representations:
 - **Dependency-Track severity** (`DTseverityString`)
 - **Azure DevOps severity** (`AzureSeverityString`)
 
-#### Enum Constants:
+###### #Enum Constants:
 Each constant has two associated severity strings:
 
 1. **CRITICAL**
@@ -78,7 +78,7 @@ Each constant has two associated severity strings:
     - AzureSeverityString: `"5 - Unassigned"`
 
 
-#### Fields:
+###### #Fields:
 1. **`AzureSeverityString`** (`String`)  
    The Azure DevOps severity string associated with the enum constant.
 
@@ -86,7 +86,7 @@ Each constant has two associated severity strings:
    The Dependency-Track severity string associated with the enum constant.
 
 
-#### Constructor:
+###### #Constructor:
 **`Severity(String DTseverityString, String AzureSeverityString)`**  
 Initializes the severity level with the given Dependency-Track and Azure DevOps severity strings.
 
@@ -94,7 +94,7 @@ Initializes the severity level with the given Dependency-Track and Azure DevOps 
     - `DTseverityString`: The Dependency-Track severity representation.
     - `AzureSeverityString`: The Azure DevOps severity representation.
 
-#### Methods:
+###### #Methods:
 
 1. **`static String getAzureSeverityFromDTSeverity(String DTSeverityValue)`**  
    Maps a Dependency-Track severity value to the corresponding Azure DevOps severity string.
@@ -113,16 +113,16 @@ Initializes the severity level with the given Dependency-Track and Azure DevOps 
     - **Returns:**
         - The `AzureSeverityString` for the enum constant.
 
-# [Core](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/core)
+## [Core](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/core)
 
-# [Data objects](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/dataObjects)
+## [Data objects](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/dataObjects)
 
-## [ProjectData](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/dataObjects/ProjectData.java) Record
+### [ProjectData](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/dataObjects/ProjectData.java) Record
 
-### Description:
+#### Description:
 The `ProjectData` record represents data associated with a project.
 
-### Fields:
+#### Fields:
 1. **`UUID`** (`String`):  
    The universally unique identifier (UUID) for the project in Dependency-Track.
     - **Validation:** Must match the format of a 36-character UUID (`xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`).
@@ -161,17 +161,17 @@ The `ProjectData` record represents data associated with a project.
 8. **`useApi`** (`boolean`):  
    A flag indicating whether the project uses an API or URL method of work item creation.
 
-### Constructor:
+#### Constructor:
 The `ProjectData` record includes a custom constructor to initialize all fields.
 
-#### **`ProjectData(String UUID, String azureAlias, String organization, String prefix, String tags, boolean useApi)`**
+###### #**`ProjectData(String UUID, String azureAlias, String organization, String prefix, String tags, boolean useApi)`**
 
-## [AccessTokenObject](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/dataObjects/AccessTokenObject.java) Record
+### [AccessTokenObject](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/dataObjects/AccessTokenObject.java) Record
 
-### Description:
+#### Description:
 The `AccessTokenObject` record represents an access token for Azure DevOps with associated user details from Dependency-Track.
 
-### Fields:
+#### Fields:
 1. **`pat`** (`String`):  
    The personal access token for Azure DevOps (PAT).
     - **Validation:** Must be a valid 84-character string.
@@ -186,17 +186,17 @@ The `AccessTokenObject` record represents an access token for Azure DevOps with 
    The Azure DevOps organization associated with the access token.
     - **Validation:** Must be a valid combination of Latin characters (up to 50 characters).
 
-### Constructor:
+#### Constructor:
 The `AccessTokenObject` record includes a custom constructor to initialize all fields.
 
-#### **`AccessTokenObject(String pat, String username, String organization)`**
+###### #**`AccessTokenObject(String pat, String username, String organization)`**
 
-## [WorkItemObject](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/dataObjects/WorkItemObject.java) Record
+### [WorkItemObject](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/dataObjects/WorkItemObject.java) Record
 
-### Description:
+#### Description:
 The `WorkItemObject` record represents Azure DevOps work item in the system, associated with a project, component, and vulnerability.
 
-### Fields:
+#### Fields:
 1. **`projectUUID`** (`String`):  
    The universally unique identifier (UUID) for the project.
     - **Validation:** Must match the format of a 36-character UUID (`xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`).
@@ -209,7 +209,7 @@ The `WorkItemObject` record represents Azure DevOps work item in the system, ass
 
 3. **`vulnerability`** (`String`):  
    The CVE (Common Vulnerabilities and Exposures) identifier for the vulnerability.
-    - **Validation:** Must match the pattern for a valid CVE identifier (`CVE-####-######`).
+    - **Validation:** Must match the pattern for a valid CVE identifier (`CVE-###### -###### ##`).
 
 
 4. **`cvss_vector`** (`String`):  
@@ -222,18 +222,18 @@ The `WorkItemObject` record represents Azure DevOps work item in the system, ass
     - **Validation:** None.
 
 
-### Constructor:
+#### Constructor:
 The `WorkItemObject` record includes a custom constructor to initialize all fields.
 
-#### **`WorkItemObject(String projectUUID, String component, String vulnerability, String cvss_vector, String azure_url)`**
+###### #**`WorkItemObject(String projectUUID, String component, String vulnerability, String cvss_vector, String azure_url)`**
 
 
-## [AnalysisObject](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/dataObjects/AnalysisObject.java) Record
+### [AnalysisObject](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/dataObjects/AnalysisObject.java) Record
 
-### Description:
+#### Description:
 The `AnalysisObject` record represents an analysis result for a vulnerability in a component, providing detailed information about the project, component, vulnerability, severity, and other relevant attributes. 
 
-### Fields:
+#### Fields:
 1. **`title`** (`String`):  
    The title of the analysis.
     - **Validation:** None.
@@ -317,51 +317,51 @@ The `AnalysisObject` record represents an analysis result for a vulnerability in
     Name of work item in AzureDevOps.
     - **Validation:** None.
 
-### Constructor:
+#### Constructor:
 The `AnalysisObject` record includes a custom constructor to initialize all fields.
 
-#### **`AnalysisObject(String title, String projectUUID, String component, String vulnerability, String analysisDetails, String comment, String description, String severity, String username, String priority, String size, String prefix, String tags, String baseScore, String componentVersion, String cvssV3Vector, String workItemName)`**
+###### #**`AnalysisObject(String title, String projectUUID, String component, String vulnerability, String analysisDetails, String comment, String description, String severity, String username, String priority, String size, String prefix, String tags, String baseScore, String componentVersion, String cvssV3Vector, String workItemName)`**
 
-# [Exceptions](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/exceptions)
+## [Exceptions](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/exceptions)
 
-### [`AzureWorkItemException.java`](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/exceptions/AzureWorkItemException.java)
-#### Description:
+#### [`AzureWorkItemException.java`](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/exceptions/AzureWorkItemException.java)
+###### #Description:
 Custom exception that extends the standard Java `Exception` class. It is designed to handle errors specific to operations involving Azure work items.
 
-#### Features:
+###### #Features:
 - Provides constructors to create an exception with a custom error message.
 - Allows inclusion of a cause to provide additional context for the error.
 
-### [`ConnectionException.java`](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/exceptions/ConnectionException.java)
-#### Description:
+#### [`ConnectionException.java`](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/exceptions/ConnectionException.java)
+###### #Description:
 Custom exception that extends the standard Java `Exception` class. It is designed to handle errors related to the inability to connect to postgres database.
 
-#### Features:
+###### #Features:
 - Provides constructors to create an exception with a custom error message.
 - Allows inclusion of a cause to provide additional context for the error.
 
-### [`DatabaseException.java`](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/exceptions/DatabaseException.java)
-#### Description:
+#### [`DatabaseException.java`](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/exceptions/DatabaseException.java)
+###### #Description:
 Custom exception that extends the standard Java `Exception` class. It is designed to handle errors specific to database operations like saving and reading data from and tu postgres database.
 
-#### Features:
+###### #Features:
 - Provides constructors to create an exception with a custom error message.
 - Allows inclusion of a cause to provide additional context for the error.
 
-# [AzureResource](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/resources/AzureResource.java)
+## [AzureResource](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/resources/AzureResource.java)
 
-# [DatabaseResource](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/resources/DatabaseResource.java)
+## [DatabaseResource](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/resources/DatabaseResource.java)
+Class for functions that create maintain and execute queries on postgres database. All API endpoints in this class start with `custom/postgres`
 
-## `saveWorkItemURL` API
+### `saveWorkItemURL` API
+```java
+@POST
+@Path("/saveWorkItemURL")
+public Response saveWorkItemURL(WorkItemObject workItemObject);
+```
 
-### Description:
-The `saveWorkItemURL` API endpoint receives a `WorkItemObject` that contains the following data:
+#### Description:
 
-- Project UUID
-- Component
-- Vulnerability
-- CVSSv3 Vector
-- Azure DevOps URL
 
 This endpoint checks if a combination of project UUID, component, and vulnerability already exists in the table.
 
@@ -371,7 +371,7 @@ This endpoint checks if a combination of project UUID, component, and vulnerabil
 - **If the combination does not exist:**
     - A new entry is inserted into the table with the specified values.
 
-### Response:
+#### Response:
 
 - **HTTP Status 200 (OK)**:
     - The work item was successfully saved or updated.
@@ -379,8 +379,3 @@ This endpoint checks if a combination of project UUID, component, and vulnerabil
 - **HTTP Status 500 (Internal Server Error)**:
     - An error occurred while processing the request, such as a database connection issue or SQL exception.
 
-### Method:
-```java
-@POST
-@Path("/saveWorkItemURL")
-public Response saveWorkItemURL(WorkItemObject workItemObject);
