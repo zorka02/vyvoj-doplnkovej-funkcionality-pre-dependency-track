@@ -144,7 +144,7 @@ This endpoint create HTTP request to create work item in Azure DevOps.
     - The work item was successfully created.
 
 - **HTTP Status 500 (Internal Server Error)**:
-    - An error occurred while processing the request, such as a Azure DevOps connection issue.
+    - An error occurred while processing the request, such as Azure DevOps connection issue.
 
 ### `updateAzureDevOpsIssue`
 ```java
@@ -172,7 +172,7 @@ This endpoint create HTTP request to update work item in Azure DevOps.
     - The work item was successfully updated.
 
 - **HTTP Status 500 (Internal Server Error)**:
-    - An error occurred while processing the request, such as a Azure DevOps connection issue.
+    - An error occurred while processing the request, such as Azure DevOps connection issue.
 
 ### `updateAzureDevOpsIssue`
 ```java
@@ -456,7 +456,7 @@ This endpoint checks if a work item was already created before and already exist
     - The work item was successfully created or updated.
 
 - **HTTP Status 500 (Internal Server Error)**:
-    - An error occurred while processing the request, such as a Azure DevOps connection issue.
+    - An error occurred while processing the request, such as Azure DevOps connection issue.
 
 
 ### `createAzureBug`
@@ -481,7 +481,7 @@ This function create new a work item in Azure DevOps.
     - The work item was successfully created.
 
 - **HTTP Status 500 (Internal Server Error)**:
-    - An error occurred while processing the request, such as a Azure DevOps connection issue.
+    - An error occurred while processing the request, such as Azure DevOps connection issue.
 
 
 ### `updateAzureBug`
@@ -506,7 +506,7 @@ This function update existing work item in Azure DevOps suing their ID.
     - The work item was successfully updated.
 
 - **HTTP Status 500 (Internal Server Error)**:
-    - An error occurred while processing the request, such as a Azure DevOps connection issue.
+    - An error occurred while processing the request, such as Azure DevOps connection issue.
 
 ### `getFieldValuePairs`
 ```java
@@ -705,7 +705,7 @@ public static int getWorkItemID(WorkItemObject workItemObject);
 1. **`workItemObject`** (`WorkItemObject`) – Contains work item data.
 #### Description:
 
-Check if a combination of project UUID, component and vulnerability has a assigned work item ID.
+Check if a combination of project UUID, component and vulnerability has an assigned work item ID.
 
 - **If combination exists:**
     - returns work item ID.
@@ -722,7 +722,7 @@ Check if a combination of project UUID, component and vulnerability has a assign
     - No work item was assigned for the specific combination provided.
 
 - **-2 (ERROR)**:
-    - An error occurred while executing select query or there was a error while creating tables.
+    - An error occurred while executing select query or there was an error while creating tables.
 
 - **throws ConnectionException**:
     - An error occurred while creating or closing connection with the database.
