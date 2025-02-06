@@ -164,7 +164,7 @@ The `ProjectData` record represents data associated with a project.
 #### Constructor:
 The `ProjectData` record includes a custom constructor to initialize all fields.
 
-###### #**`ProjectData(String UUID, String azureAlias, String organization, String prefix, String tags, boolean useApi)`**
+###### **`ProjectData(String UUID, String azureAlias, String organization, String prefix, String tags, boolean useApi)`**
 
 ### [AccessTokenObject](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/dataObjects/AccessTokenObject.java) Record
 
@@ -189,7 +189,7 @@ The `AccessTokenObject` record represents an access token for Azure DevOps with 
 #### Constructor:
 The `AccessTokenObject` record includes a custom constructor to initialize all fields.
 
-###### #**`AccessTokenObject(String pat, String username, String organization)`**
+###### **`AccessTokenObject(String pat, String username, String organization)`**
 
 ### [WorkItemObject](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/dataObjects/WorkItemObject.java) Record
 
@@ -225,7 +225,7 @@ The `WorkItemObject` record represents Azure DevOps work item in the system, ass
 #### Constructor:
 The `WorkItemObject` record includes a custom constructor to initialize all fields.
 
-###### #**`WorkItemObject(String projectUUID, String component, String vulnerability, String cvss_vector, String azure_url)`**
+###### **`WorkItemObject(String projectUUID, String component, String vulnerability, String cvss_vector, String azure_url)`**
 
 
 ### [AnalysisObject](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/dataObjects/AnalysisObject.java) Record
@@ -320,31 +320,31 @@ The `AnalysisObject` record represents an analysis result for a vulnerability in
 #### Constructor:
 The `AnalysisObject` record includes a custom constructor to initialize all fields.
 
-###### #**`AnalysisObject(String title, String projectUUID, String component, String vulnerability, String analysisDetails, String comment, String description, String severity, String username, String priority, String size, String prefix, String tags, String baseScore, String componentVersion, String cvssV3Vector, String workItemName)`**
+###### **`AnalysisObject(String title, String projectUUID, String component, String vulnerability, String analysisDetails, String comment, String description, String severity, String username, String priority, String size, String prefix, String tags, String baseScore, String componentVersion, String cvssV3Vector, String workItemName)`**
 
 ## [Exceptions](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/exceptions)
 
 #### [`AzureWorkItemException.java`](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/exceptions/AzureWorkItemException.java)
-###### #Description:
+###### Description:
 Custom exception that extends the standard Java `Exception` class. It is designed to handle errors specific to operations involving Azure work items.
 
-###### #Features:
+###### Features:
 - Provides constructors to create an exception with a custom error message.
 - Allows inclusion of a cause to provide additional context for the error.
 
 #### [`ConnectionException.java`](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/exceptions/ConnectionException.java)
-###### #Description:
+###### Description:
 Custom exception that extends the standard Java `Exception` class. It is designed to handle errors related to the inability to connect to postgres database.
 
-###### #Features:
+###### Features:
 - Provides constructors to create an exception with a custom error message.
 - Allows inclusion of a cause to provide additional context for the error.
 
 #### [`DatabaseException.java`](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/exceptions/DatabaseException.java)
-###### #Description:
+###### Description:
 Custom exception that extends the standard Java `Exception` class. It is designed to handle errors specific to database operations like saving and reading data from and tu postgres database.
 
-###### #Features:
+###### Features:
 - Provides constructors to create an exception with a custom error message.
 - Allows inclusion of a cause to provide additional context for the error.
 
@@ -360,8 +360,11 @@ Class for functions that create maintain and execute queries on postgres databas
 public Response saveWorkItemURL(WorkItemObject workItemObject);
 ```
 
-#### Description:
+#### Arguments:
+1. **`workItemObject`** (`WorkItemObject`) – Contains work item data to be saved or updated.
 
+
+#### Description:
 
 This endpoint checks if a combination of project UUID, component, and vulnerability already exists in the table.
 
