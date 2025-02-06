@@ -466,7 +466,7 @@ This function create repro steps table
 
 #### Response:
 
-- html table as string
+- HTML table as string
 
 ## [DatabaseResource](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/resources/DatabaseResource.java)
 Class for functions that create maintain and execute queries on postgres database. All API endpoints in this class start with `custom/postgres`
@@ -500,3 +500,79 @@ This endpoint checks if a combination of project UUID, component, and vulnerabil
 - **HTTP Status 500 (Internal Server Error)**:
     - An error occurred while processing the request, such as a database connection issue or SQL exception.
 
+## [AzureDevOpsWorkItemsService](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/core/AzureDevOpsWorkItemsService.java)
+
+### `createAzureDevOpsIssue` API
+```java
+public static void createAzureDevOpsIssue(WorkItemObject workItemObject, String baseURL, String organization, String project, String pat, String workItemType, List<FieldValuePair> fieldValuePairList) throws ConnectionException, AzureWorkItemException;
+```
+
+#### Arguments:
+1. **`workItemObject`** (`WorkItemObject`) – Contains work item data to be used for creating the work item.
+2. **`baseURL`** (`String`) – Contains work item data to be used for creating the work item.
+3. **`organization`** (`String`) – Contains work item data to be used for creating the work item.
+4. **`project`** (`String`) – Contains work item data to be used for creating the work item.
+5. **`pat`** (`String`) – Contains work item data to be used for creating the work item.
+6. **`workItemType`** (`String`) – Contains work item data to be used for creating the work item.
+7. **`fieldValuePairList`** (`List<FieldValuePair>`) – Contains work item data to be used for creating the work item.
+
+
+#### Description:
+
+This endpoint create HTTP request to create work item in Azure DevOps.
+
+
+#### Response:
+
+- **HTTP Status 200 (OK)**:
+    - The work item was successfully created.
+
+- **HTTP Status 500 (Internal Server Error)**:
+    - An error occurred while processing the request, such as a Azure DevOps connection issue.
+
+### `updateAzureDevOpsIssue`
+```java
+public static void updateAzureDevOpsIssue(WorkItemObject workItemObject,String baseURL,String organization, String project, String pat, Integer workItemID, List<FieldValuePair> fieldValuePairList) throws ConnectionException, AzureWorkItemException;
+```
+
+#### Arguments:
+1. **`workItemObject`** (`WorkItemObject`) – Contains work item data to be used for creating the work item.
+2. **`baseURL`** (`String`) – Contains work item data to be used for creating the work item.
+3. **`organization`** (`String`) – Contains work item data to be used for creating the work item.
+4. **`project`** (`String`) – Contains work item data to be used for creating the work item.
+5. **`pat`** (`String`) – Contains work item data to be used for creating the work item.
+6. **`workItemType`** (`String`) – Contains work item data to be used for creating the work item.
+7. **`fieldValuePairList`** (`List<FieldValuePair>`) – Contains work item data to be used for creating the work item.
+
+
+#### Description:
+
+This endpoint create HTTP request to update work item in Azure DevOps.
+
+
+#### Response:
+
+- **HTTP Status 200 (OK)**:
+    - The work item was successfully updated.
+
+- **HTTP Status 500 (Internal Server Error)**:
+    - An error occurred while processing the request, such as a Azure DevOps connection issue.
+
+### `updateAzureDevOpsIssue`
+```java
+private static void updateFieldValuePairs(List<FieldValuePair> fieldValuePairList, String url, String pat, HttpClient client) throws IOException, InterruptedException;
+```
+
+#### Arguments:
+1. **`fieldValuePairList`** (`List<FieldValuePair>`) – Contains list of combinations of field name and their value.
+2. **`url`** (`String`) – Contains work item data to be used for creating the work item.
+3. **`pat`** (`String`) – Contains work item data to be used for creating the work item.
+4. **`client`** (`HttpClient`) – Contains HTTP Client Object.
+
+
+#### Description:
+
+This endpoint create HTTP request to get data from existing work item in Azure DevOps adn update FieldValue object.
+
+
+#### Response:
