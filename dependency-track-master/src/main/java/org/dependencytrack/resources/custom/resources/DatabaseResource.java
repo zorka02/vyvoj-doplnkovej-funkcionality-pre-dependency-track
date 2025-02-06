@@ -29,7 +29,6 @@ public class DatabaseResource {
     public static final String NO_DATABASE_CONNECTION = "Unable to establish connection to database";
     public static final String DANGEROUS_PAYLOAD = "Missing or potentially dangerous payload";
 
-    //TODO: Add necessary permissions
 
     private static boolean tablesExists = false;
 
@@ -95,7 +94,7 @@ public class DatabaseResource {
     //        - OK - if work item was saved or updated
     //        - throws AzureWorkItemException - otherwise
 
-    public static void saveWorkItem(WorkItemObject workItemObject, int workItemID, String azureURL) throws DatabaseException, AzureWorkItemException, ConnectionException {
+    public static void saveWorkItem(WorkItemObject workItemObject, int workItemID, String azureURL) throws AzureWorkItemException, ConnectionException {
 
         createAllTables();
 
@@ -205,7 +204,8 @@ public class DatabaseResource {
 
     // Takes in object which contains UUID, Azure alias and organization
     // Checks if table already contains specified UUID. If:
-    // Yes -> Updates the alias and organization values with values passed in object
+    // Yes -> Updates the alias, organization, base URL work item name
+    //        tags, prefix and use api values with values passed in object
     // No  -> Inserts new entry into table with specified values
     // Returns:
     //        - OK - if values were saved or updated
@@ -269,8 +269,8 @@ public class DatabaseResource {
 
     private static void insertOrganizationIfNotExists(String organization) throws DatabaseException, ConnectionException {
 
-        if(organizationExists(organization)) return;
-        else if(hasUnsafeCharacters(organization) ) throw new DatabaseException(DANGEROUS_PAYLOAD);
+        if(hasUnsafeCharacters(organization) ) throw new DatabaseException(DANGEROUS_PAYLOAD);
+        else if(organizationExists(organization)) return;
 
         String query = "INSERT INTO organization(organization_name) VALUES (?)";
 
@@ -552,6 +552,7 @@ public class DatabaseResource {
         }catch (SQLException | ConnectionException ignore) {
             return new ProjectData(projectUUID,"","","","","","",false);
         }
+
         return new ProjectData(UUID,baseURL,workItemName,alias,organization,prefix,tags,useApi);
     }
 
