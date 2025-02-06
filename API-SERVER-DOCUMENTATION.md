@@ -530,78 +530,6 @@ Checks if provided ID is present in the work item table.
 - **throws AzureWorkItemException**:
     - An error occurred while inserting or updating data inside work item table.
 
-## [AzureDevOpsWorkItemsService](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/core/AzureDevOpsWorkItemsService.java)
-
-### `createAzureDevOpsIssue` API
-```java
-public static void createAzureDevOpsIssue(WorkItemObject workItemObject, String baseURL, String organization, String project, String pat, String workItemType, List<FieldValuePair> fieldValuePairList) throws ConnectionException, AzureWorkItemException;
-```
-
-#### Arguments:
-1. **`workItemObject`** (`WorkItemObject`) – Contains work item data to be used for creating the work item.
-2. **`baseURL`** (`String`) – Contains work item data to be used for creating the work item.
-3. **`organization`** (`String`) – Contains work item data to be used for creating the work item.
-4. **`project`** (`String`) – Contains work item data to be used for creating the work item.
-5. **`pat`** (`String`) – Contains work item data to be used for creating the work item.
-6. **`workItemType`** (`String`) – Contains work item data to be used for creating the work item.
-7. **`fieldValuePairList`** (`List<FieldValuePair>`) – Contains work item data to be used for creating the work item.
-
-
-#### Description:
-
-This endpoint create HTTP request to create work item in Azure DevOps.
-
-
-#### Response:
-
-- **HTTP Status 200 (OK)**:
-    - The work item was successfully created.
-
-- **HTTP Status 500 (Internal Server Error)**:
-    - An error occurred while processing the request, such as a Azure DevOps connection issue.
-
-### `updateAzureDevOpsIssue`
-```java
-public static void updateAzureDevOpsIssue(WorkItemObject workItemObject,String baseURL,String organization, String project, String pat, Integer workItemID, List<FieldValuePair> fieldValuePairList) throws ConnectionException, AzureWorkItemException;
-```
-
-#### Arguments:
-1. **`workItemObject`** (`WorkItemObject`) – Contains work item data to be used for creating the work item.
-2. **`baseURL`** (`String`) – Contains work item data to be used for creating the work item.
-3. **`organization`** (`String`) – Contains work item data to be used for creating the work item.
-4. **`project`** (`String`) – Contains work item data to be used for creating the work item.
-5. **`pat`** (`String`) – Contains work item data to be used for creating the work item.
-6. **`workItemType`** (`String`) – Contains work item data to be used for creating the work item.
-7. **`fieldValuePairList`** (`List<FieldValuePair>`) – Contains work item data to be used for creating the work item.
-
-
-#### Description:
-
-This endpoint create HTTP request to update work item in Azure DevOps.
-
-
-#### Response:
-
-- **HTTP Status 200 (OK)**:
-    - The work item was successfully updated.
-
-- **HTTP Status 500 (Internal Server Error)**:
-    - An error occurred while processing the request, such as a Azure DevOps connection issue.
-
-### `updateAzureDevOpsIssue`
-```java
-private static void updateFieldValuePairs(List<FieldValuePair> fieldValuePairList, String url, String pat, HttpClient client) throws IOException, InterruptedException;
-```
-
-#### Arguments:
-1. **`fieldValuePairList`** (`List<FieldValuePair>`) – Contains list of combinations of field name and their value.
-2. **`url`** (`String`) – Contains work item data to be used for creating the work item.
-3. **`pat`** (`String`) – Contains work item data to be used for creating the work item.
-4. **`client`** (`HttpClient`) – Contains HTTP Client Object.
-
-
-#### Description:
-
 ### `saveAccessToken` API
 ```java
 @POST
@@ -749,8 +677,8 @@ Check if a combination of username and organization has a PAT assigned.
     - Username contains potentially dangerous characters.
 
 - **throws DataBaseException**:
-  - No PAT is assigned. 
-  - An error occurred while executing query.
+    - No PAT is assigned.
+    - An error occurred while executing query.
 
 - **throws ConnectionException**:
     - An error occurred while creating or closing connection with the database.
@@ -781,7 +709,7 @@ Return method of work item creation.
     - Error while creating or closing connection.
     - Error while executing query.
 
-    
+
 ### `getProjectInfo` API
 ```java
 @POST
@@ -826,9 +754,9 @@ Returns a work item AzureDevOps URL for a specific combination of project UUID, 
     - Query executed successfully.
 
 - **""  (OK | ERROR)**:
-  - No entry matches specified combination. 
-  - Error while creating or closing connection.
-  - Error while executing query.
+    - No entry matches specified combination.
+    - Error while creating or closing connection.
+    - Error while executing query.
 
 
 ### `getWorkItemCVSS` API
@@ -856,7 +784,7 @@ Returns a work item CVSS vector for a specific combination of project UUID, comp
     - Error while executing query.
 
 
-### `getConnection` 
+### `getConnection`
 ```java
 private static Connection getConnection();
 ```
@@ -889,7 +817,79 @@ Creates tables needed for storing and accessing data.
 
 - **False (ERROR)**:
     - All tables do not exist, error occurred while creating tables.
-This endpoint create HTTP request to get data from existing work item in Azure DevOps adn update FieldValue object.
+      This endpoint create HTTP request to get data from existing work item in Azure DevOps adn update FieldValue object.
 
 
 #### Response:
+
+## [AzureDevOpsWorkItemsService](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/core/AzureDevOpsWorkItemsService.java)
+
+### `createAzureDevOpsIssue` API
+```java
+public static void createAzureDevOpsIssue(WorkItemObject workItemObject, String baseURL, String organization, String project, String pat, String workItemType, List<FieldValuePair> fieldValuePairList) throws ConnectionException, AzureWorkItemException;
+```
+
+#### Arguments:
+1. **`workItemObject`** (`WorkItemObject`) – Contains work item data to be used for creating the work item.
+2. **`baseURL`** (`String`) – Contains work item data to be used for creating the work item.
+3. **`organization`** (`String`) – Contains work item data to be used for creating the work item.
+4. **`project`** (`String`) – Contains work item data to be used for creating the work item.
+5. **`pat`** (`String`) – Contains work item data to be used for creating the work item.
+6. **`workItemType`** (`String`) – Contains work item data to be used for creating the work item.
+7. **`fieldValuePairList`** (`List<FieldValuePair>`) – Contains work item data to be used for creating the work item.
+
+
+#### Description:
+
+This endpoint create HTTP request to create work item in Azure DevOps.
+
+
+#### Response:
+
+- **HTTP Status 200 (OK)**:
+    - The work item was successfully created.
+
+- **HTTP Status 500 (Internal Server Error)**:
+    - An error occurred while processing the request, such as a Azure DevOps connection issue.
+
+### `updateAzureDevOpsIssue`
+```java
+public static void updateAzureDevOpsIssue(WorkItemObject workItemObject,String baseURL,String organization, String project, String pat, Integer workItemID, List<FieldValuePair> fieldValuePairList) throws ConnectionException, AzureWorkItemException;
+```
+
+#### Arguments:
+1. **`workItemObject`** (`WorkItemObject`) – Contains work item data to be used for creating the work item.
+2. **`baseURL`** (`String`) – Contains work item data to be used for creating the work item.
+3. **`organization`** (`String`) – Contains work item data to be used for creating the work item.
+4. **`project`** (`String`) – Contains work item data to be used for creating the work item.
+5. **`pat`** (`String`) – Contains work item data to be used for creating the work item.
+6. **`workItemType`** (`String`) – Contains work item data to be used for creating the work item.
+7. **`fieldValuePairList`** (`List<FieldValuePair>`) – Contains work item data to be used for creating the work item.
+
+
+#### Description:
+
+This endpoint create HTTP request to update work item in Azure DevOps.
+
+
+#### Response:
+
+- **HTTP Status 200 (OK)**:
+    - The work item was successfully updated.
+
+- **HTTP Status 500 (Internal Server Error)**:
+    - An error occurred while processing the request, such as a Azure DevOps connection issue.
+
+### `updateAzureDevOpsIssue`
+```java
+private static void updateFieldValuePairs(List<FieldValuePair> fieldValuePairList, String url, String pat, HttpClient client) throws IOException, InterruptedException;
+```
+
+#### Arguments:
+1. **`fieldValuePairList`** (`List<FieldValuePair>`) – Contains list of combinations of field name and their value.
+2. **`url`** (`String`) – Contains work item data to be used for creating the work item.
+3. **`pat`** (`String`) – Contains work item data to be used for creating the work item.
+4. **`client`** (`HttpClient`) – Contains HTTP Client Object.
+
+
+#### Description:
