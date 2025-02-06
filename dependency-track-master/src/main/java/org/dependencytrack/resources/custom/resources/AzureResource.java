@@ -63,7 +63,7 @@ public class AzureResource extends AlpineResource {
     }
 
 
-    public Response createAzureBug(WorkItemObject workItemObject,List<FieldValuePair> fvList, ProjectData projectData, String pat, String workItemName) {
+    private Response createAzureBug(WorkItemObject workItemObject,List<FieldValuePair> fvList, ProjectData projectData, String pat, String workItemName) {
 
         String workItem = workItemName == null ?  projectData.workItemName() : workItemName;
         if(workItem == null)  workItem = "BUG_DT";
@@ -77,7 +77,7 @@ public class AzureResource extends AlpineResource {
         return Response.status(Response.Status.OK).entity("Work item created").build();
     }
 
-    public Response updateAzureBug(WorkItemObject workItemObject,List<FieldValuePair> fvList, ProjectData projectData, String pat, Integer workItemID) {
+    private Response updateAzureBug(WorkItemObject workItemObject,List<FieldValuePair> fvList, ProjectData projectData, String pat, Integer workItemID) {
 
         try{
             updateAzureDevOpsIssue(workItemObject, projectData.baseURL(), projectData.organization(), projectData.azureAlias(), pat, workItemID, fvList);
