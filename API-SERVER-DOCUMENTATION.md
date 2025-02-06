@@ -113,6 +113,7 @@ Initializes the severity level with the given Dependency-Track and Azure DevOps 
     - **Returns:**
         - The `AzureSeverityString` for the enum constant.
 
+
 ## [Core](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/core)
 
 ### [AzureDevOpsWorkItemsService](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/core/AzureDevOpsWorkItemsService.java)
