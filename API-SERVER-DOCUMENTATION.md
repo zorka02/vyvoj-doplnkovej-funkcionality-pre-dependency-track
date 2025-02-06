@@ -890,6 +890,3 @@ Creates tables needed for storing and accessing data.
 - **False (ERROR)**:
     - All tables do not exist, error occurred while creating tables.
 This endpoint create HTTP request to get data from existing work item in Azure DevOps adn update FieldValue object.
-
-
-#### Response:
