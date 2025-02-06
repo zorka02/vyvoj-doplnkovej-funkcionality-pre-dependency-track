@@ -54,7 +54,7 @@ public class AzureResource extends AlpineResource {
             String baseURL = DatabaseResource.getProjectInfo(analysisObject.projectUUID()).baseURL();
             int workItemID = getWorkItemID(baseURL,projectData.organization(), projectData.azureAlias(), pat, workItemObject);
 
-            if(workItemID == -1) return createAzureBug(workItemObject,fvList, projectData, pat);
+            if(workItemID == -1) return createAzureBug(workItemObject,fvList, projectData, pat, analysisObject.workItemName());
             else return updateAzureBug(workItemObject,fvList, projectData, pat, workItemID);
 
         }catch (ConnectionException | DatabaseException | AzureWorkItemException e){
@@ -63,9 +63,10 @@ public class AzureResource extends AlpineResource {
     }
 
 
-    public Response createAzureBug(WorkItemObject workItemObject,List<FieldValuePair> fvList, ProjectData projectData, String pat) {
+    public Response createAzureBug(WorkItemObject workItemObject,List<FieldValuePair> fvList, ProjectData projectData, String pat, String workItemName) {
 
-        String workItem = projectData.workItemName() == null ? "BUG_DT" : projectData.workItemName();
+        String workItem = workItemName == null ?  projectData.workItemName() : workItemName;
+        if(workItem == null)  workItem = "BUG_DT";
 
         try{
             createAzureDevOpsIssue(workItemObject, projectData.baseURL(), projectData.organization(), projectData.azureAlias(), pat, workItem, fvList);
