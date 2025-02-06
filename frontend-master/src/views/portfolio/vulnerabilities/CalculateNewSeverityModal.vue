@@ -230,8 +230,6 @@ import permissionsMixin from '../../../mixins/permissionsMixin';
 import VueEasyPieChart from 'vue-easy-pie-chart';
 import common from '../../../shared/common';
 import { getStyle } from '@coreui/coreui/dist/js/coreui-utilities';
-import EventBus from '@/shared/eventbus';
-
 export default {
   name: 'VulnerabilityDetailsVulnerabilityModal',
   mixins: [permissionsMixin],

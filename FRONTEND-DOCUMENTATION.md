@@ -7,6 +7,11 @@ and filling work item fields.
 
 #### Fields:
 
+- **`workItemName`** (`String`):
+
+    The name of a work item. Default value is 'BUG_DT'
+
+
 - **`prefix `** (`String`):
 
     The title prefix in a work item.
@@ -14,7 +19,7 @@ and filling work item fields.
 
 - **`title`** (`String`):
 
-    The title of a work item.
+    The title of a work item. Default value is `Issue for vulnerability:  vulnId`
 
 
 - **`tagsValue`** (`Object`): 
@@ -72,9 +77,10 @@ and filling work item fields.
 
     - Can be only used when assessment creation method is set to 'API'.
     - Calls the back-end
-     on path **api/custom/azure/createBug** to create an Azure work item and filling its fields with input values.
+     on path **api/custom/azure/createBug** to create an Azure work item and fill its fields with input values.
    - After calling the back-end, it calls `assessmentCreationAuditTrail()` for creating an entry in
-       audit trail to record the assessment creation and `loadAssessmentLink()` for loading the link of the newly
+       audit trail to record the assessment creation.
+   - At the end of the function,`loadAssessmentLink()` is called for loading the link of the newly
        created work item.
 
      
@@ -83,8 +89,8 @@ and filling work item fields.
    - Can be only used when assessment creation method is set to 'URL'.
    - Calls the back-end on path
    **api/custom/postgres/getProjectInfo** in order to receive values for current organization name, project name and custom
-  url.
-   - Constructs the link of a to-be-created work item using base url, organization name, project name and query parameters.
+  URL.
+   - Constructs the link of a to-be-created work item using base URL, organization name, project name and query parameters.
    - After the link is constructed, the window in browser with a to-be-created work item is opened together with the modal `WorkItemIdModal`.
 
 
@@ -92,8 +98,8 @@ and filling work item fields.
 
    - Can be only used when assessment creation method is set to 'URL'.
    - Calls the back-end on path
-     **api/custom/postgres/getProjectInfo** in order to receive values for current organization name and project name.
-   - Constructs the link of a to-be-created work item using base url, organization name, project name and the ID of the
+     **api/custom/postgres/getProjectInfo** in order to receive values for base URL, current organization name and project name.
+   - Constructs the link of a to-be-created work item using base URL, organization name, project name and the ID of the
      previously created work item.
    - After the link is constructed, the back-end on path **api/custom/postgres/saveWorkItemURL** is called for 
    storing the link into the database.
@@ -111,7 +117,7 @@ and filling work item fields.
    - Calls the back-end on path **api/custom/postgres/getProjectInfo** to get the current selected assessment
      creation method, prefix and tags.
    - Used for prefilling the fields for prefix and tags in `FindingAudit`.
-   - Used for showing the assessment creation button (either API or URL button).
+   - Used for showing the assessment creation button (either 'API' or 'URL' button).
 
 
 6. **`loadCvssV3Vector()`**
@@ -119,13 +125,13 @@ and filling work item fields.
    - Calls the back-end on path **api/custom/postgres/getWorkItemCVSS** for getting the CvssV3 vector of the previously
    created work item. 
    - Calls `retrieveCvssV3Score()` for calculating score and severity of the newly loaded vector.
-   - Passes the function `passCvssV3Score()` as the parameter to `retrieveCvssV3Score()` in order to receive the event for updating the fields baseScore,
-     exploitabilityScore and impactSubScore in `FindingAudit`.
+   - Passes `passCvssV3Score()` as the parameter to `retrieveCvssV3Score()` in order to receive the event for updating the fields baseScore,
+     exploitabilityScore and impactSubScore in the `FindingAudit` component.
    
 
 7. **`assessmentCreationAuditTrail()`**
 
-   - Call `callRestEndpoint()` to create the audit trail entry for the new work item.
+   - Calls `callRestEndpoint()` to create an audit trail entry for the new work item.
    
 
 8. **`validateTags()`**
@@ -164,6 +170,11 @@ The `ProjectAzureSettings` component is a new component created to provide setti
     The Personal Access Token specified in the input field.
 
 
+- **`workItemName`** (`String`):
+    
+    The name of a work item. Default value is 'BUG_DT'
+
+
 - **`prefix`** (`String`): 
 
     The title prefix in a work item.
@@ -176,7 +187,7 @@ The `ProjectAzureSettings` component is a new component created to provide setti
 
 - **`selectedAssessmentCreation`** (`String`): 
 
-    The selected method for creating work items ( 'API' or 'URL')
+    The selected method for creating work items ( 'API' or 'URL'). Default value is 'URL'.
 
 #### Methods:
 
@@ -184,6 +195,7 @@ The `ProjectAzureSettings` component is a new component created to provide setti
 
     - Called when user presses the button 'Update'.
     - Calls `setAliasOrganizationSettings()` for storing the input values into the database.
+    - If the assessment creation method was set to 'API', the following actions are performed:
       - Calls `doesPatExistInDatabase()` for showing the message for user, whether the Personal Access Token
         was previously set.
       - If the field for Personal Access Token is empty (user did not enter the value), show the popup message for user,
@@ -259,6 +271,8 @@ Following fields are used for the same purposes as in `VulnerabilityDetailsModal
 
 - **`options`**
 
+New variable **`oldVulnerability`** was added to restore the last saved CvssV3Vector (in case newly constructed vector is not saved).
+
 #### Methods:
  
 Following functions are used for the same purposes as in `VulnerabilitiesDetailsModal`. They are 
@@ -290,6 +304,10 @@ Following functions were added:
 
     - Emits the event for loading computed score values into fields in `FindingAudit`.
     - Used when the calculator modal is submitted.
+
+3. **`onHidden()`**
+
+    - If `CalculateNewSeverityModal` is closed without saving the newly constructed vector, restore the original vector. 
 
 ## [WorkItemIdModal](frontend-master/src/views/components/WorkItemIdModal.vue)
 

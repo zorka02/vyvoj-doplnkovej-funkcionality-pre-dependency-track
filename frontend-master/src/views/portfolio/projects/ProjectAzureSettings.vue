@@ -179,7 +179,7 @@ export default {
       pat: '',
       prefix: '',
       baseURL: '',
-      workItemName: '',
+      workItemName: 'BUG_DT',
       selectedAssessmentCreation: 'URL',
     };
   },

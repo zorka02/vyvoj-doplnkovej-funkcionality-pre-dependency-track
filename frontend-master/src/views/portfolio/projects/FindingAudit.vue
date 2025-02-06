@@ -23,7 +23,7 @@
                   :href="
                     '/vulnerabilities/' + alias.source + '/' + alias.vulnId
                   "
-                >{{ alias.vulnId }}</b-link
+                  >{{ alias.vulnId }}</b-link
                 >
               </span>
             </b-card-text>
@@ -291,11 +291,13 @@
             </b-col>
             <b-col class="pull-right text-right">
               <div>
-                <b-button size="sm" variant="outline-primary" v-b-modal.calculateNewSeverityModal
-                ><span class="fa fa-calculator"></span>
+                <b-button
+                  size="sm"
+                  variant="outline-primary"
+                  v-b-modal.calculateNewSeverityModal
+                  ><span class="fa fa-calculator"></span>
                   {{ this.$t('message.calculate_new_severity') }}
                 </b-button>
-
               </div>
             </b-col>
           </b-row>
@@ -386,7 +388,7 @@
           />
           <div class="pull-right">
             <b-button size="sm" variant="outline-primary" @click="addComment"
-            ><span class="fa fa-comment-o"></span>
+              ><span class="fa fa-comment-o"></span>
               {{ this.$t('message.add_comment') }}
             </b-button>
           </div>
@@ -516,7 +518,7 @@
               size="sm"
               variant="outline-primary"
               @click="makeAnalysis"
-            ><span class="fa fa-comment-o"></span>
+              ><span class="fa fa-comment-o"></span>
               {{ this.$t('message.update_details') }}
             </b-button>
           </div>
@@ -673,7 +675,7 @@ export default {
     };
   },
   watch: {
-    isSuppressed: function(currentValue, oldValue) {
+    isSuppressed: function (currentValue, oldValue) {
       if (oldValue != null) {
         this.callRestEndpoint(
           this.analysisState,
@@ -738,7 +740,7 @@ export default {
   },
   mixins: [permissionsMixin, globalVarsMixin],
   methods: {
-    handleCvssV3Vector: function(value) {
+    handleCvssV3Vector: function (value) {
       this.customVulnerability.cvssV3Vector = value.cvssV3Vector;
       this.cvssV3Vector = value.cvssV3Vector;
       this.baseScore = value.baseScore;
@@ -746,13 +748,13 @@ export default {
       this.severity = value.severity;
       this.exploitabilitySubScore = value.exploitabilitySubScore;
     },
-    resolveVulnAliases: function(aliases, vulnSource) {
+    resolveVulnAliases: function (aliases, vulnSource) {
       return common.resolveVulnAliases(
         vulnSource ? vulnSource : this.source,
         aliases,
       );
     },
-    getAnalysis: function() {
+    getAnalysis: function () {
       let queryString =
         '?project=' +
         this.projectUuid +
@@ -769,7 +771,7 @@ export default {
           this.updateAnalysisData(response.data);
         });
     },
-    updateAnalysisData: function(analysis) {
+    updateAnalysisData: function (analysis) {
       if (Object.prototype.hasOwnProperty.call(analysis, 'analysisComments')) {
         let trail = '';
         for (let i = 0; i < analysis.analysisComments.length; i++) {
@@ -811,7 +813,7 @@ export default {
         this.isSuppressed = false;
       }
     },
-    makeAnalysis: function() {
+    makeAnalysis: function () {
       this.callRestEndpoint(
         this.analysisState,
         this.analysisJustification,
@@ -821,7 +823,7 @@ export default {
         null,
       );
     },
-    addComment: function() {
+    addComment: function () {
       if (this.comment != null) {
         this.callRestEndpoint(
           this.analysisState,
@@ -834,7 +836,7 @@ export default {
       }
       this.comment = null;
     },
-    callRestEndpoint: function(
+    callRestEndpoint: function (
       analysisState,
       analysisJustification,
       analysisResponse,
@@ -863,7 +865,7 @@ export default {
           this.$toastr.w(this.$t('condition.unsuccessful_action'));
         });
     },
-    getVulnerabilityObject: async function() {
+    getVulnerabilityObject: async function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_VULNERABILITY}/source/${this.finding.vulnerability.source}/vuln/${this.finding.vulnerability.vulnId}`;
       this.axios.get(url).then((response) => {
         this.vulnerability = response.data;
@@ -872,12 +874,12 @@ export default {
         this.loadCvssV3Vector();
       });
     },
-    handleSizeInput: function(event) {
+    handleSizeInput: function (event) {
       if (Number(event) < 0) {
         this.size = '0';
       }
     },
-    createAssessmentWithAPIMethod: async function() {
+    createAssessmentWithAPIMethod: async function () {
       const url = `${this.$api.BASE_URL}/${this.$api.URL_CREATE_ASSESSMENT}`;
       const pageUrl = window.location.href;
       let comment = `<br><br>This work item has been created from Dependency Track at this <a href="${pageUrl}">address</a>`;
@@ -927,7 +929,7 @@ export default {
         }
       }
     },
-    createAssessmentWithURLMethod: async function() {
+    createAssessmentWithURLMethod: async function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.projectUuid}`;
       const jwt = getToken();
 
@@ -998,15 +1000,10 @@ export default {
 
       const fields = {
         '[System.Title]': `${this.prefix}: ${this.title}`,
-        // '[System.Description]': this.finding.vulnerability.description,
         '[Microsoft.VSTS.Common.Severity]': severity,
         '[Microsoft.VSTS.Scheduling.Size]': this.size,
         '[Microsoft.VSTS.Common.Priority]': this.priority,
         '[System.Tags]': this.tagsValue.join(';'),
-        // '[Custom.BUG_ANALYSIS]': time + this.comment + comment,
-        // '[Custom.DetailsDT]': this.analysisDetails,
-        // '[Custom.CVSSVECTOR]': (this.cvssV3Vector =
-        //   this.cvssV3Vector || this.vulnerability.cvssV3Vector),
         '[Microsoft.VSTS.TCM.ReproSteps]': `
           Description: ${this.description}
           <br><br>
@@ -1032,10 +1029,9 @@ export default {
       }
 
       window.open(completeUrl, '_blank');
-
       this.$root.$emit('bv::show::modal', 'workItemIdModal');
     },
-    createAssessmentLinkWithURLMethod: async function(value) {
+    createAssessmentLinkWithURLMethod: async function (value) {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.projectUuid}`;
       const jwt = getToken();
 
@@ -1097,7 +1093,7 @@ export default {
         }
       }
     },
-    loadAssessmentLink: function() {
+    loadAssessmentLink: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_WORK_ITEM_LINK}`;
       const jwt = getToken();
 
@@ -1130,7 +1126,7 @@ export default {
           }
         });
     },
-    loadAzureSettings: function() {
+    loadAzureSettings: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_PROJECT_INFO}/${this.projectUuid}`;
       const jwt = getToken();
 
@@ -1164,7 +1160,7 @@ export default {
           }
         });
     },
-    loadCvssV3Vector: function() {
+    loadCvssV3Vector: function () {
       let url = `${this.$api.BASE_URL}/${this.$api.URL_GET_AZURE_WORK_ITEM_CVSS}`;
       const jwt = getToken();
 
@@ -1209,7 +1205,7 @@ export default {
           }
         });
     },
-    assessmentCreationAuditTrail: function() {
+    assessmentCreationAuditTrail: function () {
       this.callRestEndpoint(
         this.analysisState,
         this.analysisJustification,
@@ -1219,7 +1215,7 @@ export default {
         null,
       );
     },
-    validateTags: function() {
+    validateTags: function () {
       this.tagsValue = this.tagsValue.map((tag) => tag.replace(/["']/g, ''));
     },
   },
@@ -1248,6 +1244,6 @@ export default {
     CalculateNewSeverityModal,
     VueEasyPieChart,
     WorkItemIdModal,
-  }
+  },
 };
 </script>
