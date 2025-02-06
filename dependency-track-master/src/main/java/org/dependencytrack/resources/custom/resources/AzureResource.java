@@ -94,7 +94,7 @@ public class AzureResource extends AlpineResource {
         String prefix = analysisObject.prefix() == null ? "" : analysisObject.prefix().replace("\"","'");
         String titleString = analysisObject.title() == null ? "" : analysisObject.title().replace("\"","'");
 
-        String description = analysisObject.description() == null ? "" : analysisObject.description().replace("\"","'");
+        //String description = analysisObject.description() == null ? "" : analysisObject.description().replace("\"","'");
 
         String comment = analysisObject.comment() == null ? "" : analysisObject.comment().replace("\"","'");
         String details = analysisObject.analysisDetails() == null ? "" : analysisObject.analysisDetails().replace("\"","'");
@@ -114,17 +114,17 @@ public class AzureResource extends AlpineResource {
 
         // Default fields
         fieldValuePairList.add(new FieldValuePair("System.Title", title));
-        fieldValuePairList.add(new FieldValuePair("System.Description", description));
+        //fieldValuePairList.add(new FieldValuePair("System.Description", description));
         fieldValuePairList.add(new FieldValuePair("System.Tags", tags));
 
         // Common Microsoft fields
         fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.Common.Severity", severity));
         fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.Common.Priority", priority));
         fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.Scheduling.Size", size));
+        fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.TCM.ReproSteps", reproStepsTable + vectorString + "\nAnalysis: " + analysis));
 
         // Custom fields
-        fieldValuePairList.add(new FieldValuePair("Custom.REPRO_STEPS", reproStepsTable + vectorString));
-        fieldValuePairList.add(new FieldValuePair("Custom.BUG_ANALYSIS", analysis));
+        //fieldValuePairList.add(new FieldValuePair("Custom.BUG_ANALYSIS", analysis));
 
         return fieldValuePairList;
     }

@@ -22,6 +22,7 @@ import java.util.List;
 public class AzureDevOpsWorkItemsService {
 
 
+    public static final String REPRO_STEPS = "Microsoft.VSTS.TCM.ReproSteps";
 
     private static String buildCreateWorkItemUrl(String baseURL, String organization, String project, String workItem) {
         return String.format("https://%s/%s/%s/_apis/wit/workitems/$%s?api-version=7.1-preview.3", baseURL, organization, project, workItem);
@@ -110,19 +111,19 @@ public class AzureDevOpsWorkItemsService {
         JSONObject jsonObject = new  JSONObject(jsonResponse.body());
 
         JSONObject fields = (JSONObject) jsonObject.get("fields");
-        String reproTable = fields.has("Custom.REPRO_STEPS") ? fields.getString("Custom.REPRO_STEPS"):"";
+        String reproTable = fields.has(REPRO_STEPS) ? fields.getString(REPRO_STEPS):"";
         String analysis = fields.has("Custom.BUG_ANALYSIS") ? fields.getString("Custom.BUG_ANALYSIS"):"";
 
         String newValue;
         for (FieldValuePair fieldValuePair : fieldValuePairList) {
 
-            if( !fieldValuePair.fieldName().equals("Custom.REPRO_STEPS") && !fieldValuePair.fieldName().equals("Custom.BUG_ANALYSIS"))
+            if( !fieldValuePair.fieldName().equals(REPRO_STEPS) && !fieldValuePair.fieldName().equals("Custom.BUG_ANALYSIS"))
               continue;
 
             newValue = fieldValuePair.fieldValue();
             if(newValue != null) newValue = newValue.replace("\"","'");
 
-            if (fieldValuePair.fieldName().equals("Custom.REPRO_STEPS")) fieldValuePair.setFieldValue(newValue + "<br><br>" + reproTable.replace("\"","'"));
+            if (fieldValuePair.fieldName().equals(REPRO_STEPS)) fieldValuePair.setFieldValue(newValue + "<br><br>" + reproTable.replace("\"","'"));
             else fieldValuePair.setFieldValue(newValue + "<br><br>" + analysis);
         }
     }
