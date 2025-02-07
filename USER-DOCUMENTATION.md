@@ -6,6 +6,7 @@ This project extends DependencyTrack, a third-party component analysis tool, by 
 ### Azure work item template
 
 Before using this project's features, you **MUST** create or modify a work item type with a template of specific fields listed below. Not doing so will result in your assessment not appearing in your Azure DevOps project.
+Before using features, you **MUST** create or modify a work item type with a template of specific fields listed below. Not doing so will result in your assessment not appearing in your Azure DevOps project.
 
 | Field name  | Field reference name | 
 |-------------|--|
@@ -28,7 +29,7 @@ The name of the work item type is arbitrary, but it must match the name which is
 
 Each project must first have its corresponding **Azure DevOps project** configured to enable the transfer of vulnerability assessments into new work items.
 
-To configure your Azure DevOps settings, ensure that a project is already created in Dependency Track. Then, navigate to **Projects** > \[your project name\] > **Azure Project Settings** tab.
+To configure your Azure DevOps settings, ensure that a project is already created in Dependency-Track. Then, navigate to **Projects** > \[your project name\] > **Azure Project Settings** tab.
 
 ![Azure project settings](docs-pictures/azure_project_settings.png)
 
@@ -42,11 +43,11 @@ The **Prefix** and **Tags** fields define the default prefix and tags for vulner
 
 #### Azure URL
 
-The **Azure Base URL**, **Organization**, and **Azure Project Name** fields together form the complete URL to your Azure DevOps project, where new work items will be created from your DependencyTrack project.
+The **Azure Base URL**, **Organization**, and **Azure Project Name** fields together form the complete URL to your Azure DevOps project, where new work items will be created from your Dependency-Track project.
 
 - **Azure Base URL** – The base URL of your Azure DevOps server. The default URL is `"dev.azure.com"`.
 - **Organization** – The name of your Azure DevOps organization where your project is hosted.
-- **Azure Project Name** – The name of your DependencyTrack project's corresponding Azure DevOps project.
+- **Azure Project Name** – The name of your Dependency-Track project corresponding Azure DevOps project.
 
 #### Assessment Creation Method
 
@@ -54,13 +55,13 @@ Users can choose between two methods for transferring assessments to Azure DevOp
 
 1. **API Method** (Recommended)
     - Uses the Azure DevOps API to create new work items.
-    - Requires the user's **Azure DevOps Personal Access Token (PAT)**, which can be entered in the **AzureDevOps PAT** field below.
+    - **Requires** the user's **Azure DevOps Personal Access Token (PAT)**, which can be entered in the **AzureDevOps PAT** field in Azure Project Settings tab.
     - This is the standard and most reliable method.
 
 2. **URL Method**
     - Generates a custom URL for creating new work items based on user input.
-    - Does **not** require a PAT.
-    - Unlike the API method, this approach has limitations on the size of the user input.  
+    - Does **not require** a PAT.
+    - Unlike the API method, this approach has limitation 3kB for the size of the user input.  
 
 ### Creating an assessment
 
