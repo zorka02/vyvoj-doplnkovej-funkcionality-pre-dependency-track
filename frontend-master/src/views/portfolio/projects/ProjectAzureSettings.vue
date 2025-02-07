@@ -123,11 +123,11 @@
         >
           <div v-if="patExists" style="color: lightgreen">
             <i class="fa fa-check-circle" />
-            {{ $t('message.pat_does_not_exist_in_database') }}
+            {{ $t('message.pat_exists_in_database') }}
           </div>
           <div v-else style="color: red">
             <i class="fa fa-exclamation-circle" />
-            {{ $t('message.pat_exists_in_database') }}
+            {{ $t('message.pat_does_not_exist_in_database') }}
           </div>
         </div>
 

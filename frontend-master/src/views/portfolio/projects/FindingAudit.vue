@@ -980,16 +980,8 @@ export default {
         this.severity === 'MEDIUM'
       ) {
         severity = '3 - Medium';
-      } else if (
-        this.vulnerability.severity === 'LOW' ||
-        this.severity === 'LOW'
-      ) {
+      } else {
         severity = '4 - Low';
-      } else if (
-        this.vulnerability.severity === 'UNASSIGNED' ||
-        this.severity === 'UNASSIGNED'
-      ) {
-        severity = '5 - Unassigned';
       }
 
       let pageUrl = window.location.href;
@@ -1005,13 +997,13 @@ export default {
         '[Microsoft.VSTS.Common.Priority]': this.priority,
         '[System.Tags]': this.tagsValue.join(';'),
         '[Microsoft.VSTS.TCM.ReproSteps]': `
-          Description: ${this.description}
+          Description: ${this.description || ''}
           <br><br>
-          Analysis: ${time + this.comment + comment}
+          Analysis: ${time + (this.comment || '') + comment}
           <br><br>
-          Details: ${this.analysisDetails}
+          Investigation: ${this.analysisDetails || ''}
           <br><br>
-          CvssV3Vector: ${this.cvssV3Vector}
+          CvssV3Vector: ${this.cvssV3Vector || ''}
         `,
       };
 
