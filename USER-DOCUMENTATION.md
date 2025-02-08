@@ -15,7 +15,7 @@ Before using features, you **MUST** create or modify a work item type with a tem
 | Priority    | Microsoft.VSTS.Common.Priority |
 | Repro Steps | Microsoft.VSTS.TCM.ReproSteps |
 
-The Size field must have the following values available:
+The **Severity** field must have the following values available:
 - 1 - Critical
 - 2 - High
 - 3 - Medium
@@ -47,7 +47,7 @@ The **Azure Base URL**, **Organization**, and **Azure Project Name** fields toge
 
 - **Azure Base URL** – The base URL of your Azure DevOps server. The default URL is `"dev.azure.com"`.
 - **Organization** – The name of your Azure DevOps organization where your project is hosted.
-- **Azure Project Name** – The name of your Dependency-Track project corresponding Azure DevOps project.
+- **Azure Project Name** – The name of your Dependency-Track project's corresponding Azure DevOps project.
 
 #### Assessment Creation Method
 

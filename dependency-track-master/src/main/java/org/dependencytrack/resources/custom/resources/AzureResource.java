@@ -121,7 +121,7 @@ public class AzureResource extends AlpineResource {
         fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.Common.Severity", severity));
         fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.Common.Priority", priority));
         fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.Scheduling.Size", size));
-        fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.TCM.ReproSteps", reproStepsTable + vectorString + "\nAnalysis: " + analysis));
+        fieldValuePairList.add(new FieldValuePair("Microsoft.VSTS.TCM.ReproSteps", reproStepsTable + vectorString + "\nAnalysis:\n" + analysis));
 
         // Custom fields
         //fieldValuePairList.add(new FieldValuePair("Custom.BUG_ANALYSIS", analysis));
