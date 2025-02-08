@@ -1,6 +1,112 @@
-## DependencyTrack Api-Server documentation
+# System documentation
 
-### [Common](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/common)
+This project extends Dependency-Track, a third-party component analysis tool, by introducing new features which allow users to create custom assessments for specific vulnerabilities. 
+
+Following chapters show the implementation of the new features. The system documentation is divided into following sections: 
+
+- [General Setup](#general-setup)
+- [Dependency-Track Api-Server](#dependency-track-api-server)
+- [Dependency-Track Front-end](#dependency-track-front-end)
+
+## General setup
+
+### Prerequisites
+
+#### Hardware requirements
+
+- Container Requirements (**API Server**)
+
+| Resource  | Minimum | Recommended |
+|-----------|---------|-------------|
+| RAM       | 4.5GB   | 16GB        |
+| CPU Cores | 2       | 4           |
+
+- Container Requirements (**Front End**)
+
+| Resource  | Minimum | Recommended |
+|-----------|---------|-------------|
+| RAM       | 512MB   | 1GB         |
+| CPU Cores | 1       | 2           |
+
+---
+
+### Tools requirements
+The following tools are required to set up and run this project.
+
+- **Java**
+    - **Required version**: ≥21.0.2
+    - **Installation**: [Download Java](https://www.oracle.com/java/technologies/downloads/)
+    - **Check version**: `java -version`
+
+- **Maven**
+    - **Required version**: ≥3.9.6
+    - **Installation**: [Download Maven](https://maven.apache.org/download.cgi)
+    - **Check version**: `mvn -version`
+
+- **Node.js and npm**
+    - **Required version**:
+        - **Node.js**: ≥v22.3.0
+        - **npm**: ≥10.8.1
+    - **Installation**: [Download Node.js](https://nodejs.org/en/download/package-manager)
+    - **Check version**:
+        - **Node.js**: `node -v`
+        - **npm**: `npm -v`
+
+- **Docker**
+    - **Required version**: ≥27.3.1, build ce12230
+    - **Installation**: [Download Docker](https://www.docker.com/products/docker-desktop/)
+    - **Check version**: `docker -v`
+
+### Installation
+
+1. **Download the Repository from GitLab**
+- Download GitLab Repository
+    - Using GitLab UI: [GitLab Repository](https://git.kpi.fei.tuke.sk/juraj.molcan/vyvoj-doplnkovej-funkcionality-pre-dependency-track)
+    - Using Command Line:
+  ```bash 
+  git clone git@git.kpi.fei.tuke.sk:juraj.molcan/vyvoj-doplnkovej-funkcionality-pre-dependency-track.git
+  ```
+
+2. **Installation Options**
+- **Fresh installation**
+    - Installation the application on desktop, automatically downloads necessary packages, create API Server and Frontend images and download the Postgres image.
+    - Run the following command:
+  ```bash
+  .\fresh_install.bat
+  ```
+
+- **Full Deploy**
+    - Reinstall the full application.
+    - Run the following command:
+  ```bash
+  .\full_deploy.bat
+  ```
+
+- **API Server Deploy**
+    - Reinstall only the API Server part of the application.
+    - Run the following command:
+  ```bash
+  .\apiserver_deploy.bat
+  ```
+
+- **Front End Deploy**
+    - Reinstall only the Front End part of the application.
+    - Run the following command:
+  ```bash
+  .\frontend_deploy.bat
+  ```
+
+---
+
+### Other Useful Links
+- [Official Dependency-Track Documentation](https://docs.dependencytrack.org/)
+- [GitHub Repository](https://github.com/DependencyTrack/dependency-track)
+
+---
+
+## Dependency-Track Api-Server
+
+## [Common](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/common)
 
 #### [FieldValuePair.java](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/common/FieldValuePair.java)
 
@@ -156,7 +262,7 @@ public static void updateAzureDevOpsIssue(WorkItemObject workItemObject,String b
 Following arguments contain work item data to be used for creating the work item.
 
 1. **`workItemObject`** (`WorkItemObject`)
-2. **`baseURL`** (`String`) 
+2. **`baseURL`** (`String`)
 3. **`organization`** (`String`)
 4. **`project`** (`String`)
 5. **`pat`** (`String`)
@@ -233,7 +339,7 @@ The `ProjectData` record represents data associated with a project.
 
 7. **`tags`** (`String`):  
    Optional tags associated with the project.
-   - **Validation:** Must be a valid combination of English characters separated by comma.
+    - **Validation:** Must be a valid combination of English characters separated by comma.
 
 
 8. **`useApi`** (`boolean`):  
@@ -309,13 +415,13 @@ The `WorkItemObject` record includes a custom constructor to initialize all fiel
 ### [AnalysisObject](dependency-track-master/src/main/java/org/dependencytrack/resources/custom/dataObjects/AnalysisObject.java) Record
 
 #### Description:
-The `AnalysisObject` record represents an analysis result for a vulnerability in a component, providing detailed information about the project, component, vulnerability, severity, and other relevant attributes. 
+The `AnalysisObject` record represents an analysis result for a vulnerability in a component, providing detailed information about the project, component, vulnerability, severity, and other relevant attributes.
 
 #### Fields:
 1. **`title`** (`String`):  
    The title of the analysis.
     - **Validation:** None.
-   
+
 
 2. **`projectUUID`** (`String`):  
    The universally unique identifier (UUID) for the project.
@@ -345,22 +451,22 @@ The `AnalysisObject` record represents an analysis result for a vulnerability in
 7. **`description`** (`String`):  
    A description of the analysis.
     - **Validation:** None.
-   
+
 
 8. **`severity`** (`String`):  
    The severity level of the vulnerability.
     - **Validation:** None.
-   
+
 
 9. **`username`** (`String`):  
    The Dependency-Track username associated with the analysis.
     - **Validation:** None.
-   
+
 
 10. **`priority`** (`String`):  
     The priority of the work item in Azure DevOps.
     - **Validation:** None.
-    
+
 
 11. **`size`** (`String`):  
     The size of the work item in Azure DevOps.
@@ -579,7 +685,7 @@ This endpoint checks if a combination of project UUID, component, and vulnerabil
 - **HTTP Status 500 (Internal Server Error)**:
     - An error occurred while processing the request, such as a database connection issue or SQL exception.
 
-### `saveWorkItem` 
+### `saveWorkItem`
 ```java
 public void saveWorkItem(WorkItemObject workItemObject, int workItemID, String azureURL);
 ```
@@ -898,3 +1004,375 @@ Creates tables needed for storing and accessing data.
 
 - **False (ERROR)**:
     - All tables do not exist, error occurred while creating tables.
+
+## Dependency-Track Front-end
+
+## [FindingAudit](frontend-master/src/views/portfolio/projects/FindingAudit.vue)
+#### Description:
+The `FindingAudit` component was updated with several new features for creating Azure work items
+and filling work item fields.
+
+#### Fields:
+
+- **`workItemName`** (`String`):
+
+  The name of a work item. Default value is 'BUG_DT'
+
+
+- **`prefix `** (`String`):
+
+  The title prefix in a work item.
+
+
+- **`title`** (`String`):
+
+  The title of a work item. Default value is `Issue for vulnerability:  vulnId`
+
+
+- **`tagsValue`** (`Object`):
+
+  The array consisting of defined tags for a work item.
+
+
+- **`priority`** (`String`):
+
+  The priority of a work item.
+
+
+- **`size`** (`String`):
+
+  The size of a work item.
+
+
+- **`assessmentLink`** (`String`):
+
+  The link referencing to the previously created work item.
+
+
+- **`selectedAssessmentCreation`** (`String`):
+
+  The selected method for creating work items ( 'API' or 'URL')
+
+
+- **`cvssV3Vector`** (`String`):
+
+  The vector used in a work item.
+
+
+- **`severity`** (`String`):
+
+  The severity of a vector used in a work item.
+
+
+- **`baseScore`** (`Number`):
+
+  The base score of a vector used in a work item.
+
+
+- **`exploitabilitySubScore`** (`Number`):
+
+  The exploitability subscore of a vector used in a work item.
+
+
+- **`impactSubScore`** (`Number`):
+
+  The impact subscore a vector used in a work item.
+
+#### Methods:
+
+1. **`createAssessmentWithAPIMethod()`**
+
+    - Can be only used when assessment creation method is set to 'API'.
+    - Calls the back-end
+      on path **api/custom/azure/createBug** to create an Azure work item and fill its fields with input values.
+    - After calling the back-end, it calls `assessmentCreationAuditTrail()` for creating an entry in
+      audit trail to record the assessment creation.
+    - At the end of the function,`loadAssessmentLink()` is called for loading the link of the newly
+      created work item.
+
+
+2. **`createAssessmentWithURLMethod()`**
+
+    - Can be only used when assessment creation method is set to 'URL'.
+    - Calls the back-end on path
+      **api/custom/postgres/getProjectInfo** in order to receive values for current organization name, project name and custom
+      URL.
+    - Constructs the link of a to-be-created work item using base URL, organization name, project name and query parameters.
+    - After the link is constructed, the window in browser with a to-be-created work item is opened together with the modal `WorkItemIdModal`.
+
+
+3. `createAssessmentLinkWithURLMethod()`
+
+    - Can be only used when assessment creation method is set to 'URL'.
+    - Calls the back-end on path
+      **api/custom/postgres/getProjectInfo** in order to receive values for base URL, current organization name and project name.
+    - Constructs the link of a to-be-created work item using base URL, organization name, project name and the ID of the
+      previously created work item.
+    - After the link is constructed, the back-end on path **api/custom/postgres/saveWorkItemURL** is called for
+      storing the link into the database.
+    - If the link is successfully stored, `assessmentCreationAuditTrail()` is called for creating an entry in
+      audit trail to record the assessment creation.
+
+
+4. **`loadAssessmentLink()`**
+
+    - Calls the back-end on path **api/custom/postgres/getAzureURL** to get the link of the work item for the specified project UUID, component name and vulnerability ID.
+
+
+5. **`loadAzureSettings()`**
+
+    - Calls the back-end on path **api/custom/postgres/getProjectInfo** to get the current selected assessment
+      creation method, prefix and tags.
+    - Used for prefilling the fields for prefix and tags in `FindingAudit`.
+    - Used for showing the assessment creation button (either 'API' or 'URL' button).
+
+
+6. **`loadCvssV3Vector()`**
+
+    - Calls the back-end on path **api/custom/postgres/getWorkItemCVSS** for getting the CvssV3 vector of the previously
+      created work item.
+    - Calls `retrieveCvssV3Score()` for calculating score and severity of the newly loaded vector.
+    - Passes `passCvssV3Score()` as the parameter to `retrieveCvssV3Score()` in order to receive the event for updating the fields baseScore,
+      exploitabilityScore and impactSubScore in the `FindingAudit` component.
+
+
+7. **`assessmentCreationAuditTrail()`**
+
+    - Calls `callRestEndpoint()` to create an audit trail entry for the new work item.
+
+
+8. **`validateTags()`**
+    - Replaces all single and double quotation marks with empty characters.
+
+## [ProjectAzureSettings](frontend-master/src/views/portfolio/projects/ProjectAzureSettings.vue)
+
+#### Description:
+
+The `ProjectAzureSettings` component is a new component created to provide settings for Azure projects and work items.
+
+#### Fields:
+
+- **`organization`** (`String`):
+
+  Name of the organization in Azure.
+
+
+- **`alias`** (`String`):
+
+  Name of the project in Azure.
+
+
+- **`patExists`** (`Boolean`):
+
+  Information, whether Personal Access Token was already set and is stored in the database.
+
+
+- **`tagsValue`** (`Object`):
+
+  The array consisting of defined tags for a work item.
+
+
+- **`pat`** (`String`):
+
+  The Personal Access Token specified in the input field.
+
+
+- **`workItemName`** (`String`):
+
+  The name of a work item. Default value is 'BUG_DT'
+
+
+- **`prefix`** (`String`):
+
+  The title prefix in a work item.
+
+
+- **`baseURL`** (`String`):
+
+  The base URL used for customizing links of work items.
+
+
+- **`selectedAssessmentCreation`** (`String`):
+
+  The selected method for creating work items ( 'API' or 'URL'). Default value is 'URL'.
+
+#### Methods:
+
+1. **`updateSettings()`**
+
+    - Called when user presses the button 'Update'.
+    - Calls `setAliasOrganizationSettings()` for storing the input values into the database.
+    - If the assessment creation method was set to 'API', the following actions are performed:
+        - Calls `doesPatExistInDatabase()` for showing the message for user, whether the Personal Access Token
+          was previously set.
+        - If the field for Personal Access Token is empty (user did not enter the value), show the popup message for user,
+          whether the Personal Access Token was loaded from database.
+        - If the field for Personal Access Token is not empty (user entered the value),
+          `setPatOrganizationSettings()` is called for storing Personal Access Token into the database.
+
+
+2. **`setAliasOrganizationSettings()`**
+
+    - Calls the back-end on path **api/custom/postgres/saveAzureProjectInfo** for saving values from all input
+      fields mapped to the component UUID.
+    - After receiving the response from back-end, function emits an event for updating create assessment button in `FindingAudit` based on assessment
+      creation method.
+
+
+3. **`setPatOrganizationSettings()`**
+
+    - Calls the back-end on path **api/custom/postgres/savePAT** to save Personal Access Token for a specific
+      organization and username.
+
+
+4. **`doesPatExistInDatabase()`**
+
+    -  Calls the back-end on path **api/custom/postgres/accessTokenAssigned** for checking whether Personal Access
+       Token was already set.
+    -  Based on the result, text above Personal Access Token field is shown to inform user.
+
+
+5. **`loadAzureProjectSettings()`**
+
+    - Call the back-end on path **api/custom/postgres/getProjectInfo** for loading previous (if they have been set)
+      values for all input fields, except for Personal Access Token.
+
+
+6. **`validateTags()`**
+
+    - Replaces all single and double quotation marks with empty characters.
+
+
+## [CalculateNewSeverityModal](frontend-master/src/views/portfolio/vulnerabilities/CalculateNewSeverityModal.vue)
+
+#### Description:
+
+The component `CalculateNewSeverityModal` was created to adjust the CvssV3 vector, severity and the score computed from the vector, which
+can be used in the assessment creation.
+
+#### Fields:
+
+Following fields are used for the same purposes as in `VulnerabilityDetailsModal`:
+
+- **`primaryColor`**
+
+- **`recessedColor`**
+
+- **`criticalColor`**
+
+- **`highColor`**
+
+- **`mediumColor`**
+
+- **`lowColor`**
+
+- **`vulnerability`**
+
+- **`cvssV3Vector`**
+
+- **`cvssV3Score`**
+
+- **`cvssV3Options`**
+
+- **`columns`**
+
+- **`options`**
+
+New variable **`oldVulnerability`** was added to restore the last saved CvssV3Vector (in case newly constructed vector is not saved).
+
+#### Methods:
+
+Following functions are used for the same purposes as in `VulnerabilitiesDetailsModal`. They are
+adjusted to function only for CvssV3 vectors.
+
+1. **`onShow()`**
+2. **`computedCvssV3Severity()`**
+3. **`parseCvssV3Vector()`**
+4. **`generateCvssV3Vector()`**
+5. **`retrieveCvssV3Score()`**
+
+    - Added new parameter action for customizing the function, which is called after the successful calculation of score.
+    - The parameter is used for passing the command for
+      emitting the event, when `FindingAudit` component loads the cvssV3 vector.
+
+
+6. **`severityColor()`**
+7. **`resetValues()`**
+
+Following functions were added:
+
+1. **`passCvssV3Score()`**
+
+    - Emits the event for loading computed score values into corresponding fields in `FindingAudit`.
+    - Used when `FindingAudit` is opened and the CvssV3 vector is loaded.
+
+
+2. **`updateVulnerability()`**
+
+    - Emits the event for loading computed score values into fields in `FindingAudit`.
+    - Used when the calculator modal is submitted.
+
+3. **`onHidden()`**
+
+    - If `CalculateNewSeverityModal` is closed without saving the newly constructed vector, restore the original vector.
+
+## [WorkItemIdModal](frontend-master/src/views/components/WorkItemIdModal.vue)
+
+#### Description:
+
+The component `WorkItemIdModal` was created for storing the ID of a work item created with URL method.
+
+#### Fields:
+
+- **`workItemId`**:
+
+  The Azure ID of the work item.
+
+#### Methods:
+
+1. **`saveWorkItemURL()`**
+
+    - If the ID field is not empty, emit the event, which contains the ID of a newly created work item.
+    - The event calls `createAssessmentLinkWithURLMethod` to construct the link for the work item.
+
+2. **`resetValues()`**
+
+    - Reset the value of an ID input field.
+
+
+## [CancelVerificationModal](frontend-master/src/views/components/CancelVerificationModal.vue)
+
+#### Description:
+
+The component `CancelVerificationModal` was created as a validation for canceling the work item creation with URL method.
+
+#### Methods:
+
+1. **`cancelThisModal()`**
+
+    - Called when the user does not want to cancel the creation of a work item.
+    - Emits events for closing `CancelVerificationModal` and showing `WorkItemIdModal`.
+
+
+2. **`cancelWorkItem()`**
+
+    - Called when the user wants to cancel the creation of a work item.
+    - Emits the events for closing `CancelVerificationModal`, closing `WorkItemIdModal` and clearing the ID field in
+      `WorkItemIdModal`.
+
+
+## [URLSizeExceededModal](frontend-master/src/views/components/URLSizeExceededModal.vue)
+
+#### Description:
+
+The component `URLSizeExceededModal` was created as an error modal, shown when the user tries to create a work item using URL method
+and enters an input, which constructs the URL longer than 3kB.
+
+## Credits
+This Dependency Track integration was made  as a part of a college class at Technical University of Košice. <br>
+- Collaborators:
+    - **Zora Mária Marcinová**
+    - **Kristína Klára Mašlanková**
+    - **Juraj Molčan**
+    - **Martin Mormák**
+    - **Vladimír ./Rusnák**

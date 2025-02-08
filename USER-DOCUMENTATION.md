@@ -1,5 +1,8 @@
+# User documentation
 
-This project extends Dependency-Track, a third-party component analysis tool, by introducing a new feature that allows users to create custom assessments for specific vulnerabilities. These assessments can then be sent to Azure DevOps by creating a new work item for each component vulnerability assessment.
+This project extends Dependency-Track, a third-party component analysis tool, by introducing a new feature that allows users to create custom assessments for specific vulnerabilities. 
+
+These assessments can then be sent to Azure DevOps by creating a new work item for each component vulnerability assessment.
 
 ## Prerequisites
 
@@ -119,3 +122,12 @@ Users have the option recalculate the vulnerability's **CVSSv3 vector**, **CVSSv
 #### Work item link
 
 After the work item is successfully created, a link to the newly created work item will appear in the bottom-left corner.
+
+## Credits
+This Dependency Track integration was made  as a part of a college class at Technical University of Košice. <br>
+- Collaborators:
+   - **Zora Mária Marcinová**
+   - **Kristína Klára Mašlanková**
+   - **Juraj Molčan**
+   - **Martin Mormák**
+   - **Vladimír ./Rusnák**
