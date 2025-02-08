@@ -1,6 +1,6 @@
 # User documentation
 
-This project extends Dependency-Track, a third-party component analysis tool, by introducing a new feature that allows users to create custom assessments for specific vulnerabilities. 
+This project extends Dependency-Track, a third-party component analysis tool, by introducing new features which allow users to create custom assessments for specific vulnerabilities. 
 
 These assessments can then be sent to Azure DevOps by creating a new work item for each component vulnerability assessment.
 
@@ -9,7 +9,6 @@ These assessments can then be sent to Azure DevOps by creating a new work item f
 ### Azure work item template
 
 Before using this project's features, you **MUST** create or modify a work item type with a template of specific fields listed below. Not doing so will result in your assessment not appearing in your Azure DevOps project.
-Before using features, you **MUST** create or modify a work item type with a template of specific fields listed below. Not doing so will result in your assessment not appearing in your Azure DevOps project.
 
 | Field name  | Field reference name | 
 |-------------|--|
