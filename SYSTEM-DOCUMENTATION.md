@@ -1368,6 +1368,83 @@ The component `CancelVerificationModal` was created as a validation for cancelin
 The component `URLSizeExceededModal` was created as an error modal, shown when the user tries to create a work item using URL method
 and enters an input, which constructs the URL longer than 3kB.
 
+
+# PostgreSQL Database Documentation
+All data needed for this integration are stored inside a PostgreSQL database. 
+
+## Database Connection Details
+
+- **Host:** `localhost`
+- **Port:** `5432`
+- **Database Name:** `dt_postgres`
+- **User:** `dtrack`
+- **Password:** `dtrack`
+
+## Tables Overview
+
+This database consists of four tables. Each section below describes the structure of an individual table, including its columns, data types, and purpose.
+
+---
+
+### Table 1: `PAT`
+
+**Description:** Table to assign AzureDevOps access tokens to user and organization.
+
+| Column Name    | Data Type  | Description                       |
+|----------------|------------|-----------------------------------|
+| `pat`          | `CHAR(84)` | AzureDevOps personal access token |
+| `username`     | `type`     | Dependency-Track username         |
+| `organization` | `type`     | AzureDevOps organization name     |
+
+---
+
+### Table 2: `PROJECTS`
+
+**Description:** Table for storing Dependency-Track project settings.
+
+| Column Name    | Data Type      | Description                                          |
+|----------------|----------------|------------------------------------------------------|
+| `UUID`         | `CHAR(52)`     | Dependency-Track unique project identifier           |
+| `alias`        | `VARCHAR(50)`  | AzureDevOps project name                             |
+| `organization` | `VARCHAR(50)`  | AzureDevOps organization associated with the project |
+| `use_api`      | `BOOLEAN`      | Indicates wether work items are created with API     |
+| `baseURL`      | `VARCHAR(255)` | AzureDevOps base URL                                 |
+| `workItemName` | `VARCHAR(50)`  | Work item name in AzureDevOps                        |
+| `tags`         | `VARCHAR(50)`  | Tags associated with the project                     |
+| `prefix`       | `VARCHAR(50)`  | Prefix used in work item titles                      |
+
+---
+
+### Table 3: `WORKITEM`
+
+**Description:** Table storing information about created work items.
+
+| Column Name     | Data Type      | Description                                 |
+|-----------------|----------------|---------------------------------------------|
+| `ID`            | `INT`          | Unique identifier for the work item         |
+| `vulnerability` | `VARCHAR(52)`  | Vulnerability ID                            |
+| `component`     | `VARCHAR(52)`  | Component associated with the vulnerability |
+| `project_UUID`  | `CHAR(52)`     | Dependency-Track unique project identifier  |
+| `cvss_vector`   | `VARCHAR(120)` | Common Vulnerability Scoring System vector  |
+| `azure_url`     | `VARCHAR(120)` | AzureDevOps URL referencing work item       |
+
+---
+
+### Table 4: `Organization`
+
+**Description:** Table storing different organization names.
+
+| Column Name    | Data Type     | Description                                          |
+|----------------|---------------|------------------------------------------------------|
+| `organization` | `VARCHAR(50)` | AzureDevOps organization associated with the project |
+
+---
+
+
+### Relations
+![database_structure.png](docs-pictures/database_structure.png)
+
+
 ## Credits
 This Dependency Track integration was made  as a part of a college class at Technical University of Košice. <br>
 - Collaborators:
@@ -1375,4 +1452,4 @@ This Dependency Track integration was made  as a part of a college class at Tech
     - **Kristína Klára Mašlanková**
     - **Juraj Molčan**
     - **Martin Mormák**
-    - **Vladimír ./Rusnák**
+    - **Vladimír Rusnák**

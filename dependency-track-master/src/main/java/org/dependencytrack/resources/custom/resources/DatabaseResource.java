@@ -714,7 +714,7 @@ public class DatabaseResource {
     // 2. Query for creating access token table
     // -------------------------------------------------
     // Table name: PAT
-    // Column 1: PAT          | CHAR(52)
+    // Column 1: PAT          | CHAR(84)
     // Column 2: username     | VARCHAR(50)
     // Column 3: organization | VARCHAR(50)
     // PRIMARY KEY (username,organization)
@@ -747,10 +747,12 @@ public class DatabaseResource {
     // Table name: PROJECTS
     // Column 1: UUID         | CHAR(52)
     // Column 2: baseURL      | VARCHAR(255)
-    // Column 2: workItemName | VARCHAR(50)
-    // Column 2: alias        | VARCHAR(50)
-    // Column 3: organization | VARCHAR(50)
-    // Column 4: use_api      | BOOLEAN
+    // Column 3: alias        | VARCHAR(50)
+    // Column 4: organization | VARCHAR(50)
+    // Column 5: use_api      | BOOLEAN
+    // Column 6: workItemName | VARCHAR(50)
+    // Column 7: tags         | VARCHAR(50)
+    // Column 8: prefix       | VARCHAR(50)
     // PRIMARY KEY (UUID)
     // FOREIGN KEY(organization) REFERENCES ORGANIZATION(organization_name)
 
