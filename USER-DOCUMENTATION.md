@@ -129,4 +129,4 @@ This Dependency Track integration was made  as a part of a college class at Tech
    - **Kristína Klára Mašlanková**
    - **Juraj Molčan**
    - **Martin Mormák**
-   - **Vladimír ./Rusnák**
+   - **Vladimír Rusnák**
