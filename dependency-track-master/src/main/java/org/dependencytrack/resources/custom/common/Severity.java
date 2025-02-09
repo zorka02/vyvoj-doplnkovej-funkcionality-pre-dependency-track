@@ -5,8 +5,7 @@ public enum Severity {
     CRITICAL("Critical", "1 - Critical"),
     HIGH( "High", "2 - High"),
     MEDIUM( "Medium", "3 - Medium"),
-    LOW( "Low", "4 - Low"),
-    UNASSIGNED( "Unassigned", "5 - Unassigned");
+    LOW( "Low", "4 - Low");
 
     public final String AzureSeverityString;
     public final String DTseverityString;
@@ -17,14 +16,14 @@ public enum Severity {
     }
 
     public static String getAzureSeverityFromDTSeverity(String DTSeverityValue) {
-        if(DTSeverityValue.isEmpty()) return UNASSIGNED.AzureSeverityString;
+        if(DTSeverityValue.isEmpty()) return LOW.AzureSeverityString;
 
         for (Severity item : Severity.values()) {
             if (item.DTseverityString.equalsIgnoreCase(DTSeverityValue)) {
                 return item.AzureSeverityString;
             }
         }
-        return UNASSIGNED.AzureSeverityString;
+        return LOW.AzureSeverityString;
     }
 
     @Override
